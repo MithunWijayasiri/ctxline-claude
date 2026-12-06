@@ -42,6 +42,9 @@ Gather changes via `git-bot` (digest of commits + merged PR titles): new version
 
 ## What's Changed
 
+### General
+* <release-wide bullet>
+
 ### ctxline-claude-code
 * <user-facing bullet>
 
@@ -51,13 +54,17 @@ Gather changes via `git-bot` (digest of commits + merged PR titles): new version
 ### ctxline-claude-desktop-themes
 * <user-facing bullet>
 
+## New Contributors
+<kept verbatim from the live body; omit if absent>
+
 **Full Changelog**: https://github.com/MithunWijayasiri/ctxline-claude/compare/vPREV...vX.Y.Z
 ````
 
 Rules:
 - Bullets: plain words, user-visible effect first, no PR numbers, authors, or `feat(...)` prefixes. Name commands/labels in backticks.
 - Drop internal-only changes (skills, tests, CI tweaks) unless users see them (new release assets, npm page, installer output).
-- Split by what changed: `statusline.js`, installers, npm package/readme → `ctxline-claude-code`; `desktop/` → `ctxline-claude-desktop`; `desktop-themes/` → `ctxline-claude-desktop-themes`. Release-wide changes (e.g. new release assets) → `ctxline-claude-code`. Nothing changed in a section → single bullet `No changes.`
+- Split by what changed: `statusline.js`, installers, npm package/readme → `ctxline-claude-code`; `desktop/` → `ctxline-claude-desktop`; `desktop-themes/` → `ctxline-claude-desktop-themes`. Project sections hold only that project's changes. Nothing changed in a project section → single bullet `No changes.`
+- Release-wide or repo changes users see, not tied to one project (new release assets, issue forms, marketplace, site) → `### General`, first under `## What's Changed`. None → omit the section (no `No changes.`).
 - Statusline output unchanged (no visible diff in `statusline.js`/renders) and `ctxline-claude-code` has other bullets → end them with `Statusline itself is unchanged.` Never add it next to `No changes.`
 - First desktop plugin release or new install path → include the install commands under `ctxline-claude-desktop`: `/plugin marketplace add MithunWijayasiri/ctxline-claude`, then `/plugin install ctxline-desktop@ctxline`. Same for themes under `ctxline-claude-desktop-themes`: the same marketplace add, then `/plugin install ctxline-desktop-themes@ctxline`.
 
@@ -66,6 +73,6 @@ Rules:
 Wait for the user to say the release is made.
 
 1. `gh release view vX.Y.Z` — must exist; else stop and say so.
-2. Read the live body. Keep `### Downloads` verbatim from it (generated from the actual run); replace everything from `## What's Changed` down with the drafted subsections + Full Changelog.
+2. Read the live body. Keep `### Downloads` and `## New Contributors` (if present) verbatim from it (generated from the actual run); replace everything else from `## What's Changed` down with the drafted subsections, then `## New Contributors`, then Full Changelog.
 3. `gh release edit vX.Y.Z --title "<title>" --notes-file -` (heredoc).
 4. Re-read the body once; report the release URL.
