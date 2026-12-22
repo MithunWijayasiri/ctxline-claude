@@ -392,6 +392,7 @@
   <nav>
     <div class="brand"><span class="pulse"></span> <b>ctxline</b>&nbsp;· claude</div>
     <div class="links">
+      <a href="#subagents">Subagents</a>
       <a href="#desktop">Desktop</a>
       <a href="#themes">Themes</a>
       <a href="https://www.npmjs.com/package/ctxline-claude" target="_blank" rel="noopener">npm ↗</a>
@@ -454,6 +455,21 @@
           <code class="insp-field" id="insp-field"></code>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="block" id="how">
+    <div class="sec-head">
+      <span class="kicker">Under the hood</span>
+      <h2>Fast, cached, never breaks</h2>
+      <p>A single zero-dependency Node script.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><h4>Reads session</h4><p>Context comes from Claude Code's session data on every render.</p></div>
+      <div class="step"><div class="n">02</div><h4>Reads usage</h4><p>5-hour and weekly limits come from the session data, with Anthropic's usage API as a fallback.</p></div>
+      <div class="step"><div class="n">03</div><h4>Caches it</h4><p>The fallback is cached and shared across sessions.</p></div>
+      <div class="step"><div class="n">04</div><h4>Falls back</h4><p>If anything fails, it prints cached or partial output instead. The statusline always prints.</p></div>
     </div>
   </section>
 
@@ -624,21 +640,6 @@
           <button class="copy" onclick="copyCmd(this,'/plugin marketplace add MithunWijayasiri/ctxline-claude\n/plugin install ctxline-desktop-themes@ctxline')">Copy</button>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="block" id="how">
-    <div class="sec-head">
-      <span class="kicker">Under the hood</span>
-      <h2>Fast, cached, never breaks</h2>
-      <p>A single zero-dependency Node script.</p>
-    </div>
-    <div class="steps">
-      <div class="step"><div class="n">01</div><h4>Reads session</h4><p>Context comes from Claude Code's session data on every render.</p></div>
-      <div class="step"><div class="n">02</div><h4>Reads usage</h4><p>5-hour and weekly limits come from the session data, with Anthropic's usage API as a fallback.</p></div>
-      <div class="step"><div class="n">03</div><h4>Caches it</h4><p>The fallback is cached and shared across sessions.</p></div>
-      <div class="step"><div class="n">04</div><h4>Falls back</h4><p>If anything fails, it prints cached or partial output instead. The statusline always prints.</p></div>
     </div>
   </section>
 
