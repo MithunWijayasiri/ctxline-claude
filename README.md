@@ -44,6 +44,9 @@ npx ctxline-claude     # or: bunx ctxline-claude
 
 Restart Claude Code or start a new session.
 
+> [!TIP]
+> Want a row for each running subagent too? Install the [`ctxline-agents` plugin](#subagent-rows).
+
 <details>
 <summary>Other install methods</summary>
 
@@ -64,17 +67,13 @@ curl -o ~/.claude/hooks/statusline.js https://raw.githubusercontent.com/MithunWi
 chmod +x ~/.claude/hooks/statusline.js
 ```
 
-Then add both entries to `~/.claude/settings.json`. The second one draws a row per running subagent in the agent panel.
+Then add this to `~/.claude/settings.json`:
 
 ```json
 {
   "statusLine": {
     "type": "command",
     "command": "node ~/.claude/hooks/statusline.js"
-  },
-  "subagentStatusLine": {
-    "type": "command",
-    "command": "node ~/.claude/hooks/statusline.js subagent"
   }
 }
 ```
@@ -141,12 +140,12 @@ npx ctxline-claude@latest
 npx ctxline-claude uninstall
 ```
 
-This backs up `settings.json`, removes the `statusLine` and `subagentStatusLine` entries from it, deletes the script, and clears the cache. It leaves other statuslines alone.
+This backs up `settings.json`, removes the `statusLine` entry from it (plus `subagentStatusLine` if an older install added it), deletes the script, and clears the cache. It leaves other statuslines alone.
 
 <details>
 <summary>Manual uninstall</summary>
 
-Remove the `statusLine` and `subagentStatusLine` blocks from `~/.claude/settings.json`. The installer left a backup at `settings.json.backup.<n>`. Then delete the script:
+Remove the `statusLine` block (and `subagentStatusLine`, if present) from `~/.claude/settings.json`. The installer left a backup at `settings.json.backup.<n>`. Then delete the script:
 
 ```bash
 # macOS / Linux
@@ -164,14 +163,17 @@ Remove-Item "$env:USERPROFILE\.claude\cache\usage-cache.json" -ErrorAction Silen
 
 ## Subagent rows
 
-ctxline draws a row for each running subagent: name, model, effort, context bar and elapsed time. The installer sets this up through Claude Code's `subagentStatusLine` setting, which is deprecated and will stop working in a future release. The `ctxline-agents` plugin draws the same rows without it. It needs Claude Code v2.1.326 or later.
+To get the subagents panel rows (name, model, effort, context bar and elapsed time for each running subagent), install the `ctxline-agents` plugin. The statusline installer doesn't include them. The plugin needs Claude Code v2.1.326 or later.
 
 ```
 /plugin marketplace add MithunWijayasiri/ctxline-claude
 /plugin install ctxline-agents@ctxline
 ```
 
-Start a new session to see it. To stop the deprecation notice, remove the `subagentStatusLine` block from `~/.claude/settings.json`. Running the ctxline installer again adds it back.
+Start a new session to see it.
+
+> [!NOTE]
+> Upgrading from 1.7.7 or earlier? The installer used to set `subagentStatusLine`, which Claude Code has deprecated and warns about. Run `npx ctxline-claude@latest` to remove it, or delete that block from `~/.claude/settings.json`. Auto-update doesn't change your settings.
 
 Update with `claude plugin update ctxline-agents@ctxline`, or [turn on auto-update](#claude-desktop-app). To remove it, run `claude plugin uninstall ctxline-agents@ctxline`. Source is in [`agents/`](agents/).
 

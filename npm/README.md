@@ -42,17 +42,13 @@ curl -o ~/.claude/hooks/statusline.js https://raw.githubusercontent.com/MithunWi
 chmod +x ~/.claude/hooks/statusline.js
 ```
 
-Then add both entries to `~/.claude/settings.json`. The second one draws a row per running subagent in the agent panel.
+Then add this to `~/.claude/settings.json`:
 
 ```json
 {
   "statusLine": {
     "type": "command",
     "command": "node ~/.claude/hooks/statusline.js"
-  },
-  "subagentStatusLine": {
-    "type": "command",
-    "command": "node ~/.claude/hooks/statusline.js subagent"
   }
 }
 ```
@@ -74,6 +70,17 @@ Then add both entries to `~/.claude/settings.json`. The second one draws a row p
 | Task | The in-progress todo |
 
 Segments past model and context appear only when there is data for them. Usage limits show for Pro/Max subscriptions only. Bars change color as you near a limit. On a narrow terminal the line wraps to two (needs Claude Code v2.1.153+).
+
+## Subagent rows
+
+To get a row for each running subagent in the agent panel, install the `ctxline-agents` plugin. It needs Claude Code v2.1.326 or later.
+
+```
+/plugin marketplace add MithunWijayasiri/ctxline-claude
+/plugin install ctxline-agents@ctxline
+```
+
+Upgrading from 1.7.7 or earlier? Run `npx ctxline-claude@latest` to remove the deprecated `subagentStatusLine` setting and its warning.
 
 ## Configuration
 
@@ -119,12 +126,12 @@ npx ctxline-claude@latest
 npx ctxline-claude uninstall
 ```
 
-This removes the `statusLine` and `subagentStatusLine` entries from `settings.json` (after a backup), deletes the script, and clears the cache. It leaves other statuslines alone.
+This removes the `statusLine` entry (plus `subagentStatusLine` from older installs) from `settings.json` (after a backup), deletes the script, and clears the cache. It leaves other statuslines alone.
 
 <details>
 <summary>Manual uninstall</summary>
 
-Remove the `statusLine` and `subagentStatusLine` blocks from `~/.claude/settings.json`. The installer left a backup at `settings.json.backup.<n>`. Then delete the script:
+Remove the `statusLine` block (and `subagentStatusLine`, if present) from `~/.claude/settings.json`. The installer left a backup at `settings.json.backup.<n>`. Then delete the script:
 
 ```bash
 # macOS / Linux

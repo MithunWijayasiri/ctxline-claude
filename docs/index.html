@@ -349,7 +349,7 @@
   summary::after{content:"+";font-family:var(--mono);color:var(--accent);font-size:20px;transition:transform .2s;flex:none}
   details[open] summary::after{transform:rotate(45deg)}
   details p{color:var(--muted);font-size:14.5px;padding:0 0 20px;margin-top:-4px}
-  details p code,.feat p code{font-family:var(--mono);font-size:13px;background:var(--bg);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+  .sec-head p code,details p code,.feat p code{font-family:var(--mono);font-size:13px;background:var(--bg);padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
 
   /* footer */
   footer{margin-top:104px;border-top:1px solid var(--line);padding:40px 0 56px;
@@ -462,7 +462,7 @@
     <div class="sec-head">
       <span class="kicker">Subagent panel</span>
       <h2>Subagents get their own line too</h2>
-      <p>Each running subagent gets a row: name, model, effort, context and elapsed time.</p>
+      <p>Install the <code>ctxline-agents</code> plugin and each running subagent gets a row: name, model, effort, context and elapsed time.</p>
     </div>
     <div class="term subagent-term" aria-label="Example subagent rows">
       <div class="head">
@@ -474,6 +474,16 @@
       <div class="line subrow"><span class="dim">○&nbsp;</span><span>test-coverage</span><span class="sep">│</span><span>Sonnet&nbsp;5<span class="dim">&nbsp;· high</span></span><span class="sep">│</span><span class="val">C36</span><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span><span class="sep">│</span><span class="dim">⏱ 1m48s</span></div>
     </div>
     <p class="insp-hint">Effort shows only when a subagent overrides it.</p>
+    <div class="setup">
+      <div class="opt">
+        <span class="kicker">Install the plugin</span>
+        <p class="way">In Claude Code v2.1.326 or later, then start a new session</p>
+        <div class="cmd">
+          <code>/plugin marketplace add <span>MithunWijayasiri/ctxline-claude</span><br>/plugin install <span>ctxline-agents@ctxline</span></code>
+          <button class="copy" onclick="copyCmd(this,'/plugin marketplace add MithunWijayasiri/ctxline-claude\n/plugin install ctxline-agents@ctxline')">Copy</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- DESKTOP APP -->
