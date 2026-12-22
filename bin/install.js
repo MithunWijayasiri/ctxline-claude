@@ -85,8 +85,9 @@ if (fs.existsSync(settingsFile)) {
   try {
     // trim() also drops a BOM; an empty file counts as no settings.
     settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8').trim() || '{}');
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('not an object');
   } catch (e) {
-    fail(`Could not parse ${displayPath(settingsFile)}, left unchanged`, 'Fix the JSON and run again.');
+    fail(`${displayPath(settingsFile)} is not a valid JSON object, left unchanged`, 'Fix it and run again.');
   }
 }
 

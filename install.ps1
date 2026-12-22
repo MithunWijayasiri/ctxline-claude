@@ -54,9 +54,12 @@ if (Test-Path $SETTINGS_FILE) {
 $settings = [PSCustomObject]@{}
 if (Test-Path $SETTINGS_FILE) {
     try {
-        $parsed = [System.IO.File]::ReadAllText($SETTINGS_FILE) | ConvertFrom-Json
+        $raw = [System.IO.File]::ReadAllText($SETTINGS_FILE).Trim()
+        # Checked on the text: PowerShell 7 unwraps a one-item array while piping.
+        if ($raw -and -not $raw.StartsWith('{')) { throw 'not an object' }
+        $parsed = $raw | ConvertFrom-Json
     } catch {
-        Write-Host "Error: $SETTINGS_FILE is not valid JSON, left unchanged. Fix it and run again." -ForegroundColor Red
+        Write-Host "Error: $SETTINGS_FILE is not a valid JSON object, left unchanged. Fix it and run again." -ForegroundColor Red
         exit 1
     }
     if ($parsed) { $settings = $parsed }

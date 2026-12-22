@@ -82,8 +82,9 @@ let settings = {};
 try {
     // trim() also drops a BOM; an empty file counts as no settings.
     settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8').trim() || '{}');
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('not an object');
 } catch (e) {
-    console.error('Error: ' + settingsPath + ' is not valid JSON, left unchanged. Fix it and run again.');
+    console.error('Error: ' + settingsPath + ' is not a valid JSON object, left unchanged. Fix it and run again.');
     process.exit(1);
 }
 
