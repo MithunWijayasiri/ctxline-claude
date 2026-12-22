@@ -83,9 +83,10 @@ if (fs.existsSync(settingsFile)) {
   backupNote = ` ${dim}(backup: ${path.basename(backup)})${reset}`;
 
   try {
-    settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    // trim() also drops a BOM; an empty file counts as no settings.
+    settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8').trim() || '{}');
   } catch (e) {
-    settings = {};
+    fail(`Could not parse ${displayPath(settingsFile)}, left unchanged`, 'Fix the JSON and run again.');
   }
 }
 

@@ -84,9 +84,11 @@ const settingsPath = path.join(process.env.HOME, '.claude', 'settings.json');
 let settings = {};
 
 try {
-    settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+    // trim() also drops a BOM; an empty file counts as no settings.
+    settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8').trim() || '{}');
 } catch (e) {
-    // File doesn't exist or is invalid JSON
+    console.error('Error: ' + settingsPath + ' is not valid JSON, left unchanged. Fix it and run again.');
+    process.exit(1);
 }
 
 settings.statusLine = {

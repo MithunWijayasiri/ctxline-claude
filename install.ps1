@@ -49,30 +49,32 @@ if (Test-Path $SETTINGS_FILE) {
     Write-Host "✓ Backed up existing settings" -ForegroundColor Green
 }
 
-# Read or create settings
-$settings = @{}
+# Read or create settings. No -AsHashtable: Windows PowerShell 5.1 doesn't have it.
+# ReadAllText/WriteAllText: 5.1's Get-Content/Set-Content default to ANSI, not UTF-8.
+$settings = [PSCustomObject]@{}
 if (Test-Path $SETTINGS_FILE) {
     try {
-        $settings = Get-Content $SETTINGS_FILE | ConvertFrom-Json -AsHashtable
+        $parsed = [System.IO.File]::ReadAllText($SETTINGS_FILE) | ConvertFrom-Json
     } catch {
-        # If parsing fails, start with empty settings
-        $settings = @{}
+        Write-Host "Error: $SETTINGS_FILE is not valid JSON, left unchanged. Fix it and run again." -ForegroundColor Red
+        exit 1
     }
+    if ($parsed) { $settings = $parsed }
 }
 
 # Update statusLine/subagentStatusLine settings (use forward slashes for cross-platform compatibility)
 $commandPath = "$HOOKS_DIR\$SCRIPT_NAME" -replace '\\', '/'
-$settings.statusLine = @{
+$settings | Add-Member -Force -NotePropertyName statusLine -NotePropertyValue @{
     type = "command"
     command = "node `"$commandPath`""
 }
-$settings.subagentStatusLine = @{
+$settings | Add-Member -Force -NotePropertyName subagentStatusLine -NotePropertyValue @{
     type = "command"
     command = "node `"$commandPath`" subagent"
 }
 
 # Write back to file
-$settings | ConvertTo-Json -Depth 10 | Set-Content $SETTINGS_FILE
+[System.IO.File]::WriteAllText($SETTINGS_FILE, ($settings | ConvertTo-Json -Depth 100))
 Write-Host "✓ Updated settings.json" -ForegroundColor Green
 
 # Success message
