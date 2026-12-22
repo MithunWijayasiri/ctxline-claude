@@ -23,7 +23,7 @@ New versions only. Invoking the skill with a version is approval to commit and p
 2. `statusline.js` `VERSION` → `'X.Y.Z'`. Both must match (test-enforced; workflow fails otherwise).
 3. Commit `chore: bump version to X.Y.Z` (single line, via `git commit -F -` heredoc), `git push origin main`.
 
-Plugin versions (`desktop/.claude-plugin/plugin.json`, `desktop-themes/.claude-plugin/plugin.json`) are never bumped here. If `desktop/` or `desktop-themes/` changed since the last tag and its `version` equals the one at that tag → tell the user before they trigger the workflow (marketplace users only get changes on bump).
+Plugin versions (`agents/.claude-plugin/plugin.json`, `desktop/.claude-plugin/plugin.json`, `desktop-themes/.claude-plugin/plugin.json`) are never bumped here. If `agents/`, `desktop/` or `desktop-themes/` changed since the last tag and its `version` equals the one at that tag → tell the user before they trigger the workflow (marketplace users only get changes on bump).
 
 ## 3. Draft notes in chat
 
@@ -37,6 +37,7 @@ Gather changes via `git-bot` (digest of commits + merged PR titles): new version
 ### Downloads
 
 - `ctxline-claude-code-vX.Y.Z.zip` — statusline (same contents as the npm package)
+- `ctxline-claude-code-agent-v<agents plugin.json version>.zip` — subagent rows plugin v<agents plugin.json version> (updates through the plugin marketplace when its auto-update is on, or manually from `/plugin` → Marketplaces; not versioned with this release)
 - `ctxline-claude-desktop-v<plugin.json version>.zip` — Claude desktop plugin v<plugin.json version> (updates through the plugin marketplace when its auto-update is on, or manually from `/plugin` → Marketplaces; not versioned with this release)
 - `ctxline-claude-desktop-themes-v<themes plugin.json version>.zip` — Claude desktop themes plugin v<themes plugin.json version> (updates through the plugin marketplace when its auto-update is on, or manually from `/plugin` → Marketplaces; not versioned with this release)
 
@@ -46,6 +47,9 @@ Gather changes via `git-bot` (digest of commits + merged PR titles): new version
 * <release-wide bullet>
 
 ### ctxline-claude-code
+* <user-facing bullet>
+
+### ctxline-claude-code-agent
 * <user-facing bullet>
 
 ### ctxline-claude-desktop
@@ -63,10 +67,10 @@ Gather changes via `git-bot` (digest of commits + merged PR titles): new version
 Rules:
 - Bullets: plain words, user-visible effect first, no PR numbers, authors, or `feat(...)` prefixes. Name commands/labels in backticks.
 - Drop internal-only changes (skills, tests, CI tweaks) unless users see them (new release assets, npm page, installer output).
-- Split by what changed: `statusline.js`, installers, npm package/readme → `ctxline-claude-code`; `desktop/` → `ctxline-claude-desktop`; `desktop-themes/` → `ctxline-claude-desktop-themes`. Project sections hold only that project's changes. Nothing changed in a project section → single bullet `No changes.`
+- Split by what changed: `statusline.js`, installers, npm package/readme → `ctxline-claude-code`; `agents/` → `ctxline-claude-code-agent`; `desktop/` → `ctxline-claude-desktop`; `desktop-themes/` → `ctxline-claude-desktop-themes`. Project sections hold only that project's changes. Nothing changed in a project section → single bullet `No changes.`
 - Release-wide or repo changes users see, not tied to one project (new release assets, issue forms, marketplace, site) → `### General`, first under `## What's Changed`. None → omit the section (no `No changes.`).
 - Statusline output unchanged (no visible diff in `statusline.js`/renders) and `ctxline-claude-code` has other bullets → end them with `Statusline itself is unchanged.` Never add it next to `No changes.`
-- First desktop plugin release or new install path → include the install commands under `ctxline-claude-desktop`: `/plugin marketplace add MithunWijayasiri/ctxline-claude`, then `/plugin install ctxline-desktop@ctxline`. Same for themes under `ctxline-claude-desktop-themes`: the same marketplace add, then `/plugin install ctxline-desktop-themes@ctxline`.
+- First desktop plugin release or new install path → include the install commands under `ctxline-claude-desktop`: `/plugin marketplace add MithunWijayasiri/ctxline-claude`, then `/plugin install ctxline-desktop@ctxline`. Same for themes under `ctxline-claude-desktop-themes`: the same marketplace add, then `/plugin install ctxline-desktop-themes@ctxline`. Same for the agents plugin under `ctxline-claude-code-agent`: `/plugin install ctxline-agents@ctxline`.
 
 ## 4. Apply to the release
 

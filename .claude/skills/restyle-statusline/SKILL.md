@@ -9,11 +9,11 @@ description: Change the statusline's visible design — layout, segment format, 
 
 | File | Where |
 |---|---|
-| `statusline.js` | `renderContextBar`, `getContextBar`, `renderSubagentTask`, `buildUsageBar`, `buildUsageBars`, `formatAheadBehind`, `getCostSegment`, `getUpdateFacts`, `renderUpdateLine`, `renderUpdatedLine`, `layout`, `collectFacts`, `renderStatusLine`, `outputStatus`, `outputFallback` |
+| `statusline.js` | `renderContextBar`, `getContextBar`, `buildUsageBar`, `buildUsageBars`, `formatAheadBehind`, `getCostSegment`, `getUpdateFacts`, `renderUpdateLine`, `renderUpdatedLine`, `layout`, `collectFacts`, `renderStatusLine`, `outputStatus`, `outputFallback` |
 | `test/render.test.js` | label regexes (e.g. `/C\d+ /`, `/H\d+\b/`) |
 | `scripts/preview.js` | cache seed via `test/fixture.js`'s `seedUsageCache`; `render()` params (`columns`, `disable`) |
-| `docs/assets/preview.svg` | only 2 of 12 `<text>` elements generated (main statusline + subagent row); other 10 (window chrome, prompt lines, bullets) hand-authored |
-| `docs/index.html` | hero mock (`.term .line`) / subagent rows depict something new → update `test/docs-drift.test.js`'s synthetic scenario; inspector `SIGNALS[]` and `.term` color classes unchecked → hand-verify |
+| `docs/assets/preview.svg` | only 1 of 12 `<text>` elements generated (main statusline); other 11 (window chrome, prompt lines, bullets, subagent row) hand-authored |
+| `docs/index.html` | hero mock (`.term .line`) depicts something new → update `test/docs-drift.test.js`'s synthetic scenario; inspector `SIGNALS[]` and `.term` color classes unchecked → hand-verify |
 
 After edits: `npm test` + `npm run preview` + `npm run preview:svg`. All must pass + look right.
 
@@ -30,7 +30,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 �
 - `↑N↓M` is appended to the branch string (↑ green / ↓ red), not a separate segment. Zero side omitted.
 - `$<cost>` is dim, sits after usage and before task.
 - The `⬆` row is **not a segment**. `renderUpdateLine(latest)` builds it and `renderStatusLine` appends it after `layout()`, so it never affects wrap math. Green `⬆ <version>`, dim `available ·`, bold command. Conditional and rare — only when `update-cache.json` holds a `latest` strictly newer than `VERSION`. Cache-only on the render path; the fetch runs in the detached `update-check` entry point.
-- Self-install variant of the same row: `renderUpdatedLine({ from, to })` — green `⬆ ctxline updated`, dim `<from> →`, bold `<to>`. Shown instead of the nudge when the cache's `updatedTo` equals `VERSION`, for `UPDATED_NOTICE_MS` (5s) from the first render that shows it (`updatedShownAt`, stamped by `getUpdateFacts`).
+- Self-install variant of the same row: `renderUpdatedLine({ from, to, subagentHint })` — green `⬆ ctxline updated`, dim `<from> →`, bold `<to>`. Shown instead of the nudge when the cache's `updatedTo` equals `VERSION`, for `UPDATED_NOTICE_MS` (5s) from the first render that shows it (`updatedShownAt`, stamped by `getUpdateFacts`). `subagentHint` (our `subagentStatusLine` still in `settings.json`) appends `· subagent rows are now a plugin: ctxline-agents`.
 - Consts: `BAR_WIDTH` 6 (bar cells), `SEGMENT_SEP` `' │ '`, `MAX_BRANCH_LEN` 24, `WIDTH_MARGIN` 0.
 
 ### Segment sources
@@ -41,7 +41,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 �
 | branch | `.git/HEAD` read directly, no subprocess (`resolveGitDir` walks up; worktree `.git` file + detached HEAD → short sha) |
 | `↑N↓M` | `getGitAheadBehind` — the only `git` subprocess, cache-fronted by `git-cache.json` |
 | model · effort | stdin `model.display_name` + `effort.level` |
-| `C` | stdin `context_window.remaining_percentage` (subagent rows: `tokenCount`/`contextWindowSize`) |
+| `C` | stdin `context_window.remaining_percentage` |
 | `H` / `W` | stdin `rate_limits` via `buildUsageFromStdin`, else the OAuth `/usage` API via `usage-cache.json` |
 | scoped weekly | `/usage` API only — never stdin |
 | `$` | stdin `cost.total_cost_usd`, no network/cache |
@@ -72,7 +72,7 @@ Adding or moving a segment means picking its line in `renderStatusLine`, not jus
 | usage `H`/`W` (`getUsageColor`) | green <60 / yellow <80 / orange <90 / red ≥90 |
 | model-scoped bars (`getScopedColor`) | orange < 90 / red ≥90 — passed as `buildUsageBar`'s optional 4th arg |
 
-Context bands live in `renderContextBar`, not `getContextBar` — the latter only clamps remaining→used and delegates. `renderSubagentTask` calls the same function, so changing the bands recolors every subagent row too.
+Context bands live in `renderContextBar`, not `getContextBar` — the latter only clamps remaining→used and delegates. `agents/hooks/register.ts` copies these bands → change both.
 
 Scoped bars are deliberately flat so a line carrying `H W O F` reads as two groups, not four severities; red ≥90 is the one exception, for a cap about to block its model. Restoring full threshold color means dropping that 4th arg — and updating the two scoped-color tests.
 
@@ -93,7 +93,7 @@ Ahead/behind: both the site (`.ahead` green / `.behind` `#f85149`) and `statusli
 
 ## Test harness options
 
-`test/fixture.js` backs both `test/render.test.js` and `scripts/preview.js`: fake-HOME construction, `usage-cache.json` seeding (through `statusline.js`'s exported `serializeUsageCache`, so the on-disk shape can't drift between writer and seed), diverged-repo building, spawn wrappers for both entry points. Dev-only, outside `package.json`'s `files` whitelist.
+`test/fixture.js` backs both `test/render.test.js` and `scripts/preview.js`: fake-HOME construction, `usage-cache.json` seeding (through `statusline.js`'s exported `serializeUsageCache`, so the on-disk shape can't drift between writer and seed), diverged-repo building, spawn wrappers. Dev-only, outside `package.json`'s `files` whitelist.
 
 - `run()` opts: `columns` (unset → single line), `disable` (→ `CTXLINE_DISABLE`).
 - `makeHome()` seeds a `latest`-less `update-cache.json` stamped now — keeps tests offline (no registry child spawns) and shows no nudge. `seedUpdateCache(home, { latest, checkedAt, lastAttempt, ...extra })` overrides it (`extra`: `updatedFrom`/`updatedTo`/`updatedShownAt` for the updated row); self-install never runs in tests — the spawned script isn't `~/.claude/hooks/statusline.js`; preview's `render()` takes `update: '<version>'` for the same thing.

@@ -66,10 +66,6 @@ if [ ! -f "$SETTINGS_FILE" ]; then
   "statusLine": {
     "type": "command",
     "command": "node \"$HOOKS_DIR/$SCRIPT_NAME\""
-  },
-  "subagentStatusLine": {
-    "type": "command",
-    "command": "node \"$HOOKS_DIR/$SCRIPT_NAME\" subagent"
   }
 }
 EOF
@@ -84,9 +80,12 @@ const settingsPath = path.join(process.env.HOME, '.claude', 'settings.json');
 let settings = {};
 
 try {
-    settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+    // trim() also drops a BOM; an empty file counts as no settings.
+    settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8').trim() || '{}');
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('not an object');
 } catch (e) {
-    // File doesn't exist or is invalid JSON
+    console.error('Error: ' + settingsPath + ' is not a valid JSON object, left unchanged. Fix it and run again.');
+    process.exit(1);
 }
 
 settings.statusLine = {
@@ -94,42 +93,32 @@ settings.statusLine = {
     command: 'node "$HOOKS_DIR/$SCRIPT_NAME"'
 };
 
-settings.subagentStatusLine = {
-    type: 'command',
-    command: 'node "$HOOKS_DIR/$SCRIPT_NAME" subagent'
-};
+// Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
+// Four backslashes: the unquoted heredoc halves them.
+if (String((settings.subagentStatusLine || {}).command || '').replace(/\\\\/g, '/').includes('/.claude/hooks/statusline.js')) {
+    delete settings.subagentStatusLine;
+}
 
 fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
 console.log('Settings updated successfully');
 EOF
 
-    if [ $? -eq 0 ]; then
-        echo -e "${GREEN}✓ Updated settings.json${NC}"
-    else
-        echo -e "${RED}✗ Failed to update settings.json automatically${NC}"
-        echo ""
-        echo "Please manually add this to $SETTINGS_FILE:"
-        echo ""
-        echo '  "statusLine": {'
-        echo '    "type": "command",'
-        echo "    \"command\": \"node \\\"$HOOKS_DIR/$SCRIPT_NAME\\\"\""
-        echo '  },'
-        echo '  "subagentStatusLine": {'
-        echo '    "type": "command",'
-        echo "    \"command\": \"node \\\"$HOOKS_DIR/$SCRIPT_NAME\\\" subagent\""
-        echo '  }'
-    fi
+    echo -e "${GREEN}✓ Updated settings.json${NC}"
 fi
 
 # Success message
 echo ""
 echo -e "${GREEN}✓ ctxline installed${NC}"
 echo ""
+echo "Subagent rows are a plugin now. To add them, run in Claude Code (v2.1.326+):"
+echo "  /plugin marketplace add MithunWijayasiri/ctxline-claude"
+echo "  /plugin install ctxline-agents@ctxline"
+echo ""
 echo "Restart Claude Code or start a new session."
 echo ""
 echo "To uninstall:"
 echo "  - Remove ~/.claude/hooks/$SCRIPT_NAME"
-echo "  - Remove the 'statusLine' and 'subagentStatusLine' sections from ~/.claude/settings.json"
+echo "  - Remove the 'statusLine' section from ~/.claude/settings.json"
 echo ""
 echo "For help, visit: https://github.com/MithunWijayasiri/ctxline-claude"
 echo ""

@@ -83,9 +83,11 @@ if (fs.existsSync(settingsFile)) {
   backupNote = ` ${dim}(backup: ${path.basename(backup)})${reset}`;
 
   try {
-    settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    // trim() also drops a BOM; an empty file counts as no settings.
+    settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8').trim() || '{}');
+    if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('not an object');
   } catch (e) {
-    settings = {};
+    fail(`${displayPath(settingsFile)} is not a valid JSON object, left unchanged`, 'Fix it and run again.');
   }
 }
 
@@ -97,17 +99,18 @@ settings.statusLine = {
   command: `node "${commandPath}"`
 };
 
-settings.subagentStatusLine = {
-  type: 'command',
-  command: `node "${commandPath}" subagent`
-};
+// Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
+const subagentCommand = String((settings.subagentStatusLine && settings.subagentStatusLine.command) || '').replace(/\\/g, '/');
+const removedSubagent = subagentCommand.includes('/.claude/hooks/statusline.js');
+if (removedSubagent) delete settings.subagentStatusLine;
 
 try {
   fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2));
 } catch (e) {
   fail(`Could not write ${displayPath(settingsFile)}`, e.message);
 }
-console.log(`  ${green}✓${reset} Settings   statusLine + subagentStatusLine${backupNote}`);
+console.log(`  ${green}✓${reset} Settings   statusLine${backupNote}`);
+if (removedSubagent) console.log(`  ${green}✓${reset} Removed    subagentStatusLine ${dim}(deprecated)${reset}`);
 
 if (previousVersion === version) {
   console.log(`\n  Already up to date (v${version})`);
@@ -116,6 +119,9 @@ if (previousVersion === version) {
   console.log(`  What's new → ${cyan}${repoUrl}/releases/tag/v${version}${reset}`);
 }
 
+console.log('\nSubagent rows are a plugin now. To add them, run in Claude Code (v2.1.326+):');
+console.log(`  ${cyan}/plugin marketplace add MithunWijayasiri/ctxline-claude${reset}`);
+console.log(`  ${cyan}/plugin install ctxline-agents@ctxline${reset}`);
 console.log('\nRestart Claude Code or start a new session.\n');
 
 function runUninstall() {

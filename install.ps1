@@ -49,41 +49,50 @@ if (Test-Path $SETTINGS_FILE) {
     Write-Host "✓ Backed up existing settings" -ForegroundColor Green
 }
 
-# Read or create settings
-$settings = @{}
+# Read or create settings. No -AsHashtable: Windows PowerShell 5.1 doesn't have it.
+# ReadAllText/WriteAllText: 5.1's Get-Content/Set-Content default to ANSI, not UTF-8.
+$settings = [PSCustomObject]@{}
 if (Test-Path $SETTINGS_FILE) {
     try {
-        $settings = Get-Content $SETTINGS_FILE | ConvertFrom-Json -AsHashtable
+        $raw = [System.IO.File]::ReadAllText($SETTINGS_FILE).Trim()
+        # Checked on the text: PowerShell 7 unwraps a one-item array while piping.
+        if ($raw -and -not $raw.StartsWith('{')) { throw 'not an object' }
+        $parsed = $raw | ConvertFrom-Json
     } catch {
-        # If parsing fails, start with empty settings
-        $settings = @{}
+        Write-Host "Error: $SETTINGS_FILE is not a valid JSON object, left unchanged. Fix it and run again." -ForegroundColor Red
+        exit 1
     }
+    if ($parsed) { $settings = $parsed }
 }
 
-# Update statusLine/subagentStatusLine settings (use forward slashes for cross-platform compatibility)
+# Update statusLine settings (use forward slashes for cross-platform compatibility)
 $commandPath = "$HOOKS_DIR\$SCRIPT_NAME" -replace '\\', '/'
-$settings.statusLine = @{
+$settings | Add-Member -Force -NotePropertyName statusLine -NotePropertyValue @{
     type = "command"
     command = "node `"$commandPath`""
 }
-$settings.subagentStatusLine = @{
-    type = "command"
-    command = "node `"$commandPath`" subagent"
+# Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
+if ("$($settings.subagentStatusLine.command)" -replace '\\', '/' -like '*/.claude/hooks/statusline.js*') {
+    $settings.PSObject.Properties.Remove('subagentStatusLine')
 }
 
 # Write back to file
-$settings | ConvertTo-Json -Depth 10 | Set-Content $SETTINGS_FILE
+[System.IO.File]::WriteAllText($SETTINGS_FILE, ($settings | ConvertTo-Json -Depth 100))
 Write-Host "✓ Updated settings.json" -ForegroundColor Green
 
 # Success message
 Write-Host ""
 Write-Host "✓ ctxline installed" -ForegroundColor Green
 Write-Host ""
+Write-Host "Subagent rows are a plugin now. To add them, run in Claude Code (v2.1.326+):"
+Write-Host "  /plugin marketplace add MithunWijayasiri/ctxline-claude"
+Write-Host "  /plugin install ctxline-agents@ctxline"
+Write-Host ""
 Write-Host "Restart Claude Code or start a new session."
 Write-Host ""
 Write-Host "To uninstall:"
 Write-Host "  - Remove ~/.claude/hooks/$SCRIPT_NAME"
-Write-Host "  - Remove the 'statusLine' and 'subagentStatusLine' sections from ~/.claude/settings.json"
+Write-Host "  - Remove the 'statusLine' section from ~/.claude/settings.json"
 Write-Host ""
 Write-Host "For help, visit: https://github.com/MithunWijayasiri/ctxline-claude"
 Write-Host ""

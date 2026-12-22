@@ -1,6 +1,6 @@
 ---
 name: local-statusline-test
-description: Point Claude Code's statusLine/subagentStatusLine at this repo's working-tree statusline.js for live local testing, then revert to the installed hook. Use when a contributor wants to try statusline.js changes in the real Claude Code UI before raising a PR — no npm/install/publish needed.
+description: Point Claude Code's statusLine at this repo's working-tree statusline.js for live local testing, then revert to the installed hook. Use when a contributor wants to try statusline.js changes in the real Claude Code UI before raising a PR — no npm/install/publish needed.
 ---
 
 # Local statusline test
@@ -13,13 +13,12 @@ Claude Code will execute the checked-out branch's `statusline.js` on every rende
 
 Config file: `~/.claude/settings.json` (Windows: `$env:USERPROFILE\.claude\settings.json`).
 
-Before editing, save whether the file exists at all, and both `statusLine`/`subagentStatusLine` values whole — every field, plus whether each key exists — needed to revert in step 4 (normally the installed hook, e.g. `node "~/.claude/hooks/statusline.js"`).
+Before editing, save whether the file exists at all, and the `statusLine` value whole — every field, plus whether the key exists — needed to revert in step 4 (normally the installed hook, e.g. `node "~/.claude/hooks/statusline.js"`).
 
-Change only `command`, to this repo's absolute path, quoted (unquoted breaks on a home dir with spaces), keeping the `subagent` arg on the second and any other fields (`padding` etc.) untouched. Forward slashes on Windows — `C:/Github/ctxline-claude`, not `C:\Github\...`, whose `\G` is an invalid JSON escape:
+Change only `command`, to this repo's absolute path, quoted (unquoted breaks on a home dir with spaces), keeping any other fields (`padding` etc.) untouched. Forward slashes on Windows — `C:/Github/ctxline-claude`, not `C:\Github\...`, whose `\G` is an invalid JSON escape:
 
 ```json
-"statusLine": { "type": "command", "command": "node \"<repo-abs-path>/statusline.js\"" },
-"subagentStatusLine": { "type": "command", "command": "node \"<repo-abs-path>/statusline.js\" subagent" }
+"statusLine": { "type": "command", "command": "node \"<repo-abs-path>/statusline.js\"" }
 ```
 
 Tell the contributor to restart Claude Code — `settings.json` is read at startup only. After restart, further `statusline.js` edits render live, no more restarts needed.
@@ -27,7 +26,6 @@ Tell the contributor to restart Claude Code — `settings.json` is read at start
 ## 2. Test
 
 - Statusline re-renders on activity (a message/response), not on terminal resize alone. Resize, then send a message → narrow wraps usage/cost/task to line 2; wide → single line.
-- Subagent rows: launch 1-2 background subagents and check the panel.
 
 ## 3. Calibrate WIDTH_MARGIN
 
@@ -38,7 +36,7 @@ Tell the contributor to restart Claude Code — `settings.json` is read at start
 
 ## 4. Revert
 
-Put back step 1's saved values exactly — all fields, and delete any key that wasn't there before. If step 1 had to create `settings.json`, delete the file once the two keys are gone. Restart Claude Code to pick it up.
+Put back step 1's saved values exactly — all fields, and delete any key that wasn't there before. If step 1 had to create `settings.json`, delete the file once the key is gone. Restart Claude Code to pick it up.
 
 ## Notes
 

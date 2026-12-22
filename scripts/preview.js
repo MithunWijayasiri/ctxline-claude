@@ -8,7 +8,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  makeHome, seedCredentials, seedUsageCache, seedUpdateCache, seedFakeRepo, seedDivergedRepo, spawnMain, spawnSubagent
+  makeHome, seedCredentials, seedUsageCache, seedUpdateCache, seedFakeRepo, seedDivergedRepo, spawnMain
 } = require('../test/fixture.js');
 const { VERSION } = require('../statusline.js');
 
@@ -34,7 +34,7 @@ function setupDivergedRepo(projectDir, branch) {
   }
 }
 
-function render({ dir, model, remaining, current, currentResetsInMin, weekly, weeklyResetsInMin, models, branch, effort, rateLimits, cost, columns, diverged, disable, update, updatedFrom }) {
+function render({ dir, model, remaining, current, currentResetsInMin, weekly, weeklyResetsInMin, models, branch, effort, rateLimits, cost, columns, diverged, disable, update, updatedFrom, legacySubagent }) {
   const home = makeHome();
   HOMES.push(home);
   // makeHome() already seeds a latest-less, freshly-stamped update cache (no registry
@@ -42,6 +42,11 @@ function render({ dir, model, remaining, current, currentResetsInMin, weekly, we
   // `updatedFrom` with a just-finished self-install to the running VERSION.
   if (update) seedUpdateCache(home, { latest: update });
   if (updatedFrom) seedUpdateCache(home, { latest: VERSION, updatedFrom, updatedTo: VERSION, updatedShownAt: null });
+  if (legacySubagent) {
+    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({
+      subagentStatusLine: { type: 'command', command: 'node ~/.claude/hooks/statusline.js subagent' }
+    }));
+  }
   // Only H/W bypass the cache: with rateLimits and no models, seed neither creds nor cache,
   // proving that path needs no network. Model-scoped bars never arrive via stdin, so seed a
   // fresh cache whenever `models` is set — rateLimits or not (statusline.js reads both).
@@ -177,30 +182,6 @@ console.log('  ' + render({ ...base, effort: 'high', update: '9.9.9' }));
 // next render (now running it) shows this row for 5s instead of the nudge.
 console.log('\nAuto-updated (shown 5s after a silent self-install):');
 console.log('  ' + render({ ...base, effort: 'high', updatedFrom: '0.0.1' }));
+console.log('\nAuto-updated, settings.json still has our subagentStatusLine:');
+console.log('  ' + render({ ...base, effort: 'high', updatedFrom: '0.0.1', legacySubagent: true }));
 
-// Subagent panel (subagentStatusLine mode): separate entry point (`node statusline.js
-// subagent`), separate stdin shape ({ tasks: [...] }), no cache/HOME seeding needed since
-// it reads only stdin. Two tasks cover both branches: full row, and no-effort (inherited).
-function renderSubagentPanel(tasks) {
-  const res = spawnSubagent(JSON.stringify({ tasks }));
-  if (res.error) throw res.error;
-  if (res.status !== 0) {
-    throw new Error(`statusline.js subagent exited with ${res.status}\n${res.stderr || ''}`);
-  }
-  const byId = new Map(
-    (res.stdout || '').trim().split('\n').filter(Boolean).map(line => {
-      const o = JSON.parse(line);
-      return [o.id, o.content];
-    })
-  );
-  return tasks.map(t => byId.get(t.id) || `(default rendering: ${t.id})`);
-}
-
-console.log('\nSubagent panel (2 running tasks):');
-const nowSecPanel = Math.floor(Date.now() / 1000);
-for (const line of renderSubagentPanel([
-  { id: 't1', name: 'reviewer', model: 'claude-opus-5', effort: 'high', tokenCount: 45200, contextWindowSize: 200000, startTime: nowSecPanel - 252 },
-  { id: 't2', name: 'explorer', model: 'claude-sonnet-5', tokenCount: 12400, contextWindowSize: 200000, startTime: nowSecPanel - 15 }
-])) {
-  console.log('  ' + line);
-}

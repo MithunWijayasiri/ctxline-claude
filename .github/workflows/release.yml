@@ -3,9 +3,9 @@ name: Release
 # Manually triggered. Publishes to npm via Trusted Publishing (OIDC, no token secret —
 # the trusted publisher on npmjs.com must name this file), then creates a matching GitHub release with:
 # - auto-generated notes from commits/PRs since the previous release
-# - three zip assets: ctxline-claude-code (the npm package contents), ctxline-claude-desktop (the desktop
-#   plugin) and ctxline-claude-desktop-themes (the themes plugin), each plugin at whatever version its
-#   plugin.json holds — they have no releases of their own. GitHub still attaches its automatic
+# - four zip assets: ctxline-claude-code (the npm package contents), ctxline-claude-code-agent (the
+#   subagent rows plugin), ctxline-claude-desktop (the desktop plugin) and ctxline-claude-desktop-themes
+#   (the themes plugin), each plugin at whatever version its plugin.json holds — they have no releases of their own. GitHub still attaches its automatic
 #   Source code (zip/tar.gz); that can't be disabled.
 #
 # Bump the version in BOTH package.json and the VERSION constant in statusline.js before
@@ -55,6 +55,7 @@ jobs:
       - name: Build zip assets
         run: |
           V="$(node -p "require('./package.json').version")"
+          AV="$(node -p "require('./agents/.claude-plugin/plugin.json').version")"
           DV="$(node -p "require('./desktop/.claude-plugin/plugin.json').version")"
           TV="$(node -p "require('./desktop-themes/.claude-plugin/plugin.json').version")"
 
@@ -62,11 +63,14 @@ jobs:
           mkdir ctxline-pkg && tar -xzf "ctxline-claude-$V.tgz" -C ctxline-pkg
           (cd ctxline-pkg/package && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-code-v$V.zip" .)
 
+          (cd agents && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-code-agent-v$AV.zip" .)
+
           (cd desktop && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-desktop-v$DV.zip" .)
 
           (cd desktop-themes && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-desktop-themes-v$TV.zip" .)
 
           echo "pkg_version=$V" >> "$GITHUB_ENV"
+          echo "agent_version=$AV" >> "$GITHUB_ENV"
           echo "desktop_version=$DV" >> "$GITHUB_ENV"
           echo "themes_version=$TV" >> "$GITHUB_ENV"
 
@@ -88,6 +92,7 @@ jobs:
             echo "### Downloads"
             echo ""
             echo "- \`ctxline-claude-code-v${pkg_version}.zip\` — statusline (same contents as the npm package)"
+            echo "- \`ctxline-claude-code-agent-v${agent_version}.zip\` — subagent rows plugin v${agent_version} (updates through the plugin marketplace when its auto-update is on, or manually from \`/plugin\` → Marketplaces; not versioned with this release)"
             echo "- \`ctxline-claude-desktop-v${desktop_version}.zip\` — Claude desktop plugin v${desktop_version} (updates through the plugin marketplace when its auto-update is on, or manually from \`/plugin\` → Marketplaces; not versioned with this release)"
             echo "- \`ctxline-claude-desktop-themes-v${themes_version}.zip\` — Claude desktop themes plugin v${themes_version} (updates through the plugin marketplace when its auto-update is on, or manually from \`/plugin\` → Marketplaces; not versioned with this release)"
             echo ""
@@ -96,5 +101,6 @@ jobs:
 
           gh release create "$TAG" --title "$TAG" --notes-file body.md \
             "ctxline-claude-code-v${pkg_version}.zip" \
+            "ctxline-claude-code-agent-v${agent_version}.zip" \
             "ctxline-claude-desktop-v${desktop_version}.zip" \
             "ctxline-claude-desktop-themes-v${themes_version}.zip"
