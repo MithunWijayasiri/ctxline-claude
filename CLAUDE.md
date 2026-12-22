@@ -14,7 +14,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C<used> <bar> │ H<pct> ↺ <re
 
 Auto-update (default on; `CTXLINE_DISABLE=autoupdate` off): the detached `update-check` child, on finding a newer npm release, downloads `statusline.js` from GitHub raw at tag `v<latest>`, requires its `VERSION` to equal `<latest>`, and swaps it in via temp file + rename. Only when the running file is `~/.claude/hooks/statusline.js` — a working-tree copy (local testing) is never overwritten. Every release needs its `v<version>` tag pushed, or installs fail and fall back to the nudge.
 
-Repo also ships `ctxline-desktop`, a Claude Code plugin (mod) for the desktop app's Code tab, which doesn't run statusline scripts. And `ctxline-desktop-themes`, a theme mod for the desktop app. And `ctxline-agents`, a mod that draws the subagent rows, replacing the removed `subagentStatusLine` mode. See [Plugins](#plugins).
+Repo also ships three Claude Code plugins (mods) → [Plugins](#plugins).
 
 ## Commands
 
@@ -53,7 +53,7 @@ Segment sources, color thresholds, layout/wrap rules, full edit-point map: `.cla
 
 ## Subagent rows
 
-Drawn by `agents/` only. `node statusline.js subagent` stays as a silent no-op: settings from installs up to 1.7.7 still run it, and without the guard it would print the main line. Installers delete our `subagentStatusLine` key (Claude Code warns while it is set); auto-update never edits settings.
+Drawn by `agents/` only. `node statusline.js subagent` stays as a silent no-op: settings from installs up to 1.7.7 still run it, and without the guard it would print the main line. Auto-update never edits settings.
 
 ## Plugins
 
@@ -63,7 +63,7 @@ Repo root is plugin marketplace `ctxline` (`.claude-plugin/marketplace.json`). I
 - `desktop-themes/` — `ctxline-desktop-themes`, colors + backdrops → `.claude/rules/desktop-themes.md`.
 - `agents/` — `ctxline-agents`, subagent rows → `.claude/rules/agents-plugin.md`.
 
-Rules load when a file in their area is read. Working on a plugin → read its rule first; change makes it wrong → update it in the same change.
+Working on a plugin → read its rule first; change makes it wrong → update it in the same change.
 
 ## Keep in sync when `statusline.js` changes
 
@@ -76,27 +76,30 @@ Rules load when a file in their area is read. Working on a plugin → read its r
 | `docs/assets/preview.svg` | statusline `<tspan>` runs (README + site) | generated — run `npm run preview:svg`, never hand-edit |
 | `docs/index.html` | hero mock | byte-compared by `test/docs-drift.test.js` → drift fails `npm test` |
 | `CLAUDE.md` | format diagram + legend (top), timing/TTL numbers, stdin fields, export list | the Invariants block hard-codes constants — grep it for any number you change |
-| `package.json` | `version` ↔ the `VERSION` constant | test-enforced; a stale `VERSION` nudges forever (or never) |
+| `package.json` | `version` ↔ the `VERSION` constant | test-enforced; an outdated `VERSION` nudges forever (or never) |
 | `desktop/hooks/register.tsx` | usage/context/scoped color thresholds, `parseScopedLimits` | hand-copied, no test — `usageColor`/`contextColor`/`modelColor`/`scopedLimits` drift silently |
 | `agents/hooks/register.ts` | colors, context thresholds, effort highlighting | hand-copied, no drift test; subagent rows in `preview.svg` and `index.html` are hand-authored mocks of this file |
 
 Triggers: visible output change → test assertions + `npm run preview:svg`; cache shape or stdin fields → both seeds; timing/TTL constants or `module.exports` → the Invariants block above; version bump → `VERSION` in `statusline.js` too.
 
-`test/fixture.js` backs test + preview (fake HOME, cache seeds, spawn wrappers). Harness options: `SKILL.md`.
+`test/fixture.js` backs test + preview (fake HOME, cache seeds, spawn wrappers). Harness options: `.claude/skills/restyle-statusline/SKILL.md`.
 
 ## Non-goals — do not re-propose
 
 - Merging the two caches, or the two duration formatters (usage countdown vs subagent elapsed): two callers each, differing validators/units/TTLs. Revisit on a third caller.
 - Atomic `lastAttempt` cooldown: check+claim aren't cross-process atomic; worst case is a few extra API calls, never a bad render. A file lock + multi-process test contradicts single-file/zero-dep.
 
-## Do not touch the installers
+## Installers
 
-Install path frozen: hook location, settings.json keys, backup behavior. Allowed: branding and console output in all three; `bin/install.js` install feedback (version detection, update/changelog line, downgrade guard, failure messages); wiring a settings.json entry a shipped feature already depends on. `npx ctxline-claude` installs silently. All three write `statusLine` (path written quoted) and delete `subagentStatusLine` only when it points at our hook. Unparseable or non-object (`null`, array, scalar) `settings.json` → abort, file untouched (BOM and empty file are fine). `install.ps1` must run on Windows PowerShell 5.1: no `-AsHashtable`; read/write settings via `[System.IO.File]` (5.1 defaults to ANSI). New entry point → wire into all three.
+`bin/install.js`, `install.sh`, `install.ps1` — behavior change → all three.
 
-Uninstall: `npx ctxline-claude uninstall` removes only our keys (`statusLine`, leftover `subagentStatusLine`; guarded, backed up), deletes the hook, clears the cache. `install.sh`/`install.ps1` have no uninstall command — their printed manual-removal instructions list `statusLine`. No Full/Lite prompt or second statusline file.
+- Write `statusLine` (path quoted); delete `subagentStatusLine` only when it points at our hook (Claude Code warns while it is set).
+- Unparseable or non-object (`null`, array, scalar) `settings.json` → abort, file untouched (BOM and empty file are fine).
+- `install.ps1` must run on Windows PowerShell 5.1: no `-AsHashtable`; read/write settings via `[System.IO.File]` (5.1 defaults to ANSI).
+- `npx ctxline-claude uninstall` removes only our keys (guarded, backed up), the hook, and the cache. The shell installers only print manual-removal steps.
 
 ## Distribution
 
 `statusline.js` is fetched verbatim from GitHub `main` by `install.sh`/`install.ps1` and copied by `bin/install.js` — a change on `main` ships to anyone re-running the installers; keep `main` releasable. `package.json` `files` whitelists what publishes.
 
-Version bump: `version` in `package.json` **and the `VERSION` constant in `statusline.js`**, on `main` (a test asserts they match).
+Version bump: `version` in `package.json` + `VERSION` in `statusline.js`, on `main`.
