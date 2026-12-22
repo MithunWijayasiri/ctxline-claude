@@ -1,0 +1,51 @@
+name: Plugins
+
+on:
+  pull_request:
+    paths: &paths
+      - 'agents/**'
+      - 'desktop/**'
+      - 'desktop-themes/**'
+      - '.claude-plugin/**'
+      - 'scripts/themes-*'
+      - 'docs/assets/themes/**'
+      - '.github/workflows/plugins.yml'
+  push:
+    branches: [main]
+    paths: *paths
+
+jobs:
+  plugin:
+    name: validate desktop plugin
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Validate marketplace
+        run: claude plugin validate .
+      - name: Validate plugin
+        run: claude plugin validate ./desktop
+      - name: Validate themes plugin
+        run: claude plugin validate ./desktop-themes
+      - name: Test themes plugin
+        run: claude plugin test ./desktop-themes
+      - name: Validate agents plugin
+        run: claude plugin validate ./agents
+      - name: Test agents plugin
+        run: claude plugin test ./agents
+      - name: Check generated theme files are up to date
+        run: |
+          node scripts/themes-contour.js
+          node --experimental-strip-types scripts/themes-assets.mjs
+          changed="$(git status --porcelain -- docs/assets/themes desktop-themes/hooks/contour-paths.ts)"
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "Re-run the generators and commit their output."
+            exit 1
+          fi
