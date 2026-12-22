@@ -61,6 +61,7 @@ Gather commits + merged PR titles via `git-bot`: `vPREV..HEAD` (already publishe
 
 Rules:
 - Bullets: plain words, user-visible effect first, no PR numbers, authors, or `feat(...)` prefixes. Name commands/labels in backticks.
+- Bullet addresses a raised issue → end it with `#<issue>`; take the number from the merged PR's `closingIssuesReferences` or its linked issue, never guess.
 - Drop internal-only changes (skills, tests, CI tweaks) unless users see them (new release assets, npm page, installer output).
 - Split by what changed: `statusline.js`, installers, npm package/readme → `ctxline-claude-code`; `agents/` → `ctxline-claude-code-agent`; `desktop/` → `ctxline-claude-desktop`; `desktop-themes/` → `ctxline-claude-desktop-themes`. Project sections hold only that project's changes. Nothing changed in a project section → single bullet `No changes.`
 - Release-wide or repo changes users see, not tied to one project (new release assets, issue forms, marketplace, site) → `### General`, first under `## What's Changed`. None → omit the section (no `No changes.`).
