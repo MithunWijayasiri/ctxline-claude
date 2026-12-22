@@ -995,7 +995,7 @@ test('updated row: points to the subagent plugin only while our subagentStatusLi
     return run(fixture(40), { home }).clean;
   };
   const updated = `\n⬆ ctxline updated 0.0.1 → ${VERSION}`;
-  const hint = ' · subagent rows are now a plugin: npx ctxline-claude@latest';
+  const hint = ' · subagent rows are now a plugin: ctxline-agents';
   assert.ok(renderWith('node "C:\\Users\\me\\.claude\\hooks\\statusline.js" subagent').endsWith(updated + hint));
   assert.ok(renderWith('node ~/other/rows.js').endsWith(updated), "someone else's setting gets no hint");
 });

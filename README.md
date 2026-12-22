@@ -126,7 +126,7 @@ Or export it in your shell before running `claude`. Restart Claude Code to apply
 
 ## Update
 
-ctxline updates itself. Every 3 days a background process checks npm. When a newer release is out, it downloads it from GitHub and swaps it in. The statusline then shows `⬆ ctxline updated <old> → <new>` for 5 seconds. If your settings still have the old `subagentStatusLine`, that row also tells you to run `npx ctxline-claude@latest`.
+ctxline updates itself. Every 3 days a background process checks npm. When a newer release is out, it downloads it from GitHub and swaps it in. The statusline then shows `⬆ ctxline updated <old> → <new>` for 5 seconds. If your settings still have the old `subagentStatusLine`, that row also says subagent rows are now the `ctxline-agents` plugin.
 
 To update by hand:
 

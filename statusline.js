@@ -484,7 +484,7 @@ function writeUpdateCache(obj) {
 }
 
 // True while settings.json still runs our hook as the removed subagentStatusLine (installs up to
-// 1.7.7). Self-install never edits settings, so these users lose the rows until they reinstall.
+// 1.7.7). Self-install never edits settings, so these users lose the rows until they install the plugin.
 function hasLegacySubagentSetting() {
   try {
     const settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8').trim());
@@ -788,7 +788,7 @@ function renderUpdatedLine({ from, to, subagentHint }) {
     + `${colors.dim}${from} →${colors.reset} `
     + `${colors.bold}${to}${colors.reset}`
     + (subagentHint
-      ? ` ${colors.dim}· subagent rows are now a plugin:${colors.reset} ${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset}`
+      ? ` ${colors.dim}· subagent rows are now a plugin:${colors.reset} ${colors.bold}ctxline-agents${colors.reset}`
       : '');
 }
 
