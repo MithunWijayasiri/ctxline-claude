@@ -207,16 +207,22 @@
 
   /* desktop themes: each card is the plugin's real backdrop (docs/assets/themes, from
      scripts/themes-assets.mjs) under a small chat drawn in that style's dark palette */
-  .themes{position:relative;display:grid;justify-items:center;perspective:1100px;overflow-x:clip;touch-action:pan-y;-webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);padding:6px 0 34px;max-width:960px;margin:0 auto}
-  .theme{grid-area:1/1;width:min(310px,74vw);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s,opacity .5s,visibility .5s}
+  .themes{position:relative;display:grid;justify-items:center;perspective:1100px;overflow-x:clip;touch-action:pan-y;padding:6px 0 34px;max-width:960px;margin:0 auto}
+  .theme{grid-area:1/1;width:min(280px,calc((100vw - 48px)*.29));background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s,opacity .5s,visibility .5s}
   /* data-o = steps from the centre card; the hidden one waits behind it so wrapping never crosses the stage */
   .theme[data-o="-1"],.theme[data-o="1"]{z-index:-1;filter:brightness(.9);cursor:pointer}
   .theme[data-o="-2"],.theme[data-o="2"]{z-index:-2;filter:brightness(.78);cursor:pointer}
   .theme[data-o="3"]{z-index:-3;opacity:0;visibility:hidden;transform:translateZ(-500px)}
   .theme[data-o="-1"]{transform:translateX(-92%) translateZ(-60px) rotateY(36deg)}
   .theme[data-o="1"]{transform:translateX(92%) translateZ(-60px) rotateY(-36deg)}
-  .theme[data-o="-2"]{transform:translateX(-158%) translateZ(-160px) rotateY(50deg)}
-  .theme[data-o="2"]{transform:translateX(158%) translateZ(-160px) rotateY(-50deg)}
+  .theme[data-o="-2"]{transform:translateX(-146%) translateZ(-160px) rotateY(50deg)}
+  .theme[data-o="2"]{transform:translateX(146%) translateZ(-160px) rotateY(-50deg)}
+  /* five whole cards need ~900px; below that show three, cut off only by the screen edge */
+  @media(max-width:900px){
+    .themes{margin:0 -24px}
+    .theme{width:min(300px,74vw)}
+    .theme[data-o="-2"],.theme[data-o="2"]{opacity:0;visibility:hidden}
+  }
   .dots{display:flex;justify-content:center}
   .dots button{width:24px;height:24px;padding:8px;border:0;background:var(--faint);background-clip:content-box;border-radius:50%;cursor:pointer;transition:background-color .15s}
   .dots button[aria-current="true"]{background-color:var(--accent)}
