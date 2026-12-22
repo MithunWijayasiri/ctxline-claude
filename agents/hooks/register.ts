@@ -13,6 +13,24 @@ const SEGMENT_SEP = ' │ '
 const BAR_WIDTH = 6
 const MIN_LABEL_LEN = 8
 
+// Code points that take two terminal cells: CJK, Hangul, fullwidth forms, emoji.
+const WIDE = /[\u{1100}-\u{115f}\u{2e80}-\u{a4cf}\u{ac00}-\u{d7a3}\u{f900}-\u{faff}\u{fe30}-\u{fe4f}\u{ff00}-\u{ff60}\u{ffe0}-\u{ffe6}\u{20000}-\u{3fffd}\p{Emoji_Presentation}]/u
+
+function cellWidth(text: string): number {
+  return [...text].reduce((width, char) => width + (WIDE.test(char) ? 2 : 1), 0)
+}
+
+// Cuts to at most `room` cells, the ellipsis included, never inside a surrogate pair.
+function clip(text: string, room: number): string {
+  if (cellWidth(text) <= room) return text
+  let kept = ''
+  for (const char of text) {
+    if (cellWidth(kept + char) > room - 1) break
+    kept += char
+  }
+  return kept + '…'
+}
+
 function effortColor(effort: string): string {
   if (effort === 'max') return RED
   if (effort === 'ultracode') return PURPLE
@@ -61,8 +79,8 @@ function agentRow(agent: AgentInfo, now: number, columns?: number): string {
   // row is cut at its right edge, so a long label would push the numbers off.
   let label = agent.label.replace(/\s+/g, ' ').trim() || agent.name || 'agent'
   if (columns !== undefined) {
-    const room = Math.max(MIN_LABEL_LEN, columns - rest.replace(/\x1b\[[0-9;]*m/g, '').length)
-    if (label.length > room) label = label.slice(0, room - 1) + '…'
+    const room = Math.max(MIN_LABEL_LEN, columns - cellWidth(rest.replace(/\x1b\[[0-9;]*m/g, '')))
+    label = clip(label, room)
   }
   return label + rest
 }

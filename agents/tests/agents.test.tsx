@@ -70,3 +70,8 @@ test('long multi-line label is cut so the numbers fit', async ($, on) => {
   const row = plain(await body($, on, { label: 'Reading the settings\nmodule and its tests', columns: 60 }))
   expect(row).toBe('Reading the settings … │ Opus 5 · max │ C23 █░░░░░ │ ⏱ 4m12s')
 })
+
+test('wide characters are cut by terminal cells, not string length', async ($, on) => {
+  const row = plain(await body($, on, { label: '設定ファイルとテストを確認しています', columns: 60 }))
+  expect(row).toBe('設定ファイルとテスト… │ Opus 5 · max │ C23 █░░░░░ │ ⏱ 4m12s')
+})
