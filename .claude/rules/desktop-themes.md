@@ -18,7 +18,7 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 ## Styles
 
 - Accent matches background: orange `ember`, blue `contour`/`keys`, gold `phoenix`, violet `dusk`, periwinkle `mosaic`.
-- Dark surfaces and scene bases: neutral near-black for all styles (`DARK_SURFACES`), washes faint. No tinted dark backgrounds (eye strain) → color only from accent, text, scene art.
+- Dark surfaces (`DARK_SURFACES` in `looks.ts`) and scene bases (`scenes.ts`): neutral near-black for all styles, washes faint. No tinted dark backgrounds (eye strain) → color only from accent, text, scene art.
 - `makeColors` `problems`: a line starting `Desktop won't paint` makes Desktop drop the whole theme; other lines still paint.
 - Not themable via the API (README notes it): permission prompts, terminal pane, Changes/files panel, code block background.
 

@@ -21,7 +21,7 @@ Before editing, save for the revert: whether `env`, `env.CLAUDE_CODE_PLUGIN_DIRS
 "enabledPlugins": { "<plugin>@ctxline": false }
 ```
 
-- `CLAUDE_CODE_PLUGIN_DIRS` already set → append our path (separator `;` on Windows, `:` on Unix); already listed → leave it. Note whether this step added it.
+- `CLAUDE_CODE_PLUGIN_DIRS` already set → append our path (separator `;` on Windows, `:` on Unix); already listed → leave it. Another checkout of the same plugin listed → remove it for the test. Note what this step added or removed.
 - Absolute or `~`-prefixed path; relative ones are skipped. Windows: JSON-escaped backslashes (`C:\\Github\\ctxline\\desktop`); forward slashes untested.
 - Marketplace copy is disabled because it has the same plugin name. Don't use a local marketplace instead: its name clashes with the installed `ctxline` one.
 - Needs Claude Code v2.1.280 (`PLUGIN_DIRS`) / v2.1.287 (`DIR_WATCH`, hot reload). The app runs its own copy, not the CLI's: last `[CCD] session spawn on required_version:<version>` line in `%LOCALAPPDATA%\Claude\Logs\main.log`.
@@ -44,7 +44,7 @@ Errors: dim transcript line `ctxline-desktop: ui.render (AbovePrompt) refused: <
 ## 3. Revert
 
 Undo only what step 1 changed; leave anything else changed since:
-- `CLAUDE_CODE_PLUGIN_DIRS` → remove our path and its separator if step 1 added it; delete the key if now empty and it didn't exist before.
+- `CLAUDE_CODE_PLUGIN_DIRS` → remove our path and its separator if step 1 added it; put back any checkout step 1 removed; delete the key if now empty and it didn't exist before.
 - `CLAUDE_CODE_PLUGIN_DIR_WATCH`, `enabledPlugins["<plugin>@ctxline"]` → saved value, or delete the key if it didn't exist.
 - `env` / `enabledPlugins` → delete if it didn't exist before and is now empty.
 

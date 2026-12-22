@@ -66,7 +66,7 @@ Renaming a segment → update the `CTXLINE_DISABLE` checks (names in `CLAUDE.md`
 
 ## Test harness (`test/fixture.js`)
 
-- `run()` opts: `columns` (unset → single line), `disable`. Preview's `render()` takes the same plus `models` (`[{ label, percentage, resetsInMin }]`) and `update: '<version>'`.
+- `run()` (`test/render.test.js`) opts: `columns` (unset → single line), `disable`. Preview's `render()` takes the same plus `models` (`[{ label, percentage, resetsInMin }]`) and `update: '<version>'`.
 - Scoped limits render only from the seeded usage cache → restyling them needs the seed updated too.
 - `makeHome()` seeds a `latest`-less `update-cache.json` stamped now → tests stay offline, no nudge. Override with `seedUpdateCache(home, { latest, checkedAt, lastAttempt, ...extra })` (`extra`: `updatedFrom`/`updatedTo`/`updatedShownAt`). Self-install never runs in tests.
 - Git ahead/behind tests need real `git` (skipped if absent) and a fresh HOME per test, to isolate `git-cache.json`.
