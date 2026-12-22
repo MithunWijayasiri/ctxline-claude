@@ -22,6 +22,7 @@ Keep current: a `desktop-themes/` change that makes anything here wrong → upda
 ## Styles
 
 - Accent matches background: orange `ember`, blue `contour`/`keys`, gold `phoenix`, violet `dusk`, periwinkle `mosaic`.
+- Dark surfaces: one neutral near-black ramp for all styles (`DARK_SURFACES`); scene bases near-black too, washes faint. No tinted dark backgrounds (eye strain) → color only from accent, text and scene art.
 - `makeColors` `problems`: no line may start `Desktop won't paint` (Desktop drops the whole theme); other lines still paint.
 - Not themable via the API (README notes it): permission prompts, terminal pane, Changes/files panel, code block background.
 

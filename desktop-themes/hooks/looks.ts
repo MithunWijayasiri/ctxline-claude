@@ -30,8 +30,16 @@ function look(
   return { name, blurb, colors: theme, problems, glass }
 }
 
+// Neutral near-black for every style: tinted dark backgrounds tire the eyes. Color comes from the accent and the scene.
+const DARK_SURFACES = {
+  'surface-0': '#0a0a0a',
+  'surface-1': '#101010',
+  'surface-2': '#161616',
+  'surface-3': '#1d1d1d',
+}
+
 export const LOOKS: Record<StyleId, Look> = {
-  ember: look('Ember', 'warm charcoal, glowing coals along the bottom', { blur: 20, opacity: 0.6 }, {
+  ember: look('Ember', 'black, glowing coals along the bottom', { blur: 20, opacity: 0.6 }, {
     label: 'ctxline Ember',
     id: 'ctxline-ember',
     codeTheme: { dark: 'gruvbox-dark-medium', light: 'gruvbox-light-medium' },
@@ -39,10 +47,7 @@ export const LOOKS: Record<StyleId, Look> = {
     dark: {
       gray: {
         anchors: {
-          'surface-0': '#17120f',
-          'surface-1': '#1e1814',
-          'surface-2': '#261e19',
-          'surface-3': '#2d241e',
+          ...DARK_SURFACES,
           'text-primary': '#f3e9df',
           'text-secondary': '#cfc1b3',
           'text-muted': '#a69686',
@@ -67,7 +72,7 @@ export const LOOKS: Record<StyleId, Look> = {
     },
   }),
 
-  contour: look('Contour', 'blue-slate night, orange map lines', { blur: 12, opacity: 0.55 }, {
+  contour: look('Contour', 'black, orange map lines', { blur: 12, opacity: 0.55 }, {
     label: 'ctxline Contour',
     id: 'ctxline-contour',
     codeTheme: { dark: 'nord', light: 'github-light' },
@@ -75,10 +80,7 @@ export const LOOKS: Record<StyleId, Look> = {
     dark: {
       gray: {
         anchors: {
-          'surface-0': '#0f1318',
-          'surface-1': '#151a21',
-          'surface-2': '#1b222b',
-          'surface-3': '#222a35',
+          ...DARK_SURFACES,
           'text-primary': '#e8edf3',
           'text-secondary': '#b9c2cd',
           'text-muted': '#8f9aa7',
@@ -103,7 +105,7 @@ export const LOOKS: Record<StyleId, Look> = {
     },
   }),
 
-  phoenix: look('Phoenix', 'warm black, a large gold black hole with a striped disk', { blur: 16, opacity: 0.6 }, {
+  phoenix: look('Phoenix', 'black, a large gold black hole with a striped disk', { blur: 16, opacity: 0.6 }, {
     label: 'ctxline Phoenix',
     id: 'ctxline-phoenix',
     codeTheme: { dark: 'vitesse-dark', light: 'vitesse-light' },
@@ -112,10 +114,7 @@ export const LOOKS: Record<StyleId, Look> = {
     dark: {
       gray: {
         anchors: {
-          'surface-0': '#0c0a08',
-          'surface-1': '#141110',
-          'surface-2': '#1b1714',
-          'surface-3': '#221d19',
+          ...DARK_SURFACES,
           'text-primary': '#f7f1e8',
           'text-secondary': '#cdc3b5',
           'text-muted': '#9f9484',
@@ -140,7 +139,7 @@ export const LOOKS: Record<StyleId, Look> = {
     },
   }),
 
-  dusk: look('Dusk', 'deep plum, violet and orange dusk over mountains and a still lake', { blur: 20, opacity: 0.55 }, {
+  dusk: look('Dusk', 'black, violet and orange dusk over mountains and a still lake', { blur: 20, opacity: 0.55 }, {
     label: 'ctxline Dusk',
     id: 'ctxline-dusk',
     codeTheme: { dark: 'rose-pine', light: 'rose-pine-dawn' },
@@ -148,10 +147,7 @@ export const LOOKS: Record<StyleId, Look> = {
     dark: {
       gray: {
         anchors: {
-          'surface-0': '#141019',
-          'surface-1': '#1a1520',
-          'surface-2': '#211a28',
-          'surface-3': '#282030',
+          ...DARK_SURFACES,
           'text-primary': '#f1ebf5',
           'text-secondary': '#c8bdd1',
           'text-muted': '#9d91a8',
@@ -176,7 +172,7 @@ export const LOOKS: Record<StyleId, Look> = {
     },
   }),
 
-  mosaic: look('Mosaic', 'indigo, pixel tiles evenly across the screen', { blur: 16, opacity: 0.55 }, {
+  mosaic: look('Mosaic', 'black, indigo pixel tiles evenly across the screen', { blur: 16, opacity: 0.55 }, {
     label: 'ctxline Mosaic',
     id: 'ctxline-mosaic',
     codeTheme: { dark: 'tokyo-night', light: 'github-light' },
@@ -184,10 +180,7 @@ export const LOOKS: Record<StyleId, Look> = {
     dark: {
       gray: {
         anchors: {
-          'surface-0': '#100f1c',
-          'surface-1': '#161526',
-          'surface-2': '#1c1b30',
-          'surface-3': '#23223a',
+          ...DARK_SURFACES,
           'text-primary': '#ecebf7',
           'text-secondary': '#c0bfd9',
           'text-muted': '#9392b0',
@@ -212,7 +205,7 @@ export const LOOKS: Record<StyleId, Look> = {
     },
   }),
 
-  keys: look('Keys', 'blue-black, tilted keyboards in outline across the screen', { blur: 16, opacity: 0.55 }, {
+  keys: look('Keys', 'black, tilted keyboards in outline across the screen', { blur: 16, opacity: 0.55 }, {
     label: 'ctxline Keys',
     id: 'ctxline-keys',
     codeTheme: { dark: 'github-dark-dimmed', light: 'github-light' },
@@ -220,10 +213,7 @@ export const LOOKS: Record<StyleId, Look> = {
     dark: {
       gray: {
         anchors: {
-          'surface-0': '#0a0c12',
-          'surface-1': '#10131a',
-          'surface-2': '#161a22',
-          'surface-3': '#1c212b',
+          ...DARK_SURFACES,
           'text-primary': '#e9ecf2',
           'text-secondary': '#b9bfcc',
           'text-muted': '#8b92a1',
