@@ -35,10 +35,10 @@ function ember(): string {
   }
 
   const style =
-    '.s0{stop-color:#120e0c}.s1{stop-color:#1a1310}' +
-    '.g0{stop-color:rgba(217,119,87,.45)}.g1{stop-color:rgba(217,119,87,.12)}.g2{stop-color:rgba(217,119,87,0)}' +
+    '.s0{stop-color:#0a0a0a}.s1{stop-color:#0d0b0a}' +
+    '.g0{stop-color:rgba(217,119,87,.25)}.g1{stop-color:rgba(217,119,87,.05)}.g2{stop-color:rgba(217,119,87,0)}' +
     '.c0{stop-color:rgba(236,116,64,.85)}.c1{stop-color:rgba(236,116,64,0)}' +
-    '.h0{stop-color:rgba(217,119,87,.32)}.h1{stop-color:rgba(217,119,87,0)}' +
+    '.h0{stop-color:rgba(217,119,87,.14)}.h1{stop-color:rgba(217,119,87,0)}' +
     '.coal{opacity:.35}' +
     '@media (prefers-color-scheme:light){' +
     '.s0{stop-color:#efe5da}.s1{stop-color:#f1dccb}' +
@@ -87,8 +87,8 @@ function contour(): string {
     .join('')
 
   const style =
-    '.t0{stop-color:#18202b}.t1{stop-color:#0f1318}.p0{stop-color:rgba(232,140,98,.45)}.p1{stop-color:rgba(232,140,98,0)}' +
-    '.hl{fill:#9fb4cf;opacity:.16}.sh{fill:#030507;opacity:.4}' +
+    '.t0{stop-color:#101010}.t1{stop-color:#0a0a0a}.p0{stop-color:rgba(232,140,98,.45)}.p1{stop-color:rgba(232,140,98,0)}' +
+    '.hl{fill:#b8b8b8;opacity:.1}.sh{fill:#000;opacity:.4}' +
     '.mn{fill:none;stroke:rgba(217,119,87,.24);stroke-width:1.1}' +
     '.mj{fill:none;stroke:rgba(232,135,96,.72);stroke-width:1.6}' +
     '.pk-glow{fill:url(#peak)}.pk{fill:#f0a07a}text{fill:#f0a07a;font:11px Consolas,ui-monospace,monospace;letter-spacing:.5px}' +
@@ -274,9 +274,9 @@ function phoenix(): string {
   const plane = `transform="translate(${BH_X} ${BH_Y}) rotate(${TILT})"`
 
   const style =
-    '.bg{fill:#0c0906}' +
+    '.bg{fill:#080808}' +
     '.e0{stop-color:#000}.e1{stop-color:#000}.e2{stop-color:#1a1109}' +
-    '.h0{stop-color:rgba(255,214,150,.16)}.h1{stop-color:rgba(255,190,110,.05)}.h2{stop-color:rgba(255,190,110,0)}' +
+    '.h0{stop-color:rgba(255,214,150,.09)}.h1{stop-color:rgba(255,190,110,.025)}.h2{stop-color:rgba(255,190,110,0)}' +
     // Disk colour by ring radius: cream near the hole, then gold, amber, bronze.
     '.k0{stop-color:#fff1d2}.k1{stop-color:#fcd48c}.k2{stop-color:#eeac58}.k3{stop-color:#b8702f}.k4{stop-color:#5e3417}' +
     // Halo: brighter on the upper left, where its light comes toward us.
@@ -425,19 +425,19 @@ function dusk(): string {
     '</g>'
 
   const style =
-    '.k0{stop-color:#0c0a11}.k1{stop-color:#151020}.k2{stop-color:#261a2c}.k3{stop-color:#3d2331}' +
+    '.k0{stop-color:#080808}.k1{stop-color:#0b0a0d}.k2{stop-color:#141016}.k3{stop-color:#22161c}.ag{opacity:.6}' +
     '.ra{stop-color:#d97757}.rb{stop-color:#9b6fd6}.gl{stop-color:#e08a5c}.mi{stop-color:#8c7aa8}' +
-    '.l0{stop-color:#1c1525}.l1{stop-color:#09070c}' +
-    '.m1{fill:#211829}.m2{fill:#1a1321}.m3{fill:#130e19}.m4{fill:#0c0a10}' +
+    '.l0{stop-color:#100e12}.l1{stop-color:#060606}' +
+    '.m1{fill:#151317}.m2{fill:#100f12}.m3{fill:#0c0b0d}.m4{fill:#080808}' +
     '.s0{fill:#f3ecff}.s1{fill:#e6ecff}.s2{fill:#ffdcae}' +
     '@media (prefers-color-scheme:light){' +
-    '.k0{stop-color:#e9e2ef}.k1{stop-color:#efe4ec}.k2{stop-color:#f4dccf}.k3{stop-color:#f6d2bf}' +
+    '.ag{opacity:1}.k0{stop-color:#e9e2ef}.k1{stop-color:#efe4ec}.k2{stop-color:#f4dccf}.k3{stop-color:#f6d2bf}' +
     '.ra{stop-color:#e8916c}.rb{stop-color:#b79be0}.gl{stop-color:#f0a07c}.mi{stop-color:#fff}' +
     '.l0{stop-color:#d9cbdf}.l1{stop-color:#e8dfec}' +
     '.m1{fill:#e2d3e3}.m2{fill:#d6c5da}.m3{fill:#c9b6d0}.m4{fill:#bba7c4}' +
     '.sky,.rim{display:none}}'
 
-  const afterglow = `<ellipse cx="${SUN_X}" cy="680" rx="1000" ry="300" fill="url(#ag)"/>`
+  const afterglow = `<ellipse class="ag" cx="${SUN_X}" cy="680" rx="1000" ry="300" fill="url(#ag)"/>`
   const water = `y="${SHORE}" width="1600" height="${1000 - SHORE}"`
 
   return svg(
@@ -521,8 +521,8 @@ function mosaic(): string {
   const pools = POOLS.map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${f(p.r * 0.8 * p.k)}"/>`).join('')
 
   const style =
-    '.s0{stop-color:#0f0e1a}.s1{stop-color:#15142a}.g0{stop-color:#7a6bff}.tile{fill:#7c76d8}.lit{fill:#b4a9ff}' +
-    '.pool{fill:url(#glow);opacity:.32}.halo{fill:url(#glow);opacity:.55}' +
+    '.s0{stop-color:#0a0a0a}.s1{stop-color:#0c0c0e}.g0{stop-color:#7a6bff}.tile{fill:#7c76d8}.lit{fill:#b4a9ff}' +
+    '.pool{fill:url(#glow);opacity:.14}.halo{fill:url(#glow);opacity:.55}' +
     '@media (prefers-color-scheme:light){' +
     '.s0{stop-color:#efeef6}.s1{stop-color:#e2e1ef}.g0{stop-color:#8f84ff}.tile{fill:#6a63c8}.lit{fill:#5847c8}' +
     '.pool{opacity:.18}.halo{opacity:.3}}'
@@ -633,8 +633,8 @@ function keys(): string {
     `<g transform="${place} translate(${f(dx)} ${f(dy)})"><rect class="bloom" x="${f(k.x)}" y="${f(k.y)}" width="${f(k.w)}" height="${f(k.h)}" rx="14" filter="url(#bloom)"/>${keyMarkup(k, 'key hot')}</g>`
 
   const style =
-    '.s0{stop-color:#090b11}.s1{stop-color:#0f121a}' +
-    '.key .cap{fill:#0c0f16;stroke:#9aa6bd;stroke-opacity:.6;stroke-width:2}' +
+    '.s0{stop-color:#080808}.s1{stop-color:#0c0c0c}' +
+    '.key .cap{fill:#0c0c0c;stroke:#9aa6bd;stroke-opacity:.6;stroke-width:2}' +
     '.key .dish{fill:none;stroke:#9aa6bd;stroke-opacity:.32;stroke-width:1.2}' +
     'text{font-family:Consolas,ui-monospace,monospace}.key text{fill:#9aa6bd}.key .alt{fill-opacity:.6}' +
     '.bump{fill:none;stroke:#9aa6bd;stroke-width:3;stroke-linecap:round}' +
@@ -675,8 +675,8 @@ export const SCENES: Record<StyleId, string> = {
 }
 
 export const SCENE_ALT: Record<StyleId, string> = {
-  ember: 'Glowing coals along the bottom of a warm charcoal background, a soft haze above them',
-  contour: 'Orange map lines over softly shaded blue-slate hills lit from the upper right, a few summits near the edges glowing with their spot heights',
+  ember: 'Glowing coals along the bottom of a black background, a soft haze above them',
+  contour: 'Orange map lines over softly shaded black hills lit from the upper right, a few summits near the edges glowing with their spot heights',
   phoenix: 'A large gold black hole on the right edge, its striped disk streaming out to the left, small galaxies among the stars around it',
   dusk: 'Layered mountain ridges under a violet and orange dusk sky, the afterglow mirrored in a still lake below',
   mosaic: 'Square indigo pixel tiles across the whole background, brightening into soft periwinkle light pools near the edges, a few lit tiles glowing in them',
