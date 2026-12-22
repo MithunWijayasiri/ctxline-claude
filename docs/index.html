@@ -207,16 +207,27 @@
 
   /* desktop themes: each card is the plugin's real backdrop (docs/assets/themes, from
      scripts/themes-assets.mjs) under a small chat drawn in that style's dark palette */
-  .themes{display:grid;grid-template-columns:1fr 1fr;gap:26px 20px;max-width:960px;margin:0 auto}
-  .theme{display:flex;flex-direction:column;gap:12px}
-  .theme .shot{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:16px;overflow:hidden;background:var(--s0);box-shadow:0 22px 44px -26px rgba(28,26,23,.6)}
+  .themes{position:relative;display:grid;justify-items:center;perspective:1100px;overflow-x:clip;touch-action:pan-y;-webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);padding:6px 0 34px;max-width:960px;margin:0 auto}
+  .theme{grid-area:1/1;width:min(310px,74vw);background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s,opacity .5s,visibility .5s}
+  /* data-o = steps from the centre card; the hidden one waits behind it so wrapping never crosses the stage */
+  .theme[data-o="-1"],.theme[data-o="1"]{z-index:-1;filter:brightness(.9);cursor:pointer}
+  .theme[data-o="-2"],.theme[data-o="2"]{z-index:-2;filter:brightness(.78);cursor:pointer}
+  .theme[data-o="3"]{z-index:-3;opacity:0;visibility:hidden;transform:translateZ(-500px)}
+  .theme[data-o="-1"]{transform:translateX(-92%) translateZ(-60px) rotateY(36deg)}
+  .theme[data-o="1"]{transform:translateX(92%) translateZ(-60px) rotateY(-36deg)}
+  .theme[data-o="-2"]{transform:translateX(-158%) translateZ(-160px) rotateY(50deg)}
+  .theme[data-o="2"]{transform:translateX(158%) translateZ(-160px) rotateY(-50deg)}
+  .dots{display:flex;justify-content:center}
+  .dots button{width:24px;height:24px;padding:8px;border:0;background:var(--faint);background-clip:content-box;border-radius:50%;cursor:pointer;transition:background-color .15s}
+  .dots button[aria-current="true"]{background-color:var(--accent)}
+  .theme .shot{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--s0)}
   .theme .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .theme .ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;padding:16px 8%;font-size:12.5px;line-height:1.45;color:var(--tp)}
+  .theme .ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px 7%;font-size:11px;line-height:1.45;color:var(--tp)}
   .theme .msg{align-self:flex-end;max-width:85%;background:color-mix(in srgb,var(--s2) 90%,transparent);border:1px solid color-mix(in srgb,var(--tp) 8%,transparent);padding:6px 11px;border-radius:11px}
   .theme .reply code{font-family:var(--mono);font-size:11.5px;color:var(--ac);background:color-mix(in srgb,var(--s2) 85%,transparent);padding:0 4px;border-radius:4px}
   .theme .box{display:flex;justify-content:space-between;align-items:center;margin-top:4px;background:color-mix(in srgb,var(--s2) 92%,transparent);border:1px solid color-mix(in srgb,var(--tp) 12%,transparent);border-radius:11px;padding:7px 7px 7px 12px;color:var(--tm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .theme .box i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:7px;background:var(--ac);color:var(--s0);display:grid;place-items:center}
-  .theme figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:0 4px}
+  .theme figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:12px 16px 14px}
   .theme figcaption b{font-size:17px}
   .theme .def{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-soft);border-radius:5px;padding:0 6px}
   .theme figcaption code{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-left:auto}
@@ -227,7 +238,6 @@
   .t-phoenix{--s0:#0a0a0a;--s2:#161616;--tp:#f7f1e8;--tm:#9f9484;--ac:#e8b05a}
   .t-mosaic{--s0:#0a0a0a;--s2:#161616;--tp:#ecebf7;--tm:#9392b0;--ac:#a093ff}
   .t-keys{--s0:#0a0a0a;--s2:#161616;--tp:#e9ecf2;--tm:#8b92a1;--ac:#5b9cff}
-  @media(max-width:700px){.themes{grid-template-columns:1fr}}
   @media(max-width:640px){
     .opt li code,.opt .cmd code span{white-space:normal}
     .setup code{overflow-wrap:anywhere}
@@ -556,7 +566,7 @@
       <h2>Pick a look</h2>
       <p>A second plugin, ctxline themes, restyles the desktop app. Each look has a light version and a still background.</p>
     </div>
-    <div class="themes">
+    <div class="themes" id="themes-carousel">
       <figure class="theme t-dusk">
         <div class="shot">
           <img src="assets/themes/dusk.svg" alt="Dusk: layered dark mountains under a violet and orange sky, mirrored in a still lake" loading="lazy">
@@ -624,6 +634,7 @@
         <figcaption><b>Keys</b><code>/ctxtheme keys</code><span class="what">Tilted keyboards with a blue backlight.</span></figcaption>
       </figure>
     </div>
+    <div class="dots" id="themes-dots"></div>
     <div class="setup">
       <div class="opt">
         <span class="kicker">Install the themes</span>
@@ -767,12 +778,40 @@
     select(0);
   })();
 
+  // ---- themes carousel: click a side card, swipe, or use the dots ----
+  (function(){
+    var stage=document.getElementById('themes-carousel'), dots=document.getElementById('themes-dots');
+    var cards=Array.prototype.slice.call(stage.children), n=cards.length, current=0, startX=0;
+    cards.forEach(function(card,i){
+      var dot=document.createElement('button');
+      dot.type='button';
+      dot.setAttribute('aria-label','Show '+card.querySelector('b').textContent);
+      dot.addEventListener('click',function(){show(i);});
+      dots.appendChild(dot);
+      card.addEventListener('click',function(){show(i);});
+    });
+    function show(i){
+      current=(i+n)%n;
+      cards.forEach(function(card,j){
+        var o=(j-current+n)%n;
+        card.dataset.o=o>n/2?o-n:o;
+        dots.children[j].setAttribute('aria-current',j===current?'true':'false');
+      });
+    }
+    stage.addEventListener('touchstart',function(e){startX=e.changedTouches[0].clientX;},{passive:true});
+    stage.addEventListener('touchend',function(e){
+      var dx=e.changedTouches[0].clientX-startX;
+      if(Math.abs(dx)>40) show(current+(dx<0?1:-1));
+    });
+    show(0);
+  })();
+
   // ---- entrance + scroll-reveal ----
   (function(){
     var reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
     // tag elements that should animate
     var sel = '.hero .kicker,.hero h1,.hero .sub,.term,.hero .cmd,.hero small,.hero .platforms,' +
-              '.sec-head,.feat,.step,details,.insp-hint,.insp-panel,.subagent-term,.theme';
+              '.sec-head,.feat,.step,details,.insp-hint,.insp-panel,.subagent-term,.themes';
     var els = Array.prototype.slice.call(document.querySelectorAll(sel));
     if(reduce){ return; } // CSS already shows everything; skip JS motion
     els.forEach(function(el){ el.setAttribute('data-anim',''); });
