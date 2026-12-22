@@ -94,7 +94,7 @@ settings.statusLine = {
 };
 
 // Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
-if (((settings.subagentStatusLine || {}).command || '').includes('/.claude/hooks/statusline.js')) {
+if (String((settings.subagentStatusLine || {}).command || '').includes('/.claude/hooks/statusline.js')) {
     delete settings.subagentStatusLine;
 }
 

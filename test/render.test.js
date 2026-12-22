@@ -11,6 +11,7 @@ const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const {
   makeHome, seedCredentials, seedUsageCache, seedUpdateCache, seedFakeRepo,
   git, hasGit, gitCommit, seedDivergedRepo: buildDivergedRepo, spawnMain, spawnSubagent
@@ -1017,6 +1018,25 @@ test('updated row: CTXLINE_DISABLE=update hides it', () => {
   const home = freshHome();
   seedUpdateCache(home, { latest: VERSION, updatedFrom: '0.0.1', updatedTo: VERSION, updatedShownAt: null });
   assert.ok(!run(fixture(40), { home, disable: 'update' }).clean.includes('⬆'));
+});
+
+test('install: removes only our subagentStatusLine, a non-string command does not stop it', () => {
+  const install = (command) => {
+    const home = freshHome();
+    const settingsFile = path.join(home, '.claude', 'settings.json');
+    fs.writeFileSync(settingsFile, JSON.stringify({ subagentStatusLine: { type: 'command', command } }));
+    const res = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'install.js')], {
+      encoding: 'utf8', timeout: 5000, env: { ...process.env, HOME: home, USERPROFILE: home }
+    });
+    assert.strictEqual(res.status, 0, res.stderr);
+    return JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+  };
+  assert.strictEqual(install('node ~/.claude/hooks/statusline.js subagent').subagentStatusLine, undefined);
+  for (const command of ['node ~/other/rows.js', 42]) {
+    const settings = install(command);
+    assert.strictEqual(settings.subagentStatusLine.command, command);
+    assert.match(settings.statusLine.command, /statusline\.js/);
+  }
 });
 
 test('VERSION matches package.json — a release must bump both', () => {
