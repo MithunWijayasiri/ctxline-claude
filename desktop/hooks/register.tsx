@@ -91,7 +91,11 @@ async function git($: EngineInterface, cwd: string, args: string[]): Promise<str
   return exitCode === 0 ? stdout.trim() : undefined
 }
 
+// Refreshes overlap (timer, prompt, turn end): only the latest one started may write the snapshot.
+let latestRefresh = 0
+
 async function refresh($: EngineInterface): Promise<void> {
+  const id = ++latestRefresh
   const cwd = await $.session.cwd()
   const [usage, counts, branch] = await Promise.all([
     $.session.usage({ breakdown: 'summary' }),
@@ -122,6 +126,7 @@ async function refresh($: EngineInterface): Promise<void> {
     fiveHour: limit('five_hour'),
     sevenDay: limit('seven_day'),
   }
+  if (id !== latestRefresh) return
   await update($, snap, () => next)
 }
 
@@ -183,6 +188,8 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     const startedAt = await $.clock.now()
     await update($, activity, a => ({ ...a, isWorking: true, startedAt, tools: 0, current: null }))
+    // Desktop starts sessions in a spare folder and moves them later without a new session.start.
+    refresh($).catch((err: unknown) => $.ui.log(`refresh failed: ${String(err)}`, { to: 'debug' }))
 
     return next(e)
   })
