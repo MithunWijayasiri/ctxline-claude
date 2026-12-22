@@ -174,6 +174,7 @@ No, if you're on Pro or Max. It's what the session would cost at API prices, as 
 ## Links
 
 - [GitHub repository](https://github.com/MithunWijayasiri/ctxline-claude)
+- [Subagent rows plugin](https://github.com/MithunWijayasiri/ctxline-claude#subagent-rows)
 - [Claude desktop app plugin](https://github.com/MithunWijayasiri/ctxline-claude#claude-desktop-app)
 - [Support on Ko-fi](https://ko-fi.com/mithunwijayasiri)
 

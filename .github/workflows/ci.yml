@@ -48,6 +48,10 @@ jobs:
         run: claude plugin validate ./desktop-themes
       - name: Test themes plugin
         run: claude plugin test ./desktop-themes
+      - name: Validate agents plugin
+        run: claude plugin validate ./agents
+      - name: Test agents plugin
+        run: claude plugin test ./agents
       - name: Check generated theme files are up to date
         run: |
           node scripts/themes-contour.js

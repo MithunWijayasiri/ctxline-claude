@@ -1,0 +1,10 @@
+{
+  "name": "ctxline-agents",
+  "displayName": "ctxline agents",
+  "version": "0.1.0",
+  "description": "Subagent rows for Claude Code: name, model, effort, context bar and elapsed time for each running subagent. Learn more at ctxline.js.org",
+  "author": { "name": "Mithun Wijayasiri" },
+  "homepage": "https://ctxline.js.org",
+  "repository": "https://github.com/MithunWijayasiri/ctxline-claude",
+  "license": "MIT"
+}
