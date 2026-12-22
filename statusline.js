@@ -861,7 +861,7 @@ function parseInput(input) {
 }
 
 // Accumulate stdin, call fn(input) exactly once — timeout, 'end', or 'error' whichever fires
-// first (the error handler preserves the never-throw contract). Shared by both entry points.
+// first (the error handler preserves the never-throw contract).
 function readStdinThen(timeoutMs, fn) {
   let input = '';
   let finished = false;
@@ -894,8 +894,6 @@ function emit(data) {
   });
 }
 
-// "45s" / "4m12s" / "2h5m". startTime's format is undocumented upstream, so accept epoch-seconds
-// (< 1e12), epoch-ms, or an ISO string. Revisit if a real payload contradicts.
 // Guarded so tests can require() the exports instead of spawning the script.
 if (require.main === module) {
   const mode = process.argv[2];

@@ -94,7 +94,8 @@ settings.statusLine = {
 };
 
 // Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
-if (String((settings.subagentStatusLine || {}).command || '').includes('/.claude/hooks/statusline.js')) {
+// Four backslashes: the unquoted heredoc halves them.
+if (String((settings.subagentStatusLine || {}).command || '').replace(/\\\\/g, '/').includes('/.claude/hooks/statusline.js')) {
     delete settings.subagentStatusLine;
 }
 
@@ -102,18 +103,7 @@ fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
 console.log('Settings updated successfully');
 EOF
 
-    if [ $? -eq 0 ]; then
-        echo -e "${GREEN}✓ Updated settings.json${NC}"
-    else
-        echo -e "${RED}✗ Failed to update settings.json automatically${NC}"
-        echo ""
-        echo "Please manually add this to $SETTINGS_FILE:"
-        echo ""
-        echo '  "statusLine": {'
-        echo '    "type": "command",'
-        echo "    \"command\": \"node \\\"$HOOKS_DIR/$SCRIPT_NAME\\\"\""
-        echo '  }'
-    fi
+    echo -e "${GREEN}✓ Updated settings.json${NC}"
 fi
 
 # Success message
