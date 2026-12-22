@@ -183,6 +183,8 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     const startedAt = await $.clock.now()
     await update($, activity, a => ({ ...a, isWorking: true, startedAt, tools: 0, current: null }))
+    // Desktop starts sessions in a spare folder and moves them later without a new session.start.
+    refresh($).catch((err: unknown) => $.ui.log(`refresh failed: ${String(err)}`, { to: 'debug' }))
 
     return next(e)
   })
