@@ -32,6 +32,7 @@ Shows your directory, git branch, model, context window, 5-hour and weekly usage
 - [Configuration](#configuration)
 - [Update](#update)
 - [Uninstall](#uninstall)
+- [Subagent rows](#subagent-rows)
 - [Claude desktop app](#claude-desktop-app)
 - [FAQ](#faq)
 
@@ -161,6 +162,19 @@ Remove-Item "$env:USERPROFILE\.claude\cache\usage-cache.json" -ErrorAction Silen
 
 </details>
 
+## Subagent rows
+
+ctxline draws a row for each running subagent: name, model, effort, context bar and elapsed time. The installer sets this up through Claude Code's `subagentStatusLine` setting, which is deprecated and will stop working in a future release. The `ctxline-agents` plugin draws the same rows without it. It needs Claude Code v2.1.326 or later.
+
+```
+/plugin marketplace add MithunWijayasiri/ctxline-claude
+/plugin install ctxline-agents@ctxline
+```
+
+Start a new session to see it. To stop the deprecation notice, remove the `subagentStatusLine` block from `~/.claude/settings.json`. Running the ctxline installer again adds it back.
+
+Update with `claude plugin update ctxline-agents@ctxline`, or [turn on auto-update](#claude-desktop-app). To remove it, run `claude plugin uninstall ctxline-agents@ctxline`. Source is in [`agents/`](agents/).
+
 ## Claude desktop app
 
 The desktop app's Code tab doesn't run statusline scripts, so ctxline has a separate plugin for it, `ctxline-desktop`.
@@ -251,6 +265,7 @@ No, if you're on Pro or Max. It's what the session would cost at API prices, as 
 
 - **Usage.** Only when the session data has no usage numbers, it calls Anthropic's usage API (the one `/usage` uses) with your local OAuth token. It caches only the percentages, never the token. API-key users skip this.
 - **Desktop plugin.** When a session starts and every 30 seconds, it calls the same usage API for model-specific limits (like Fable) through Claude's own login, so the plugin never sees the token. It keeps only the percentages. API-key users skip this.
+- **Agents plugin.** Nothing.
 - **Themes plugin.** Nothing. It only saves your style choice in Claude's plugin storage on your machine.
 - **Updates.** Every 3 days it asks the npm registry for the latest version number. When it installs an update, it downloads the script from GitHub. Neither request carries session data or credentials. `CTXLINE_DISABLE=update` turns both off.
 

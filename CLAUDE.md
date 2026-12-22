@@ -13,7 +13,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C<used> <bar> │ H<pct> ↺ <re
 
 Auto-update (default on; `CTXLINE_DISABLE=autoupdate` off): the detached `update-check` child, on finding a newer npm release, downloads `statusline.js` from GitHub raw at tag `v<latest>`, requires its `VERSION` to equal `<latest>`, and swaps it in via temp file + rename. Only when the running file is `~/.claude/hooks/statusline.js` — a working-tree copy (local testing) is never overwritten. Every release needs its `v<version>` tag pushed, or installs fail and fall back to the nudge.
 
-Repo also ships `ctxline-desktop`, a Claude Code plugin (mod) for the desktop app's Code tab, which doesn't run statusline scripts. And `ctxline-desktop-themes`, a theme mod for the desktop app. See [Desktop plugins](#desktop-plugins).
+Repo also ships `ctxline-desktop`, a Claude Code plugin (mod) for the desktop app's Code tab, which doesn't run statusline scripts. And `ctxline-desktop-themes`, a theme mod for the desktop app. And `ctxline-agents`, a mod that draws the subagent rows, replacing the deprecated `subagentStatusLine`. See [Plugins](#plugins).
 
 ## Commands
 
@@ -57,12 +57,15 @@ Segment sources, color thresholds, layout/wrap rules, full edit-point map: `.cla
 
 `node statusline.js subagent` — one `{"id","content"}` JSON row per running task in the agent panel. Reads only stdin (capped at `SUBAGENT_TIMEOUT_MS`); bad payload → emit nothing, exit 0. Row `name │ Model · effort │ C<used> <bar> │ ⏱ <elapsed>`; every segment past `name` is independently conditional.
 
-## Desktop plugins
+Depends on the `subagentStatusLine` key, deprecated by Claude Code since 2.1.326, no removal date. Keep until Claude Code drops it, then remove (steps: `.claude/rules/agents-plugin.md`).
 
-Repo root is plugin marketplace `ctxline` (`.claude-plugin/marketplace.json`). Install: `/plugin marketplace add MithunWijayasiri/ctxline-claude` → `/plugin install <plugin>@ctxline`. Both plugins: own `version` (not npm `VERSION`), not in npm `files`, not touched by installers. Marketplace `name` = "from <name>" label + `@` suffix, no spaces. Validate marketplace: `claude plugin validate .`.
+## Plugins
+
+Repo root is plugin marketplace `ctxline` (`.claude-plugin/marketplace.json`). Install: `/plugin marketplace add MithunWijayasiri/ctxline-claude` → `/plugin install <plugin>@ctxline`. All plugins: own `version` (not npm `VERSION`), not in npm `files`, not touched by installers. Marketplace `name` = "from <name>" label + `@` suffix, no spaces. Validate marketplace: `claude plugin validate .`.
 
 - `desktop/` — `ctxline-desktop`, status rows for the Code tab → `.claude/rules/desktop-plugin.md`.
 - `desktop-themes/` — `ctxline-desktop-themes`, colors + backdrops → `.claude/rules/desktop-themes.md`.
+- `agents/` — `ctxline-agents`, subagent rows → `.claude/rules/agents-plugin.md`.
 
 Rules load when a file in their area is read. Working on a plugin → read its rule first; change makes it wrong → update it in the same change.
 
@@ -79,6 +82,7 @@ Rules load when a file in their area is read. Working on a plugin → read its r
 | `CLAUDE.md` | format diagram + legend (top), timing/TTL numbers, stdin fields, export list | the Invariants block hard-codes constants — grep it for any number you change |
 | `package.json` | `version` ↔ the `VERSION` constant | test-enforced; a stale `VERSION` nudges forever (or never) |
 | `desktop/hooks/register.tsx` | usage/context/scoped color thresholds, `parseScopedLimits` | hand-copied, no test — `usageColor`/`contextColor`/`modelColor`/`scopedLimits` drift silently |
+| `agents/hooks/register.ts` | `renderSubagentTask` row format, colors, context thresholds | hand-copied, no drift test |
 
 Triggers: visible output change → test assertions + `npm run preview:svg`; cache shape or stdin fields → both seeds; timing/TTL constants or `module.exports` → the Invariants block above; version bump → `VERSION` in `statusline.js` too.
 
