@@ -62,15 +62,15 @@ if (Test-Path $SETTINGS_FILE) {
     if ($parsed) { $settings = $parsed }
 }
 
-# Update statusLine/subagentStatusLine settings (use forward slashes for cross-platform compatibility)
+# Update statusLine settings (use forward slashes for cross-platform compatibility)
 $commandPath = "$HOOKS_DIR\$SCRIPT_NAME" -replace '\\', '/'
 $settings | Add-Member -Force -NotePropertyName statusLine -NotePropertyValue @{
     type = "command"
     command = "node `"$commandPath`""
 }
-$settings | Add-Member -Force -NotePropertyName subagentStatusLine -NotePropertyValue @{
-    type = "command"
-    command = "node `"$commandPath`" subagent"
+# Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
+if ("$($settings.subagentStatusLine.command)" -replace '\\', '/' -like '*/.claude/hooks/statusline.js*') {
+    $settings.PSObject.Properties.Remove('subagentStatusLine')
 }
 
 # Write back to file
@@ -81,11 +81,15 @@ Write-Host "✓ Updated settings.json" -ForegroundColor Green
 Write-Host ""
 Write-Host "✓ ctxline installed" -ForegroundColor Green
 Write-Host ""
+Write-Host "Subagent rows are a plugin now. To add them, run in Claude Code (v2.1.326+):"
+Write-Host "  /plugin marketplace add MithunWijayasiri/ctxline-claude"
+Write-Host "  /plugin install ctxline-agents@ctxline"
+Write-Host ""
 Write-Host "Restart Claude Code or start a new session."
 Write-Host ""
 Write-Host "To uninstall:"
 Write-Host "  - Remove ~/.claude/hooks/$SCRIPT_NAME"
-Write-Host "  - Remove the 'statusLine' and 'subagentStatusLine' sections from ~/.claude/settings.json"
+Write-Host "  - Remove the 'statusLine' section from ~/.claude/settings.json"
 Write-Host ""
 Write-Host "For help, visit: https://github.com/MithunWijayasiri/ctxline-claude"
 Write-Host ""

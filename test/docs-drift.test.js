@@ -1,15 +1,14 @@
-// docs/index.html hand-authors two mocked statusline rows (hero example, subagent panel)
-// as static markup so the marketing site doesn't need to run statusline.js. Nothing keeps
+// docs/index.html hand-authors a mocked statusline row (hero example) as static markup so the marketing site doesn't need to run statusline.js. Nothing keeps
 // those numbers/labels in sync with what the code actually renders -- #32 already found one
 // such drift (a wrong reset countdown). This reconstructs each mock's visible text and
-// byte-compares it against a real renderStatusLine()/renderSubagentTask() call for the same
+// byte-compares it against a real renderStatusLine() call for the same
 // scenario, so a future drift fails CI instead of sitting unnoticed.
 
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { renderStatusLine, renderSubagentTask } = require('../statusline.js');
+const { renderStatusLine } = require('../statusline.js');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'docs', 'index.html'), 'utf8');
 const stripAnsi = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
@@ -60,34 +59,3 @@ test('hero mock line matches a real renderStatusLine() output', () => {
   assert.strictEqual(mockText, realText, 'docs/index.html hero mock has drifted from a real render');
 });
 
-test('subagent mock rows match a real renderSubagentTask() output', () => {
-  const scenarios = [
-    {
-      marker: '<span>architecture-review</span>',
-      task: { id: 't', name: 'architecture-review', model: 'claude-opus-5', effort: 'max', tokenCount: 51000, contextWindowSize: 100000, startTime: Math.floor(Date.now() / 1000) - 252 }
-    },
-    {
-      marker: '<span>test-coverage</span>',
-      task: { id: 't', name: 'test-coverage', model: 'claude-sonnet-5', effort: 'high', tokenCount: 36000, contextWindowSize: 100000, startTime: Math.floor(Date.now() / 1000) - 108 }
-    }
-  ];
-
-  for (const { marker, task } of scenarios) {
-    // The "○ " bullet is docs/index.html's own chrome (a running-task marker), not
-    // something renderSubagentTask ever emits -- strip it before comparing.
-    const mockText = htmlLineToText(extractLine(marker)).replace(/^○\s*/, '');
-    const realText = stripAnsi(renderSubagentTask(task));
-
-    // Elapsed time is flavor text, not a fact derivable from anything else in the mock --
-    // compare every segment exactly except accept any well-formed elapsed value.
-    const mockParts = mockText.split(' │ ');
-    const realParts = realText.split(' │ ');
-    assert.strictEqual(mockParts.length, realParts.length, `${task.name}: segment count drifted`);
-    for (let i = 0; i < mockParts.length - 1; i++) {
-      assert.strictEqual(mockParts[i], realParts[i], `${task.name}: segment ${i} has drifted`);
-    }
-    // Matches formatElapsed()'s three branches: "<h>h<m>m", "<m>m<s>s", "<s>s".
-    const elapsed = mockParts[mockParts.length - 1];
-    assert.match(elapsed, /^⏱ (\d+h\d+m|\d+m\d{1,2}s|\d{1,2}s)$/, `${task.name}: elapsed segment "${elapsed}" isn't a well-formed duration`);
-  }
-});

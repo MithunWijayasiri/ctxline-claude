@@ -1,6 +1,6 @@
 import type { AgentInfo, Register } from 'claude-code'
 
-// Row format, colors and thresholds are hand-copied from statusline.js (renderSubagentTask).
+// Row format, colors and thresholds are hand-copied from statusline.js.
 const RESET = '\x1b[0m'
 const DIM = '\x1b[2m'
 const GREEN = '\x1b[32m'

@@ -59,8 +59,6 @@ const PACKAGE_NAME = 'ctxline-claude';
 const HOOK_FILE = path.join(os.homedir(), '.claude', 'hooks', 'statusline.js');
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;       // releases only: a prerelease never nudges
 
-// Subagent mode reads only stdin (no fetch to race), so its read gets its own short cap.
-const SUBAGENT_TIMEOUT_MS = 500;
 
 // ANSI color codes
 const colors = {
@@ -97,17 +95,6 @@ function getScopedColor(percentage) {
 // Drop the context-window suffix: "Opus 5.5 (1M context)" -> "Opus 5.5".
 function shortenModel(name) {
   return name.replace(/\s*\([^)]*context\)/i, '');
-}
-
-// Resolved model ID -> "Opus 5" / "Haiku 4.5" (strips prefixes + trailing -YYYYMMDD).
-function shortenModelId(id) {
-  if (!id) return '';
-  const stripped = String(id).replace(/^(us\.)?(anthropic\.)?claude-/, '').replace(/-\d{8}$/, '');
-  const [family, ...rest] = stripped.split('-');
-  if (!family) return stripped;
-  const name = family[0].toUpperCase() + family.slice(1);
-  const version = rest.join('.');
-  return version ? `${name} ${version}` : name;
 }
 
 // Tail-truncate an over-long branch name, preserving the leading ticket ID.
@@ -213,7 +200,7 @@ function formatAheadBehind(ab) {
   return s;
 }
 
-// Colored "C<used> <bar>" (e.g. "C45 ███░░░"); shared by main line and subagent rows.
+// Colored "C<used> <bar>" (e.g. "C45 ███░░░").
 function renderContextBar(used) {
   const filled = Math.round((used / 100) * BAR_WIDTH);
   const bar = '\u2588'.repeat(filled) + '\u2591'.repeat(BAR_WIDTH - filled);
@@ -233,7 +220,7 @@ function getContextBar(remaining) {
   return renderContextBar(used);
 }
 
-// "model" or "model · effort" (colored). Shared by the main line and subagent rows.
+// "model" or "model · effort" (colored).
 function renderModelEffort(model, effort) {
   return effort ? `${model}${getEffortColor(effort)} · ${effort}${colors.reset}` : model;
 }
@@ -894,80 +881,22 @@ function emit(data) {
 
 // "45s" / "4m12s" / "2h5m". startTime's format is undocumented upstream, so accept epoch-seconds
 // (< 1e12), epoch-ms, or an ISO string. Revisit if a real payload contradicts.
-function formatElapsed(startTime) {
-  if (startTime == null) return '';
-  const ms = typeof startTime === 'number' && startTime < 1e12 ? startTime * 1000 : startTime;
-  const start = new Date(ms).getTime();
-  if (Number.isNaN(start)) return '';
-
-  const diffSec = Math.max(0, Math.floor((Date.now() - start) / 1000));
-  const hours = Math.floor(diffSec / 3600);
-  const mins = Math.floor((diffSec % 3600) / 60);
-  const secs = diffSec % 60;
-  if (hours > 0) return `${hours}h${mins}m`;
-  if (mins > 0) return `${mins}m${secs}s`;
-  return `${secs}s`;
-}
-
-// One subagentStatusLine row: "name │ Model · effort │ C<used> <bar> │ ⏱ <elapsed>".
-// Every segment past name is conditional on its source being present/finite.
-function renderSubagentTask(t) {
-  const parts = [t.label || t.name || t.description || 'agent'];
-
-  const model = shortenModelId(t.model);
-  // effort absent = subagent inherits the session effort; show model alone then.
-  const effort = t.effort != null ? String(t.effort) : '';
-  if (model) {
-    parts.push(renderModelEffort(model, effort));
-  } else if (effort) {
-    parts.push(`${getEffortColor(effort)}${effort}${colors.reset}`);
-  }
-
-  if (Number.isFinite(t.tokenCount) && Number.isFinite(t.contextWindowSize) && t.contextWindowSize > 0) {
-    const used = Math.max(0, Math.min(100, Math.round((t.tokenCount / t.contextWindowSize) * 100)));
-    parts.push(renderContextBar(used));
-  }
-
-  const elapsed = formatElapsed(t.startTime);
-  if (elapsed) parts.push(`${colors.dim}⏱ ${elapsed}${colors.reset}`);
-
-  return parts.join(SEGMENT_SEP);
-}
-
-// subagentStatusLine mode: one {id, content} JSON line per task. No usage/git/todos/cache
-// work. Bad payload or a task that fails to render -> emit nothing (default rendering stays).
-function emitSubagent(data) {
-  try {
-    const tasks = Array.isArray(data?.tasks) ? data.tasks : [];
-    const out = tasks
-      .filter(t => t && t.id)
-      .map(t => JSON.stringify({ id: t.id, content: renderSubagentTask(t) }))
-      .join('\n');
-    if (out) {
-      // Exit from the write callback: process.exit() would drop output queued behind backpressure.
-      process.stdout.write(out + '\n', () => process.exit(0));
-      return;
-    }
-  } catch (e) {}
-  process.exit(0);
-}
-
 // Guarded so tests can require() the exports instead of spawning the script.
 if (require.main === module) {
   const mode = process.argv[2];
-  const isSubagent = mode === 'subagent';
-  const finish = isSubagent ? emitSubagent : emit;
 
+  // 'subagent': settings.json from older installs still runs it. Print nothing so Claude Code
+  // keeps its default rows.
   if (mode === 'update-check') {
     runUpdateCheck();
-  } else if (process.stdin.isTTY) {
-    finish(null);
-  } else {
-    const timeoutMs = isSubagent
-      ? SUBAGENT_TIMEOUT_MS
-      : (IS_API_KEY ? 500 : (fs.existsSync(USAGE_CACHE_FILE) ? 1300 : 1600));
-    readStdinThen(timeoutMs, (input) => finish(parseInput(input)));
+  } else if (mode !== 'subagent') {
+    if (process.stdin.isTTY) {
+      emit(null);
+    } else {
+      const timeoutMs = IS_API_KEY ? 500 : (fs.existsSync(USAGE_CACHE_FILE) ? 1300 : 1600);
+      readStdinThen(timeoutMs, (input) => emit(parseInput(input)));
+    }
   }
 } else {
-  module.exports = { parseScopedLimits, parseUsagePayload, serializeUsageCache, normalizePercentage, readStdinThen, renderStatusLine, renderSubagentTask, compareVersions, parseRegistryVersion, isReleaseBody, VERSION };
+  module.exports = { parseScopedLimits, parseUsagePayload, serializeUsageCache, normalizePercentage, readStdinThen, renderStatusLine, compareVersions, parseRegistryVersion, isReleaseBody, VERSION };
 }

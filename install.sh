@@ -66,10 +66,6 @@ if [ ! -f "$SETTINGS_FILE" ]; then
   "statusLine": {
     "type": "command",
     "command": "node \"$HOOKS_DIR/$SCRIPT_NAME\""
-  },
-  "subagentStatusLine": {
-    "type": "command",
-    "command": "node \"$HOOKS_DIR/$SCRIPT_NAME\" subagent"
   }
 }
 EOF
@@ -96,10 +92,10 @@ settings.statusLine = {
     command: 'node "$HOOKS_DIR/$SCRIPT_NAME"'
 };
 
-settings.subagentStatusLine = {
-    type: 'command',
-    command: 'node "$HOOKS_DIR/$SCRIPT_NAME" subagent'
-};
+// Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
+if (((settings.subagentStatusLine || {}).command || '').includes('/.claude/hooks/statusline.js')) {
+    delete settings.subagentStatusLine;
+}
 
 fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
 console.log('Settings updated successfully');
@@ -115,10 +111,6 @@ EOF
         echo '  "statusLine": {'
         echo '    "type": "command",'
         echo "    \"command\": \"node \\\"$HOOKS_DIR/$SCRIPT_NAME\\\"\""
-        echo '  },'
-        echo '  "subagentStatusLine": {'
-        echo '    "type": "command",'
-        echo "    \"command\": \"node \\\"$HOOKS_DIR/$SCRIPT_NAME\\\" subagent\""
         echo '  }'
     fi
 fi
@@ -127,11 +119,15 @@ fi
 echo ""
 echo -e "${GREEN}✓ ctxline installed${NC}"
 echo ""
+echo "Subagent rows are a plugin now. To add them, run in Claude Code (v2.1.326+):"
+echo "  /plugin marketplace add MithunWijayasiri/ctxline-claude"
+echo "  /plugin install ctxline-agents@ctxline"
+echo ""
 echo "Restart Claude Code or start a new session."
 echo ""
 echo "To uninstall:"
 echo "  - Remove ~/.claude/hooks/$SCRIPT_NAME"
-echo "  - Remove the 'statusLine' and 'subagentStatusLine' sections from ~/.claude/settings.json"
+echo "  - Remove the 'statusLine' section from ~/.claude/settings.json"
 echo ""
 echo "For help, visit: https://github.com/MithunWijayasiri/ctxline-claude"
 echo ""

@@ -1,6 +1,6 @@
 // Render tests for statusline.js
 // Format/colour-band/segment-order/wrap assertions call the exported pure functions
-// (renderStatusLine, renderSubagentTask) directly. What's left spawns the real script and
+// (renderStatusLine) directly. What's left spawns the real script and
 // asserts on its stdin -> stdout contract: fs/git-dependent gathering, the usage cache/API
 // pipeline, CTXLINE_DISABLE env-parsing, and the execution contract (always prints, exit 0).
 // Fully self-contained: no network, no credentials, no API key required.
@@ -141,12 +141,12 @@ const PURPLE = '\x1b[38;5;135m';
 const DIM = '\x1b[2m';
 const BOLD = '\x1b[1m';
 
-// renderStatusLine/renderSubagentTask are pure (no fs/child_process/network), so format,
+// renderStatusLine is pure (no fs/child_process/network), so format,
 // colour-band, segment-order and wrap assertions call them directly instead of spawning a
 // child process. What's left spawned: git-branch/ahead-behind detection (real .git dir +
 // subprocess), the usage cache/API pipeline, CTXLINE_DISABLE env-parsing (module-load-time
 // state, needs a fresh process per value), and the execution-contract tests below.
-const { parseScopedLimits, parseUsagePayload, readStdinThen, renderStatusLine, renderSubagentTask, compareVersions, parseRegistryVersion, isReleaseBody, VERSION } = require('../statusline.js');
+const { parseScopedLimits, parseUsagePayload, readStdinThen, renderStatusLine, compareVersions, parseRegistryVersion, isReleaseBody, VERSION } = require('../statusline.js');
 
 // Same shape as fixture()'s stdin JSON, but as a plain object (no JSON round-trip needed
 // for a direct call).
@@ -570,8 +570,7 @@ test('parseUsagePayload returns null on unparseable JSON instead of throwing', (
   assert.strictEqual(parseUsagePayload('not json'), null);
 });
 
-// readStdinThen is the single guarded reader shared by both entry points (main and
-// subagent). A stdin error used to throw unhandled on the main path only — this
+// readStdinThen is the guarded stdin reader. A stdin error used to throw unhandled — this
 // exercises that exact reader against a fake stdin, since a real stdin error can't
 // be forced reliably through a spawned child's pipe.
 test('readStdinThen finishes exactly once on a stdin error, never throws', () => {
@@ -879,105 +878,11 @@ test('disable accepts multiple segments', () => {
   assert.strictEqual(clean.split(' │ ')[1], 'Opus 5.5', 'effort hidden');
 });
 
-// Subagent mode (subagentStatusLine): `node statusline.js subagent` reads stdin
-// `{ tasks: [...] }` and prints one `{id, content}` JSON line per task with an id.
-// content is JSON-encoded, so its \x1b bytes arrive as literal "" text in raw
-// stdout — parse each line first, then strip ANSI from the decoded content.
-
-function runSubagent(input, opts = {}) {
-  const home = opts.home || FAKE_HOME;
-  const env = { ...process.env, HOME: home, USERPROFILE: home };
-  const res = spawnSubagent(input, env);
-  const raw = res.stdout || '';
-  const lines = raw.trim() ? raw.trim().split('\n').map(l => JSON.parse(l)) : [];
-  return { code: res.status, raw, lines };
-}
-
-function cleanContent(s) {
-  return s.replace(/\x1b\[[0-9;]*m/g, '');
-}
-
-// renderSubagentTask is pure (task -> string), so format/order assertions call it directly.
-// Only the emitSubagent wrapper's payload-filtering contract (bad JSON, no tasks array, a
-// task without an id) still needs a spawn — see below.
-
-test('subagent: full task renders name │ model · effort │ context bar │ elapsed time', () => {
-  const content = renderSubagentTask({
-    id: 't1', name: 'reviewer', model: 'claude-opus-5', effort: 'max',
-    tokenCount: 45200, contextWindowSize: 200000,
-    startTime: Math.floor(Date.now() / 1000) - 252 // epoch-seconds, 4m12s ago
-  });
-  const parts = cleanContent(content).split(' │ ');
-  assert.strictEqual(parts[0], 'reviewer');
-  assert.strictEqual(parts[1], 'Opus 5 · max');
-  assert.match(parts[2], /^C23 /);                    // 45200/200000 = 22.6% -> rounds to 23
-  assert.match(parts[3], /^⏱ 4m\d{1,2}s$/);            // 4m12s ago, still under 5m
-  assert.ok(content.includes(RED), 'max effort is red, same as the main line');
-});
-
-test('subagent: absent model and effort -> only name and elapsed time render', () => {
-  const startTime = Date.now() - 18000; // epoch-ms, 18s ago
-  const content = renderSubagentTask({ id: 't2', name: 'explorer', startTime });
-  assert.match(cleanContent(content), /^explorer │ ⏱ \d{1,2}s$/); // 18s ago, still under 1m
-});
-
-test('subagent: absent startTime -> no elapsed segment', () => {
-  const content = renderSubagentTask({ id: 't2b', name: 'explorer', tokenCount: 800, contextWindowSize: 1000 });
-  assert.ok(!cleanContent(content).includes('⏱'), 'no elapsed segment without startTime');
-});
-
-test('subagent: unparseable startTime -> no elapsed segment', () => {
-  const content = renderSubagentTask({ id: 't2d', name: 'explorer', startTime: 'not-a-date' });
-  assert.ok(!cleanContent(content).includes('⏱'), 'no elapsed segment for an unparseable startTime');
-});
-
-test('subagent: ISO string startTime is accepted', () => {
-  const startTime = new Date(Date.now() - 5000).toISOString(); // 5s ago
-  const content = renderSubagentTask({ id: 't2c', name: 'x', startTime });
-  assert.match(cleanContent(content), /^x │ ⏱ \d{1,2}s$/); // 5s ago, still under 1m
-});
-
-test('subagent: absent effort (inherited) -> model renders alone, no "· effort"', () => {
-  const content = renderSubagentTask({ id: 't3', name: 'x', model: 'claude-sonnet-5' });
-  assert.strictEqual(cleanContent(content), 'x │ Sonnet 5');
-});
-
-test('subagent: numeric effort (token budget) renders as-is, dim', () => {
-  const content = renderSubagentTask({ id: 't4', name: 'x', model: 'claude-haiku-4-5-20251001', effort: 12000 });
-  assert.strictEqual(cleanContent(content), 'x │ Haiku 4.5 · 12000');
-  assert.ok(content.includes(`${DIM} · 12000`), 'numeric effort uses the dim style');
-});
-
-test('subagent: bad payload -> no output lines, exit 0', () => {
-  const { code, raw } = runSubagent('not json at all');
-  assert.strictEqual(code, 0);
-  assert.strictEqual(raw, '');
-});
-
-test('subagent: missing tasks array -> no output, exit 0', () => {
-  const { code, raw } = runSubagent('{}');
-  assert.strictEqual(code, 0);
-  assert.strictEqual(raw, '');
-});
-
-test('subagent: task without an id is skipped', () => {
-  const { raw } = runSubagent(JSON.stringify({ tasks: [{ name: 'noid' }] }));
-  assert.strictEqual(raw, '');
-});
-
-test('subagent: model-ID shortening - "claude-opus-5" -> "Opus 5"', () => {
-  const content = renderSubagentTask({ id: 't', model: 'claude-opus-5' });
-  assert.strictEqual(cleanContent(content), 'agent │ Opus 5');
-});
-
-test('subagent: model-ID shortening strips a trailing build date - "claude-haiku-4-5-20251001" -> "Haiku 4.5"', () => {
-  const content = renderSubagentTask({ id: 't', model: 'claude-haiku-4-5-20251001' });
-  assert.strictEqual(cleanContent(content), 'agent │ Haiku 4.5');
-});
-
-test('subagent: model-ID shortening strips us./anthropic. vendor prefixes', () => {
-  const content = renderSubagentTask({ id: 't', model: 'us.anthropic.claude-opus-5' });
-  assert.strictEqual(cleanContent(content), 'agent │ Opus 5');
+// Settings from older installs still run `node statusline.js subagent`.
+test('subagent mode: prints nothing, exit 0', () => {
+  const res = spawnSubagent(JSON.stringify({ tasks: [{ id: 't1', name: 'reviewer' }] }));
+  assert.strictEqual(res.status, 0);
+  assert.strictEqual(res.stdout, '');
 });
 
 // --- update nudge ---------------------------------------------------------------
