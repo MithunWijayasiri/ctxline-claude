@@ -30,7 +30,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 �
 - `↑N↓M` is appended to the branch string (↑ green / ↓ red), not a separate segment. Zero side omitted.
 - `$<cost>` is dim, sits after usage and before task.
 - The `⬆` row is **not a segment**. `renderUpdateLine(latest)` builds it and `renderStatusLine` appends it after `layout()`, so it never affects wrap math. Green `⬆ <version>`, dim `available ·`, bold command. Conditional and rare — only when `update-cache.json` holds a `latest` strictly newer than `VERSION`. Cache-only on the render path; the fetch runs in the detached `update-check` entry point.
-- Self-install variant of the same row: `renderUpdatedLine({ from, to })` — green `⬆ ctxline updated`, dim `<from> →`, bold `<to>`. Shown instead of the nudge when the cache's `updatedTo` equals `VERSION`, for `UPDATED_NOTICE_MS` (5s) from the first render that shows it (`updatedShownAt`, stamped by `getUpdateFacts`).
+- Self-install variant of the same row: `renderUpdatedLine({ from, to, subagentHint })` — green `⬆ ctxline updated`, dim `<from> →`, bold `<to>`. Shown instead of the nudge when the cache's `updatedTo` equals `VERSION`, for `UPDATED_NOTICE_MS` (5s) from the first render that shows it (`updatedShownAt`, stamped by `getUpdateFacts`). `subagentHint` (our `subagentStatusLine` still in `settings.json`) appends `· subagent rows are now a plugin: npx ctxline-claude@latest`.
 - Consts: `BAR_WIDTH` 6 (bar cells), `SEGMENT_SEP` `' │ '`, `MAX_BRANCH_LEN` 24, `WIDTH_MARGIN` 0.
 
 ### Segment sources

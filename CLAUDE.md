@@ -6,7 +6,8 @@ npm package `ctxline-claude` — single-file statusline for Claude Code:
 
 ```text
 dir ⎇ branch ↑N↓M │ model · effort │ C<used> <bar> │ H<pct> ↺ <reset> │ W<pct> ↺ <reset> │ <model-initial><pct> ↺ <reset> │ $<cost> │ task
-⬆ <latest> available · npx ctxline-claude@latest     (or, 5s after a self-install: ⬆ ctxline updated <old> → <new>)
+⬆ <latest> available · npx ctxline-claude@latest     (or, 5s after a self-install: ⬆ ctxline updated <old> → <new>
+                                                      + · subagent rows are now a plugin: npx ctxline-claude@latest, while settings.json has our subagentStatusLine)
 ```
 
 `C` context (only segment with a bar), `H` 5-hour usage, `W` 7-day usage, `<model-initial>` model-scoped weekly limit, `$` session cost. Everything after `dir`/`model`/`C` is conditional — renders only when its source resolves. The `⬆` row is not a segment — appended below the layout only when a newer release is cached (nudge) or a self-install just landed (updated, `UPDATED_NOTICE_MS` 5s from first render).
@@ -46,7 +47,7 @@ Live-test the working tree without installing: `.claude/skills/local-statusline-
 - Usage is cache-first: stdin `rate_limits` or `~/.claude/cache/`, refreshed from the OAuth `/usage` API on the render path only when the cache is past `FRESH_TTL_MS` and no `lastAttempt` cooldown applies (own timeout, 1200ms warm / 1500ms cold). The update check is the one thing that never runs on the render path — detached child, `lastAttempt` stamped before the spawn (failed check or install backs off 1h, successes 3d).
 - Model-scoped weekly bars exist only in the OAuth `/usage` payload — never in stdin.
 - `collectFacts()` owns fs/child_process/env access; `renderStatusLine()` is pure. Exported under `require.main === module` for direct test use: `renderStatusLine`, `parseScopedLimits`, `parseUsagePayload`, `normalizePercentage`, `readStdinThen`, `serializeUsageCache`, `compareVersions`, `parseRegistryVersion`, `isReleaseBody`, `VERSION` (not `collectFacts` — it's the impure half).
-- Caches (`~/.claude/cache/`): `usage-cache.json` fresh 30s, otherwise dim `00` placeholders (no old values; model labels kept from the cache), `lastAttempt` cooldown applies to failed attempts too; `git-cache.json` 5s/60s; `update-cache.json` on the render path: read, plus `lastAttempt` before the spawn and `updatedShownAt` on the updated row's first render.
+- Caches (`~/.claude/cache/`): `usage-cache.json` fresh 30s, otherwise dim `00` placeholders (no old values; model labels kept from the cache), `lastAttempt` cooldown applies to failed attempts too; `git-cache.json` 5s/60s; `update-cache.json` on the render path: read, plus `lastAttempt` before the spawn and `updatedShownAt` on the updated row's first render. `settings.json` is read (never written) only while the updated row shows, for the subagent plugin hint.
 
 Segment sources, color thresholds, layout/wrap rules, full edit-point map: `.claude/skills/restyle-statusline/SKILL.md`.
 

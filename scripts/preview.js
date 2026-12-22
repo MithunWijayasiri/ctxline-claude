@@ -34,7 +34,7 @@ function setupDivergedRepo(projectDir, branch) {
   }
 }
 
-function render({ dir, model, remaining, current, currentResetsInMin, weekly, weeklyResetsInMin, models, branch, effort, rateLimits, cost, columns, diverged, disable, update, updatedFrom }) {
+function render({ dir, model, remaining, current, currentResetsInMin, weekly, weeklyResetsInMin, models, branch, effort, rateLimits, cost, columns, diverged, disable, update, updatedFrom, legacySubagent }) {
   const home = makeHome();
   HOMES.push(home);
   // makeHome() already seeds a latest-less, freshly-stamped update cache (no registry
@@ -42,6 +42,11 @@ function render({ dir, model, remaining, current, currentResetsInMin, weekly, we
   // `updatedFrom` with a just-finished self-install to the running VERSION.
   if (update) seedUpdateCache(home, { latest: update });
   if (updatedFrom) seedUpdateCache(home, { latest: VERSION, updatedFrom, updatedTo: VERSION, updatedShownAt: null });
+  if (legacySubagent) {
+    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({
+      subagentStatusLine: { type: 'command', command: 'node ~/.claude/hooks/statusline.js subagent' }
+    }));
+  }
   // Only H/W bypass the cache: with rateLimits and no models, seed neither creds nor cache,
   // proving that path needs no network. Model-scoped bars never arrive via stdin, so seed a
   // fresh cache whenever `models` is set — rateLimits or not (statusline.js reads both).
@@ -177,4 +182,6 @@ console.log('  ' + render({ ...base, effort: 'high', update: '9.9.9' }));
 // next render (now running it) shows this row for 5s instead of the nudge.
 console.log('\nAuto-updated (shown 5s after a silent self-install):');
 console.log('  ' + render({ ...base, effort: 'high', updatedFrom: '0.0.1' }));
+console.log('\nAuto-updated, settings.json still has our subagentStatusLine:');
+console.log('  ' + render({ ...base, effort: 'high', updatedFrom: '0.0.1', legacySubagent: true }));
 

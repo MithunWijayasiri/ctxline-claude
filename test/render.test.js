@@ -987,6 +987,19 @@ test('updated row: shows on first render, stamps updatedShownAt, gone after 5s',
   assert.ok(!run(fixture(40), { home: expired }).clean.includes('⬆'));
 });
 
+test('updated row: points to the subagent plugin only while our subagentStatusLine is set', () => {
+  const renderWith = (command) => {
+    const home = freshHome();
+    seedUpdateCache(home, { latest: VERSION, updatedFrom: '0.0.1', updatedTo: VERSION, updatedShownAt: null });
+    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({ subagentStatusLine: { type: 'command', command } }));
+    return run(fixture(40), { home }).clean;
+  };
+  const updated = `\n⬆ ctxline updated 0.0.1 → ${VERSION}`;
+  const hint = ' · subagent rows are now a plugin: npx ctxline-claude@latest';
+  assert.ok(renderWith('node "C:\\Users\\me\\.claude\\hooks\\statusline.js" subagent').endsWith(updated + hint));
+  assert.ok(renderWith('node ~/other/rows.js').endsWith(updated), "someone else's setting gets no hint");
+});
+
 test('updated row: ignored when the running VERSION is not the installed one', () => {
   const home = freshHome();
   seedUpdateCache(home, { latest: '99.0.0', updatedFrom: VERSION, updatedTo: '99.0.0', updatedShownAt: null });

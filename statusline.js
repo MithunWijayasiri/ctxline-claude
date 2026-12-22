@@ -57,6 +57,7 @@ const RELEASE_REPO = 'MithunWijayasiri/ctxline-claude';
 const PACKAGE_NAME = 'ctxline-claude';
 // Self-install only over the installed hook — never a working-tree copy under local testing.
 const HOOK_FILE = path.join(os.homedir(), '.claude', 'hooks', 'statusline.js');
+const SETTINGS_FILE = path.join(os.homedir(), '.claude', 'settings.json');
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;       // releases only: a prerelease never nudges
 
 
@@ -482,8 +483,19 @@ function writeUpdateCache(obj) {
   } catch (e) {}
 }
 
-// Render-path read of the update cache: { update: newer cached latest or '', updated: {from, to}
-// or null }. A self-install that produced this VERSION wins; its row lives UPDATED_NOTICE_MS
+// True while settings.json still runs our hook as the removed subagentStatusLine (installs up to
+// 1.7.7). Self-install never edits settings, so these users lose the rows until they reinstall.
+function hasLegacySubagentSetting() {
+  try {
+    const settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8').trim());
+    return settings.subagentStatusLine.command.replace(/\\/g, '/').includes('/.claude/hooks/statusline.js');
+  } catch (e) {
+    return false;
+  }
+}
+
+// Render-path read of the update cache: { update: newer cached latest or '', updated:
+// {from, to, subagentHint} or null }. A self-install that produced this VERSION wins; its row lives UPDATED_NOTICE_MS
 // from the first render that shows it, stamped here. Render never touches the network.
 function getUpdateFacts() {
   const cached = readUpdateCache();
@@ -496,7 +508,7 @@ function getUpdateFacts() {
       writeUpdateCache({ ...cached, updatedShownAt: now });
     }
     if (now - shownAt < UPDATED_NOTICE_MS) {
-      return { update: '', updated: { from: cached.updatedFrom, to: VERSION } };
+      return { update: '', updated: { from: cached.updatedFrom, to: VERSION, subagentHint: hasLegacySubagentSetting() } };
     }
   }
   const update = compareVersions(cached.latest, VERSION) === 1 ? String(cached.latest) : '';
@@ -771,10 +783,13 @@ function renderUpdateLine(latest) {
     + `${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset}`;
 }
 
-function renderUpdatedLine({ from, to }) {
+function renderUpdatedLine({ from, to, subagentHint }) {
   return `${colors.green}⬆ ctxline updated${colors.reset} `
     + `${colors.dim}${from} →${colors.reset} `
-    + `${colors.bold}${to}${colors.reset}`;
+    + `${colors.bold}${to}${colors.reset}`
+    + (subagentHint
+      ? ` ${colors.dim}· subagent rows are now a plugin:${colors.reset} ${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset}`
+      : '');
 }
 
 // Pure: data + facts (see collectFacts) + usage bars -> rendered line(s); callable directly in tests.
