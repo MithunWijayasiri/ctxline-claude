@@ -83,6 +83,8 @@ export const register: Register = on => {
       description: `Switch the ctxline desktop theme (${[...STYLE_IDS, OFF].join(', ')})`,
       argumentHint: `[${[...STYLE_IDS, OFF].join('|')}]`,
       immediate: true,
+      // The terminal can't draw themes: out of its menu there, still runs when typed in full.
+      ...(e.surface === 'terminal' && { isHidden: true as const }),
     })
 
     const choice = await savedChoice($)

@@ -10,15 +10,20 @@ import { SCENE_ALT, SCENES } from '../hooks/scenes'
 const PLUGIN = 'ctxline-desktop-themes'
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const
 
-type Engine = { sets: any[]; clears: () => number; store: Map<string, unknown> }
+type Engine = { commands: any[]; sets: any[]; clears: () => number; store: Map<string, unknown> }
 
 function engine(on: any, opts: { store?: boolean; notDrawn?: string; throws?: string } = {}): Engine {
+  const commands: any[] = []
   const sets: any[] = []
   const store = new Map<string, unknown>()
   const state = new Map<string, unknown>()
   let clears = 0
 
-  on('command.register', (_: unknown, e: any) => ({ value: { command: e.name } }))
+  on('command.register', (_: unknown, e: any) => {
+    commands.push(e)
+
+    return { value: { command: e.name } }
+  })
   on('state.get', (_: unknown, e: any) => ({ value: { value: state.get(e.key), version: 0 } }))
   on('state.set', (_: unknown, e: any) => {
     state.set(e.key, e.value)
@@ -53,7 +58,7 @@ function engine(on: any, opts: { store?: boolean; notDrawn?: string; throws?: st
     })
   }
 
-  return { sets, clears: () => clears, store }
+  return { commands, sets, clears: () => clears, store }
 }
 
 test('a first session sets Dusk, palette and its scene', async ($, on) => {
@@ -101,6 +106,17 @@ test('an unreadable store still sets Dusk', async ($, on) => {
   await $.session.start(START)
 
   expect(sets[0]?.backdrop.scene).toBe('dusk')
+})
+
+test('/ctxtheme is hidden from the menu in the terminal only', async ($, on) => {
+  const { commands } = engine(on)
+
+  await $.session.start({ ...START, surface: 'terminal' })
+  await $.session.start(START)
+  // Null: a session that draws nowhere yet, as under the SDK.
+  await $.session.start({ ...START, surface: null })
+
+  expect(commands.map(c => c.isHidden)).toEqual([true, undefined, undefined])
 })
 
 test('/ctxtheme switches, remembers, lists and turns off', async ($, on) => {
