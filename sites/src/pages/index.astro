@@ -58,7 +58,7 @@ const products = [
         'Needs Claude Code v2.1.326 or later',
       ]}
       docs="/docs/subagents/"
-      docsLabel="Add subagent rows"
+      plugin={{ name: 'ctxline-agents', label: 'Add subagent rows' }}
       backdrop="contour"
     >
       <AgentsDemo />
@@ -74,7 +74,7 @@ const products = [
         'A thin line that fills up with the context',
       ]}
       docs="/docs/desktop/"
-      docsLabel="Add it to the desktop app"
+      plugin={{ name: 'ctxline-desktop', label: 'Add it to the desktop app' }}
       backdrop="mosaic"
     >
       <DesktopDemo />
@@ -90,7 +90,7 @@ const products = [
         'No motion, so it stays easy on your laptop',
       ]}
       docs="/docs/themes/"
-      docsLabel="Install the themes"
+      plugin={{ name: 'ctxline-desktop-themes', label: 'Install the themes' }}
     >
       <ThemesDemo />
     </Product>
