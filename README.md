@@ -124,7 +124,7 @@ Or export it in your shell before running `claude`. Restart Claude Code to apply
 
 ## Update
 
-ctxline updates itself. Every 3 days a background process checks npm. When a newer release is out, it downloads it from GitHub and swaps it in. The statusline then shows `⬆ ctxline updated <old> → <new>` for 5 seconds. If your settings still have the old `subagentStatusLine`, that row also says subagent rows are now the `ctxline-agents` plugin.
+ctxline updates itself. Every 3 days a background process checks npm. When a newer release is out, it downloads it from GitHub and swaps it in. The statusline then shows `⬆ ctxline updated <old> → <new>` for 5 seconds. If your settings still have the old `subagentStatusLine`, a row with the command that removes it stays until you run it.
 
 To update by hand:
 
@@ -171,7 +171,7 @@ To get the subagents panel rows (name, model, effort, context bar and elapsed ti
 Start a new session to see it.
 
 > [!NOTE]
-> Upgrading from 1.7.7 or earlier? The installer used to set `subagentStatusLine`, which Claude Code has deprecated and warns about. Run `npx ctxline-claude@latest` to remove it, or delete that block from `~/.claude/settings.json`. Auto-update doesn't change your settings.
+> Upgrading from 1.7.7 or earlier? The installer used to set `subagentStatusLine`, which Claude Code has deprecated and warns about. Run `npx ctxline-claude@latest` to remove it, or delete that block from `~/.claude/settings.json`. Auto-update doesn't change your settings, so the statusline shows a reminder until the block is gone.
 
 Update with `claude plugin update ctxline-agents@ctxline`, or [turn on auto-update](#claude-desktop-app). To remove it, run `claude plugin uninstall ctxline-agents@ctxline`. Source is in [`agents/`](agents/).
 
