@@ -16,7 +16,7 @@ After edits: `npm test` + `npm run preview` + `npm run preview:svg`. All must pa
 ## Current format
 
 ```text
-dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 ↺ 4h20m │ W31 ↺ 2d13h │ F86 ↺ 2d13h │ $44.21 │ task
+dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 ↺ 4h20m │ W31 ↺ 2d13h │ F86 ↺ 2d13h │ $44.21
 ⬆ 1.7.0 available · npx ctxline-claude@latest
 ```
 
@@ -34,7 +34,6 @@ dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 �
 | `H` / `W` | stdin `rate_limits` via `buildUsageFromStdin`, else the OAuth `/usage` API via `usage-cache.json` |
 | scoped weekly | `/usage` API only — never stdin |
 | `$` | stdin `cost.total_cost_usd`, no network/cache |
-| task | newest `~/.claude/todos/<sessionId>*-agent-*.json`, `activeForm` of the `in_progress` todo |
 | `⬆` row | `update-cache.json` only — the render path never fetches |
 
 ## Responsive wrap
@@ -42,7 +41,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 �
 `layout(line1Parts, line2Parts, cols)` splits when visible width > `cols - WIDTH_MARGIN`, `cols` is a positive number, and line 2 is non-empty:
 
 - line 1 = dir/branch + model/effort + `C`
-- line 2 = `H`/`W`/scoped + `$` + task
+- line 2 = `H`/`W`/scoped + `$`
 
 Adding or moving a segment → pick its line in `renderStatusLine`, not just its position. `outputFallback()` passes no `cols` → stays single-line. `visibleWidth()` strips ANSI by regex → an escape sequence it doesn't cover breaks wrap math.
 

@@ -15,7 +15,7 @@ export default defineConfig({
     starlight({
       title: 'ctxline',
       description:
-        'Zero-config Claude Code statusline for context usage, 5-hour and weekly limits, model, cost, Git status, and active tasks. Also available as a plugin for the Claude desktop app.',
+        'Zero-config Claude Code statusline for context usage, 5-hour and weekly limits, model, cost, and Git status. Also available as a plugin for the Claude desktop app.',
       logo: { src: '../docs/assets/favicon.svg', alt: '' },
       favicon: '/assets/favicon.svg',
       head: [

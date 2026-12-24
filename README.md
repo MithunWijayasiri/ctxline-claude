@@ -92,7 +92,6 @@ Then add this to `~/.claude/settings.json`:
 | `W` Weekly | Weekly usage limit and reset countdown |
 | Model limit | Weekly limit for one model, if your account has one, labeled by the model's initial (`F` = Fable) |
 | `$` Cost | Session cost in USD |
-| Task | The in-progress todo |
 
 Segments past model and context appear only when there is data for them. Usage limits show for Pro/Max subscriptions only. Bars change color as you near a limit. On a narrow terminal the line wraps to two, on Claude Code v2.1.153 or later.
 
@@ -105,7 +104,6 @@ To hide segments, set `CTXLINE_DISABLE` to a comma-separated list of:
 | `branch` | Branch and ahead / behind |
 | `effort` | Effort level |
 | `cost` | Session cost |
-| `task` | Current task |
 | `usage` | 5-hour, weekly, and model limits |
 | `autoupdate` | Auto-update. You get an upgrade notice instead |
 | `update` | Auto-update and the upgrade notice |
@@ -117,7 +115,7 @@ Set it in `~/.claude/settings.json` so it works on every OS:
 ```json
 {
   "env": {
-    "CTXLINE_DISABLE": "cost,task"
+    "CTXLINE_DISABLE": "cost,effort"
   }
 }
 ```
