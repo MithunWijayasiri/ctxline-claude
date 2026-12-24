@@ -969,24 +969,34 @@ test('updated row: shows on first render, stamps updatedShownAt, gone after 5s',
   assert.ok(!run(fixture(40), { home: expired }).clean.includes('⬆'));
 });
 
-test('updated row: points to the subagent plugin only while our subagentStatusLine is set', () => {
-  const renderWith = (settings) => {
-    const home = freshHome();
-    seedUpdateCache(home, { latest: VERSION, updatedFrom: '0.0.1', updatedTo: VERSION, updatedShownAt: null });
-    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), settings);
-    return run(fixture(40), { home }).clean;
-  };
+test('legacy subagent row: stays while our subagentStatusLine is set, only then', () => {
   const withCommand = (command) => JSON.stringify({ subagentStatusLine: { type: 'command', command } });
   const ours = withCommand('node "C:\\Users\\me\\.claude\\hooks\\statusline.js" subagent');
-  const updated = `\n⬆ ctxline updated 0.0.1 → ${VERSION}`;
-  const hint = ' · subagent rows are now a plugin: ctxline-agents';
-  assert.ok(renderWith(ours).endsWith(updated + hint));
-  assert.ok(renderWith('\u{FEFF}' + ours).endsWith(updated + hint), 'a leading BOM still parses');
-  assert.ok(renderWith(withCommand('node ~/other/rows.js')).endsWith(updated), "someone else's setting gets no hint");
-  for (const settings of ['{}', '{not json']) {
-    const out = renderWith(settings);
-    assert.ok(!out.startsWith('~') && out.endsWith(updated), `${settings}: normal line, no hint`);
+  const hint = '\n⬆ run npx ctxline-claude@latest to remove the deprecated subagentStatusLine';
+  const homeWith = (settings, cache = {}) => {
+    const home = freshHome();
+    seedUpdateCache(home, cache);
+    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), settings);
+    return home;
+  };
+
+  const home = homeWith(ours);
+  assert.ok(run(fixture(40), { home }).clean.endsWith(hint));
+  assert.ok(run(fixture(40), { home }).clean.endsWith(hint), 'not a one-time notice');
+  assert.ok(!run(fixture(40), { home, disable: 'update' }).clean.includes('⬆'), 'CTXLINE_DISABLE=update hides it');
+  assert.ok(run(fixture(40), { home: homeWith('\u{FEFF}' + ours) }).clean.endsWith(hint), 'a leading BOM still parses');
+
+  for (const settings of [withCommand('node ~/other/rows.js'), '{}', '{not json']) {
+    const out = run(fixture(40), { home: homeWith(settings) }).clean;
+    assert.ok(out.startsWith('myproject') && !out.includes('⬆'), `${settings}: normal line, no hint`);
   }
+
+  // One ⬆ row at a time: updated, then nudge, then this.
+  const updated = { latest: VERSION, updatedFrom: '0.0.1', updatedTo: VERSION };
+  const rowOf = (cache) => run(fixture(40), { home: homeWith(ours, cache) }).clean.split('\n').slice(1).join('\n');
+  assert.strictEqual(rowOf({ ...updated, updatedShownAt: null }), `⬆ ctxline updated 0.0.1 → ${VERSION}`);
+  assert.strictEqual(rowOf({ ...updated, updatedShownAt: Date.now() - 5000 }), hint.trim());
+  assert.strictEqual(rowOf({ latest: '99.0.0' }), '⬆ 99.0.0 available · npx ctxline-claude@latest');
 });
 
 test('updated row: ignored when the running VERSION is not the installed one', () => {

@@ -22,7 +22,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 �
 
 - Labels live inside the builders (`renderContextBar`/`buildUsageBar`), not as prefixes in `renderStatusLine`. Scoped label = initial from `scope.model.display_name` (`parseScopedLimits`) — never hardcode a model list.
 - `↑N↓M` (↑ green / ↓ red) is part of the branch string, not a segment. Zero side omitted.
-- The `⬆` row is not a segment: appended after `layout()`, so it never affects wrap math. Two variants: `renderUpdateLine` (nudge) and `renderUpdatedLine` (just self-installed; shown instead of the nudge while the cache's `updatedTo` equals `VERSION`, for `UPDATED_NOTICE_MS` from first render).
+- The `⬆` row is not a segment: appended after `layout()`, so it never affects wrap math. Three variants, one shown at a time: `renderUpdatedLine` (just self-installed; shown instead of the others while the cache's `updatedTo` equals `VERSION`, for `UPDATED_NOTICE_MS` from first render), `renderUpdateLine` (nudge), `renderLegacySubagentLine` (our `subagentStatusLine` still in `settings.json`).
 
 | segment | source |
 |---|---|
@@ -34,7 +34,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C45 ███░░░ │ H14 �
 | `H` / `W` | stdin `rate_limits` via `buildUsageFromStdin`, else the OAuth `/usage` API via `usage-cache.json` |
 | scoped weekly | `/usage` API only — never stdin |
 | `$` | stdin `cost.total_cost_usd`, no network/cache |
-| `⬆` row | `update-cache.json` only — the render path never fetches |
+| `⬆` row | `update-cache.json`, plus `settings.json` for the legacy subagent row — the render path never fetches |
 
 ## Responsive wrap
 

@@ -484,7 +484,7 @@ function writeUpdateCache(obj) {
 }
 
 // True while settings.json still runs our hook as the removed subagentStatusLine (installs up to
-// 1.7.7). Self-install never edits settings, so these users lose the rows until they install the plugin.
+// 1.7.7). Self-install never edits settings, so Claude Code keeps warning until the installer is run.
 function hasLegacySubagentSetting() {
   try {
     const settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8').trim());
@@ -494,13 +494,13 @@ function hasLegacySubagentSetting() {
   }
 }
 
-// Render-path read of the update cache: { update: newer cached latest or '', updated:
-// {from, to, subagentHint} or null }. A self-install that produced this VERSION wins; its row lives UPDATED_NOTICE_MS
-// from the first render that shows it, stamped here. Render never touches the network.
+// Render-path facts for the ⬆ row, at most one set: { update: newer cached latest or '', updated:
+// {from, to} or null, legacySubagent }. A self-install that produced this VERSION wins; its row lives
+// UPDATED_NOTICE_MS from the first render that shows it, stamped here. The nudge beats legacySubagent:
+// its command fixes both. Render never touches the network.
 function getUpdateFacts() {
   const cached = readUpdateCache();
-  if (!cached) return { update: '', updated: null };
-  if (cached.updatedTo === VERSION && SEMVER_RE.test(String(cached.updatedFrom ?? ''))) {
+  if (cached?.updatedTo === VERSION && SEMVER_RE.test(String(cached.updatedFrom ?? ''))) {
     const now = Date.now();
     let shownAt = cached.updatedShownAt;
     if (!Number.isFinite(shownAt)) {
@@ -508,11 +508,11 @@ function getUpdateFacts() {
       writeUpdateCache({ ...cached, updatedShownAt: now });
     }
     if (now - shownAt < UPDATED_NOTICE_MS) {
-      return { update: '', updated: { from: cached.updatedFrom, to: VERSION, subagentHint: hasLegacySubagentSetting() } };
+      return { update: '', updated: { from: cached.updatedFrom, to: VERSION }, legacySubagent: false };
     }
   }
-  const update = compareVersions(cached.latest, VERSION) === 1 ? String(cached.latest) : '';
-  return { update, updated: null };
+  const update = compareVersions(cached?.latest, VERSION) === 1 ? String(cached.latest) : '';
+  return { update, updated: null, legacySubagent: !update && hasLegacySubagentSetting() };
 }
 
 // Spawn the check in a detached child — the render never waits on the registry. lastAttempt is
@@ -741,11 +741,13 @@ function collectFacts(data) {
     const dirname = path.basename(dir);
     const branch = DISABLED.has('branch') ? '' : getGitBranch(dir);
     const sync = branch ? formatAheadBehind(getGitAheadBehind(dir)) : '';
-    const { update, updated } = DISABLED.has('update') ? { update: '', updated: null } : getUpdateFacts();
+    const { update, updated, legacySubagent } = DISABLED.has('update')
+      ? { update: '', updated: null, legacySubagent: false }
+      : getUpdateFacts();
     const cols = parseInt(process.env.COLUMNS, 10);
-    return { dirname, branch, sync, update, updated, cols };
+    return { dirname, branch, sync, update, updated, legacySubagent, cols };
   } catch (e) {
-    return { dirname: '~', branch: '', sync: '', update: '', updated: null, cols: undefined };
+    return { dirname: '~', branch: '', sync: '', update: '', updated: null, legacySubagent: false, cols: undefined };
   }
 }
 
@@ -757,13 +759,16 @@ function renderUpdateLine(latest) {
     + `${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset}`;
 }
 
-function renderUpdatedLine({ from, to, subagentHint }) {
+function renderUpdatedLine({ from, to }) {
   return `${colors.green}⬆ ctxline updated${colors.reset} `
     + `${colors.dim}${from} →${colors.reset} `
-    + `${colors.bold}${to}${colors.reset}`
-    + (subagentHint
-      ? ` ${colors.dim}· subagent rows are now a plugin:${colors.reset} ${colors.bold}ctxline-agents${colors.reset}`
-      : '');
+    + `${colors.bold}${to}${colors.reset}`;
+}
+
+function renderLegacySubagentLine() {
+  return `${colors.green}⬆${colors.reset} ${colors.dim}run${colors.reset} `
+    + `${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset} `
+    + `${colors.dim}to remove the deprecated subagentStatusLine${colors.reset}`;
 }
 
 // Pure: data + facts (see collectFacts) + usage bars -> rendered line(s); callable directly in tests.
@@ -791,7 +796,8 @@ function renderStatusLine(data, facts, usage) {
 
   const body = layout(line1, line2, facts.cols);
   if (facts.updated) return body + '\n' + renderUpdatedLine(facts.updated);
-  return facts.update ? body + '\n' + renderUpdateLine(facts.update) : body;
+  if (facts.update) return body + '\n' + renderUpdateLine(facts.update);
+  return facts.legacySubagent ? body + '\n' + renderLegacySubagentLine() : body;
 }
 
 function outputStatus(data, facts, usage) {
@@ -803,7 +809,7 @@ function outputStatus(data, facts, usage) {
 }
 
 function outputFallback(usage) {
-  const facts = { dirname: '~', branch: '', sync: '', update: '', updated: null, cols: undefined };
+  const facts = { dirname: '~', branch: '', sync: '', update: '', updated: null, legacySubagent: false, cols: undefined };
   process.stdout.write(renderStatusLine(null, facts, usage));
 }
 

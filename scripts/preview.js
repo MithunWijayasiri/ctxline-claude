@@ -182,6 +182,6 @@ console.log('  ' + render({ ...base, effort: 'high', update: '9.9.9' }));
 // next render (now running it) shows this row for 5s instead of the nudge.
 console.log('\nAuto-updated (shown 5s after a silent self-install):');
 console.log('  ' + render({ ...base, effort: 'high', updatedFrom: '0.0.1' }));
-console.log('\nAuto-updated, settings.json still has our subagentStatusLine:');
-console.log('  ' + render({ ...base, effort: 'high', updatedFrom: '0.0.1', legacySubagent: true }));
+console.log('\nsettings.json still has our subagentStatusLine (stays until the installer removes it):');
+console.log('  ' + render({ ...base, effort: 'high', legacySubagent: true }));
 
