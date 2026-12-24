@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Exports the ctxline themes backdrops to docs/assets/themes/<style>.svg for the
-// site's Themes section: the same SVGs the plugin draws, dark version only (the
-// site shows the dark looks).
+// Exports the ctxline themes backdrops to docs/assets/themes/ for the site: the
+// same SVGs the plugin draws, as <style>.svg (dark) and <style>-light.svg. Split,
+// because the site has its own light/dark switch and an <img> only follows the OS.
 //
 //   node --experimental-strip-types scripts/themes-assets.mjs
 //
@@ -28,22 +28,28 @@ try {
   const { SCENES } = await import(pathToFileURL(join(tmp, 'scenes.ts')).href)
   mkdirSync(outDir, { recursive: true })
   for (const [id, svg] of Object.entries(SCENES)) {
-    const dark = dropBlock(svg, '@media (prefers-color-scheme:light){')
-    writeFileSync(join(outDir, `${id}.svg`), dark + '\n')
-    console.log(`wrote docs/assets/themes/${id}.svg: ${dark.length} chars`)
+    const { before, block, after } = splitBlock(svg, '@media (prefers-color-scheme:light){')
+    write(`${id}.svg`, before + after)
+    write(`${id}-light.svg`, before + block + after)
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true })
 }
 
-// Removes the CSS block that opens with `head`, matching its braces.
-function dropBlock(text, head) {
+function write(name, svg) {
+  writeFileSync(join(outDir, name), svg + '\n')
+  console.log(`wrote docs/assets/themes/${name}: ${svg.length} chars`)
+}
+
+// Splits around the CSS block that opens with `head`, matching its braces.
+function splitBlock(text, head) {
   const start = text.indexOf(head)
-  if (start === -1) return text
+  if (start === -1) throw new Error(`missing block: ${head}`)
+  const open = start + head.length
   let depth = 0
-  for (let i = start + head.length - 1; i < text.length; i++) {
+  for (let i = open - 1; i < text.length; i++) {
     if (text[i] === '{') depth++
-    else if (text[i] === '}' && --depth === 0) return text.slice(0, start) + text.slice(i + 1)
+    else if (text[i] === '}' && --depth === 0) return { before: text.slice(0, start), block: text.slice(open, i), after: text.slice(i + 1) }
   }
   throw new Error(`unbalanced block: ${head}`)
 }

@@ -10,6 +10,7 @@ import SessionDemo from '../components/landing/SessionDemo.astro'
 import Signals from '../components/landing/Signals.astro'
 import SiteFooter from '../components/landing/SiteFooter.astro'
 import ThemesDemo from '../components/landing/ThemesDemo.astro'
+import SceneArt from '../components/SceneArt.astro'
 
 const products = [
   { id: 'statusline', label: 'Statusline' },
@@ -101,8 +102,8 @@ const products = [
       <div><h3>One small script</h3><p>A single Node file with no dependencies. You can read all of it on GitHub.</p></div>
     </section>
 
-    <section class="closing on-dark">
-      <img src="/assets/themes/dusk.svg" alt="" loading="lazy" />
+    <section class="closing">
+      <SceneArt id="dusk" />
       <h2>Put it under your prompt</h2>
       <div class="install"><Code code="npx ctxline-claude" lang="text" frame="none" /></div>
     </section>
@@ -112,8 +113,8 @@ const products = [
 </StarlightPage>
 
 <style>
-  .landing, .landing :global(.on-dark) { --rule: var(--sl-color-hairline); }
   .landing {
+    --rule: var(--sl-color-hairline);
     --gutter: clamp(1.25rem, 4vw, 3.5rem);
     max-width: 90rem;
     margin: 0 auto;
@@ -137,7 +138,7 @@ const products = [
   .landing .facts h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
   .facts p { margin-top: 0.6rem; max-width: 34ch; }
   .closing { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; gap: 2rem; min-height: 28rem; padding: 4rem var(--gutter); text-align: center; border-bottom: 1px solid var(--rule); overflow: hidden; }
-  .closing img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: bottom; z-index: -1; }
+  .closing :global(img) { object-position: bottom; }
   .install { width: min(100%, 22rem); text-align: start; }
 
   @media (max-width: 60rem) {

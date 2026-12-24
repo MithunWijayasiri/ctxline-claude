@@ -18,14 +18,16 @@
   --slab-mark: #4a4437;
 }
 
-/* .on-dark: terminals and theme art, which stay dark in light mode. */
-:root, .on-dark {
+/* .tower: the hero's lit slabs stay bright in light mode, where the text shades below would look muddy. */
+:root, .tower {
   --green: #7ec77f;
   --yellow: #e3b341;
   --orange: #f0883e;
   --red: #f85149;
   --purple: #bc8cff;
+}
 
+:root {
   --sl-color-white: #fbf7ee;
   --sl-color-gray-1: #ece5d8;
   --sl-color-gray-2: #c4bcac;
@@ -42,6 +44,9 @@
   --sl-color-hairline: #302b26;
   --sl-color-hairline-shade: #302b26;
   --raised: #1e1a17;
+  --terminal: #0f0d0b;
+  --app: #161616;
+  --shadow: #000;
 }
 
 /* The first ctxline site's cream. */
@@ -74,6 +79,9 @@
   --sl-color-hairline: #d3ccbe;
   --sl-color-hairline-shade: #d3ccbe;
   --raised: #f2eee6;
+  --terminal: #f8f5ef;
+  --app: #fdfcfa;
+  --shadow: #5a4a3459;
 }
 
 .site-title { color: var(--sl-color-white); gap: 0.6rem; }

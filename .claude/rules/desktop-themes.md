@@ -44,8 +44,8 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 
 ## Mirrors — update when a style or scene changes
 
-- `docs/assets/themes/<style>.svg` (site cards, dark only) — generated: `node --experimental-strip-types scripts/themes-assets.mjs` (Node 22.6+). Never hand-edit; CI regenerates it + `contour-paths.ts` and fails on any diff.
-- Site reads names + accents from `looks.ts`. Not drift-tested: `sites/src/content/docs/docs/themes.mdx`, `docs/assets/desktop-themes-preview.jpg` (hand-captured), README "Themes".
+- `docs/assets/themes/<style>.svg` (dark) + `<style>-light.svg`, shown by the site — generated: `node --experimental-strip-types scripts/themes-assets.mjs` (Node 22.6+). Never hand-edit; CI regenerates it + `contour-paths.ts` and fails on any diff.
+- Site reads names + both modes' accents from `looks.ts`. Not drift-tested: `sites/src/content/docs/docs/themes.mdx`, `docs/assets/desktop-themes-preview.jpg` (hand-captured), README "Themes".
 
 ## Ship + validate
 

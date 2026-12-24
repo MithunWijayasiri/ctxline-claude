@@ -4,6 +4,7 @@ description: Add ctxline to the Code tab of the Claude desktop app.
 ---
 
 import { Steps, TabItem, Tabs } from '@astrojs/starlight/components'
+import DesktopDemo from '../../../components/landing/DesktopDemo.astro'
 
 The desktop app's Code tab doesn't run statusline scripts, so ctxline has a separate plugin for it, `ctxline-desktop`.
 
@@ -29,7 +30,7 @@ The desktop app's Code tab doesn't run statusline scripts, so ctxline has a sepa
 
 ## What it adds
 
-![ctxline above the prompt in the Claude desktop app](/assets/desktop-preview.svg)
+<div class="not-content"><DesktopDemo /></div>
 
 - **A pixel pet** that types, looks around or thinks along with Claude, and falls asleep after an hour idle.
 - **Folder, branch and activity**: the tool Claude is running and for how long, or how long the last turn took.

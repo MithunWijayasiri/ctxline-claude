@@ -74,7 +74,7 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
 </script>
 
 <style>
-  .app { min-width: 0; padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; background: #161616; color: #e8e6df; font-size: clamp(0.75rem, 1vw, 0.9rem); box-shadow: 0 2rem 4rem -1rem #000; }
+  .app { min-width: 0; padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; background: var(--app); color: var(--sl-color-gray-1); font-size: clamp(0.75rem, 1vw, 0.9rem); box-shadow: 0 2rem 4rem -1rem var(--shadow); }
   .status { padding: 0.5rem 0.75rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .row { display: flex; justify-content: space-between; gap: 1rem; white-space: nowrap; }
   .row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -84,5 +84,5 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
   .activity b { color: #d97757; font-weight: 400; }
   .fill { height: 3px; border-radius: 2px; background: #80808033; }
   .fill i { display: block; width: 23%; height: 100%; border-radius: inherit; background: #22c55e; }
-  .prompt { padding: 1rem; border: 1px solid #333; border-radius: 0.6rem; color: #8f8c84; }
+  .prompt { padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.6rem; color: var(--sl-color-gray-3); }
 </style>

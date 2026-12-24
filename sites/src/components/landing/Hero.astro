@@ -22,7 +22,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     </div>
   </div>
 
-  <div class="tower on-dark a-green">
+  <div class="tower a-green">
     <svg viewBox={VIEW_BOX} aria-hidden="true">
       <defs>
         <linearGradient id="face" x1="0" x2="1">
@@ -46,7 +46,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     </svg>
   </div>
 
-  <div class="session on-dark">
+  <div class="session">
     <div class="prompt" aria-hidden="true"><span>&gt;</span><i></i></div>
     <p class="line" aria-label="Example statusline">
       {segments.map((runs, i) => (
@@ -84,13 +84,12 @@ const litSlabs = Math.round((START / 100) * SLABS)
     span.className = frame.class
     span.textContent = frame.text
     context.replaceChildren(span)
-    tower.className = `tower on-dark ${frame.class}`
+    tower.className = `tower ${frame.class}`
     slabs.forEach((slab, i) => {
       slab.classList.toggle('lit', i < lit)
       slab.querySelector('text')!.textContent = i === lit - 1 ? `C${used}` : ''
     })
     output.textContent = MEANING[frame.class]
-    input.style.setProperty('--used', `${used}%`)
   }
 
   let intro = 0
@@ -138,7 +137,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .bar-on { fill: var(--brand); }
   .bar-off { fill: var(--slab-mark); }
 
-  .session { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--rule); padding: 1.25rem var(--gutter) 1.5rem; background: #0f0d0b; font-family: var(--sl-font-mono); }
+  .session { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--rule); padding: 1.25rem var(--gutter) 1.5rem; background: var(--terminal); font-family: var(--sl-font-mono); }
   .prompt { display: flex; gap: 0.75rem; align-items: center; padding: 0.8rem 0; border-block: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); }
   .prompt i { width: 0.55rem; height: 1.15rem; background: var(--sl-color-gray-2); animation: blink 1.1s steps(2, jump-none) infinite; }
   @keyframes blink { to { opacity: 0; } }
@@ -146,7 +145,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .segment { white-space: pre; }
   .sep { color: var(--sl-color-gray-4); white-space: pre-wrap; }
   .control { display: grid; grid-template-columns: auto minmax(8rem, 22rem) 1fr; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.25rem; font-family: var(--__sl-font); font-size: 0.875rem; color: var(--sl-color-gray-2); }
-  input { accent-color: var(--brand); width: 100%; cursor: grab; }
+  input { accent-color: var(--sl-color-accent); width: 100%; cursor: grab; }
   output { color: var(--sl-color-gray-3); }
 
   @media (max-width: 60rem) {

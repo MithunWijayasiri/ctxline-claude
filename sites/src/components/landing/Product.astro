@@ -1,5 +1,6 @@
 ---
 import { LinkButton } from '@astrojs/starlight/components'
+import SceneArt from '../SceneArt.astro'
 
 interface Props {
   id: string
@@ -21,8 +22,8 @@ const { id, title, summary, points, docs, docsLabel, backdrop } = Astro.props
     <ul>{points.map((point) => <li><span set:html={point} /></li>)}</ul>
     <LinkButton href={docs} variant="secondary">{docsLabel}</LinkButton>
   </div>
-  <div class="visual on-dark">
-    {backdrop && <img src={`/assets/themes/${backdrop}.svg`} alt="" loading="lazy" />}
+  <div class="visual">
+    {backdrop && <SceneArt id={backdrop} />}
     <slot />
   </div>
 </section>
@@ -36,8 +37,7 @@ const { id, title, summary, points, docs, docsLabel, backdrop } = Astro.props
   li { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; color: var(--sl-color-gray-1); }
   li::before { content: ''; width: 0.8rem; height: 0.7rem; margin-top: 0.45rem; background: linear-gradient(90deg, var(--brand) 45%, transparent 45% 58%, var(--sl-color-gray-5) 58%); }
   li :global(code) { font: 500 0.875em var(--sl-font-mono); background: var(--sl-color-gray-6); padding: 0.1em 0.4em; border-radius: 0.2rem; }
-  .visual { position: relative; display: grid; align-items: center; min-width: 0; min-height: 26rem; padding: clamp(1.25rem, 3vw, 3rem); border-inline-start: 1px solid var(--rule); overflow: hidden; background: #0d0b08; isolation: isolate; }
-  .visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  .visual { position: relative; display: grid; align-items: center; min-width: 0; min-height: 26rem; padding: clamp(1.25rem, 3vw, 3rem); border-inline-start: 1px solid var(--rule); overflow: hidden; background: var(--terminal); isolation: isolate; }
   @media (max-width: 60rem) {
     .product { grid-template-columns: 1fr; }
     .text { padding-bottom: 2.5rem; }
