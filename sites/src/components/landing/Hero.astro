@@ -83,7 +83,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   const tower = hero.querySelector('.tower')!
   const slabs = [...hero.querySelectorAll('.slab')]
   const logoBars = [...hero.querySelectorAll<SVGPathElement>('.bar-on, .bar-off')]
-  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
   const MEANING: Record<string, string> = {
     'a-green': 'Green: plenty of room',
@@ -109,8 +109,8 @@ const litSlabs = Math.round((START / 100) * SLABS)
     readout.textContent = `${used}%`
     const zone = Object.keys(MEANING).indexOf(frame.class)
     zones.forEach((element, i) => element.classList.toggle('reached', i <= zone))
-    if (frame.class !== 'a-red') restore()
-    else if (!powerTimer && !isStill) powerTimer = setTimeout(cutOut, 300)
+    if (frame.class !== 'a-red' || reducedMotion.matches) restore()
+    else if (!powerTimer) powerTimer = setTimeout(cutOut, 300)
   }
 
   // Power loss: in the red, lit slabs go dark for a moment while the logo's bars stutter. More slabs, and more often, as the window fills.
@@ -147,6 +147,8 @@ const litSlabs = Math.round((START / 100) * SLABS)
     }, OUTAGE)
   }
 
+  reducedMotion.addEventListener('change', () => show(input.valueAsNumber))
+
   let intro = 0
   function fill(used: number) {
     cancelAnimationFrame(intro)
@@ -159,7 +161,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   prompt.addEventListener('input', () => fill(Math.round((prompt.value.length / prompt.maxLength) * 100)))
 
   // One fill on load, from an empty window to where a real session might be.
-  if (!isStill) {
+  if (!reducedMotion.matches) {
     const target = input.valueAsNumber
     const DELAY = 900
     const DURATION = 1800
