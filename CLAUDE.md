@@ -18,13 +18,15 @@ Repo also ships three Claude Code plugins (mods) → [Plugins](#plugins), and th
 
 ## Commands
 
-No build, no lint. Edit `statusline.js` directly.
+No build. Edit `statusline.js` directly. Lint/format need `npm install` once; CI runs both on every PR.
 
 ```bash
 npm test            # render tests (Node built-in runner, zero deps)
 npm run test:coverage # npm test + coverage of statusline.js and bin/install.js -> lcov.info (Node 22.5+)
 npm run preview     # sample lines for every color band + fallback
 npm run preview:svg # regenerate docs/assets/preview.svg's statusline tspans from a real render
+npm run lint        # Oxlint, any warning fails
+npm run format      # Oxfmt, rewrites files (CI: npm run format:check)
 npm pack --dry-run  # preview what publishes
 
 # Main line — the stdin JSON Claude Code sends:
@@ -35,6 +37,10 @@ node statusline.js update-check
 ```
 
 Live-test the working tree without installing: `.claude/skills/local-statusline-test/SKILL.md`.
+
+Format traps:
+- `const VERSION = '…';` must keep single quotes + semicolon: `isReleaseBody` in installed copies matches that exact line, else auto-update stops.
+- `desktop-themes/hooks/make-colors.*` stays unformatted: copied unmodified from Claude Code's kit (`desktop-themes/NOTICE`).
 
 ## Architecture
 
