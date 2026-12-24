@@ -1,10 +1,39 @@
 ---
 const REPO = 'https://github.com/MithunWijayasiri/ctxline-claude'
 const columns = [
-  { title: 'Statusline', links: [['Install', '/docs/install/'], ['What it shows', '/docs/segments/'], ['Configuration', '/docs/configuration/'], ['How it works', '/docs/how-it-works/']] },
-  { title: 'Plugins', links: [['Subagent rows', '/docs/subagents/'], ['Desktop app', '/docs/desktop/'], ['Themes', '/docs/themes/']] },
-  { title: 'Project', links: [['GitHub', REPO], ['npm', 'https://www.npmjs.com/package/ctxline-claude'], ['Releases', `${REPO}/releases`], ['Report a problem', `${REPO}/issues`]] },
-  { title: 'Help', links: [['FAQ', '/docs/faq/'], ['Support on Ko-fi', 'https://ko-fi.com/mithunwijayasiri']] },
+  {
+    title: 'Statusline',
+    links: [
+      ['Install', '/docs/install/'],
+      ['What it shows', '/docs/segments/'],
+      ['Configuration', '/docs/configuration/'],
+      ['How it works', '/docs/how-it-works/'],
+    ],
+  },
+  {
+    title: 'Plugins',
+    links: [
+      ['Subagent rows', '/docs/subagents/'],
+      ['Desktop app', '/docs/desktop/'],
+      ['Themes', '/docs/themes/'],
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      ['GitHub', REPO],
+      ['npm', 'https://www.npmjs.com/package/ctxline-claude'],
+      ['Releases', `${REPO}/releases`],
+      ['Report a problem', `${REPO}/issues`],
+    ],
+  },
+  {
+    title: 'Help',
+    links: [
+      ['FAQ', '/docs/faq/'],
+      ['Support on Ko-fi', 'https://ko-fi.com/mithunwijayasiri'],
+    ],
+  },
 ]
 ---
 
@@ -12,18 +41,54 @@ const columns = [
   {columns.map(({ title, links }) => (
     <nav aria-label={title}>
       <h2>{title}</h2>
-      {links.map(([label, href]) => <a href={href}>{label}</a>)}
+      {links.map(([label, href]) => (
+        <a href={href}>{label}</a>
+      ))}
     </nav>
   ))}
   <p>MIT licensed. ctxline is a community project, not made by Anthropic.</p>
 </div>
 
 <style>
-  .footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5rem 1.5rem; padding: 4rem var(--gutter) 2rem; }
-  nav { display: grid; gap: 0.7rem; align-content: start; justify-items: start; }
-  .footer h2 { font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--sl-color-gray-3); }
-  a { color: var(--sl-color-gray-1); text-decoration: none; font-size: 0.9375rem; }
-  a:hover { color: var(--sl-color-white); text-decoration: underline; text-underline-offset: 0.25em; }
-  p { grid-column: 1 / -1; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); font-size: 0.875rem; color: var(--sl-color-gray-3); }
-  @media (max-width: 50rem) { .footer { grid-template-columns: 1fr 1fr; } }
+  .footer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem 1.5rem;
+    padding: 4rem var(--gutter) 2rem;
+  }
+  nav {
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .footer h2 {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--sl-color-gray-3);
+  }
+  a {
+    color: var(--sl-color-gray-1);
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  a:hover {
+    color: var(--sl-color-white);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  p {
+    grid-column: 1 / -1;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.875rem;
+    color: var(--sl-color-gray-3);
+  }
+  @media (max-width: 50rem) {
+    .footer {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
 </style>

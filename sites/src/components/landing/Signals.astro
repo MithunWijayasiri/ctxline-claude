@@ -16,19 +16,34 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
   </header>
   <div class="tabs" role="tablist" aria-label="Statusline signals">
     {items.map(({ id, title, example }) => (
-      <button role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={id === 'context' ? 'true' : 'false'} tabindex={id === 'context' ? 0 : -1}>
+      <button
+        role="tab"
+        id={`tab-${id}`}
+        aria-controls={`panel-${id}`}
+        aria-selected={id === 'context' ? 'true' : 'false'}
+        tabindex={id === 'context' ? 0 : -1}
+      >
         <span class="example" set:html={example} />
         <span class="name">{title}</span>
       </button>
     ))}
   </div>
   {items.map(({ id, title, description, source, example }) => (
-    <div class="panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} tabindex="0" hidden={id !== 'context'}>
+    <div
+      class="panel"
+      role="tabpanel"
+      id={`panel-${id}`}
+      aria-labelledby={`tab-${id}`}
+      tabindex="0"
+      hidden={id !== 'context'}
+    >
       <div class="big" aria-hidden="true" set:html={example} />
       <div>
         <h3>{title}</h3>
         <p>{description}</p>
-        <p class="source">Read from <code>{source}</code></p>
+        <p class="source">
+          Read from <code>{source}</code>
+        </p>
       </div>
     </div>
   ))}
@@ -40,29 +55,112 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
 </script>
 
 <style>
-  header { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 3rem; }
-  .tabs { display: grid; grid-template-columns: repeat(7, auto); border-block: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
-  button { display: grid; gap: 0.5rem; justify-items: start; padding: 1.1rem 1rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--sl-color-gray-1); cursor: pointer; text-align: start; white-space: pre; transition: background-color 0.2s, border-color 0.2s; }
-  button + button { border-inline-start: 1px solid var(--rule); }
-  button:hover { background: var(--raised); }
-  button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-  button[aria-selected='true'] { border-bottom-color: var(--brand); background: var(--raised); }
-  .example { font: 500 0.8125rem var(--sl-font-mono); }
-  .name { font-size: 0.8125rem; color: var(--sl-color-gray-3); }
-  [aria-selected='true'] .name { color: var(--sl-color-white); }
-  .panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 17rem; }
-  .panel[hidden] { display: none; }
-  .panel > * { padding: 2.5rem var(--gutter); }
-  .panel > * + * { border-inline-start: 1px solid var(--rule); align-self: stretch; align-content: center; }
-  .panel:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-  .big { font: 500 clamp(1.25rem, 3vw, 2.5rem) var(--sl-font-mono); white-space: pre; color: var(--sl-color-white); animation: arrive 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  @keyframes arrive { from { opacity: 0; transform: translateX(-12px); } }
-  .panel p { margin-top: 0.75rem; max-width: 46ch; }
-  .source { font-size: 0.875rem; color: var(--sl-color-gray-3); }
-  .source code { font-family: var(--sl-font-mono); color: var(--sl-color-gray-1); overflow-wrap: anywhere; }
+  header {
+    padding: clamp(4rem, 8vw, 7rem) var(--gutter) 3rem;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(7, auto);
+    border-block: 1px solid var(--rule);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  button {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    padding: 1.1rem 1rem;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--sl-color-gray-1);
+    cursor: pointer;
+    text-align: start;
+    white-space: pre;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  button + button {
+    border-inline-start: 1px solid var(--rule);
+  }
+  button:hover {
+    background: var(--raised);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  button[aria-selected='true'] {
+    border-bottom-color: var(--brand);
+    background: var(--raised);
+  }
+  .example {
+    font: 500 0.8125rem var(--sl-font-mono);
+  }
+  .name {
+    font-size: 0.8125rem;
+    color: var(--sl-color-gray-3);
+  }
+  [aria-selected='true'] .name {
+    color: var(--sl-color-white);
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: 17rem;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .panel > * {
+    padding: 2.5rem var(--gutter);
+  }
+  .panel > * + * {
+    border-inline-start: 1px solid var(--rule);
+    align-self: stretch;
+    align-content: center;
+  }
+  .panel:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  .big {
+    font: 500 clamp(1.25rem, 3vw, 2.5rem) var(--sl-font-mono);
+    white-space: pre;
+    color: var(--sl-color-white);
+    animation: arrive 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
+  }
+  .panel p {
+    margin-top: 0.75rem;
+    max-width: 46ch;
+  }
+  .source {
+    font-size: 0.875rem;
+    color: var(--sl-color-gray-3);
+  }
+  .source code {
+    font-family: var(--sl-font-mono);
+    color: var(--sl-color-gray-1);
+    overflow-wrap: anywhere;
+  }
   @media (max-width: 60rem) {
-    .panel { grid-template-columns: 1fr; }
-    .panel > * + * { border-inline-start: 0; padding-top: 0; }
-    .big { padding-bottom: 1.5rem; }
+    .panel {
+      grid-template-columns: 1fr;
+    }
+    .panel > * + * {
+      border-inline-start: 0;
+      padding-top: 0;
+    }
+    .big {
+      padding-bottom: 1.5rem;
+    }
   }
 </style>

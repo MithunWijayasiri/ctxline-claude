@@ -19,7 +19,8 @@
 }
 
 /* .tower: the hero's lit slabs stay bright in light mode, where the text shades below would look muddy. */
-:root, .tower {
+:root,
+.tower {
   --green: #7ec77f;
   --yellow: #e3b341;
   --orange: #f0883e;
@@ -84,30 +85,64 @@
   --shadow: #5a4a3459;
 }
 
-.site-title { color: var(--sl-color-white); gap: 0.6rem; }
-.site-title img { height: 1.75rem; }
+.site-title {
+  color: var(--sl-color-white);
+  gap: 0.6rem;
+}
+.site-title img {
+  height: 1.75rem;
+}
 
-h1, h2, h3 { letter-spacing: -0.02em; }
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
 
 /* Notes and tips in the site's own colors instead of Starlight's blue and purple. */
-.starlight-aside--note, .starlight-aside--tip {
+.starlight-aside--note,
+.starlight-aside--tip {
   --sl-color-asides-text-accent: var(--sl-color-text-accent);
   --sl-color-asides-border: var(--sl-color-accent);
   background-color: var(--sl-color-gray-6);
 }
 
 /* ANSI colors, for text rendered by statusline.js (src/lib/ansi.ts). */
-.a-green { color: var(--green); }
-.a-yellow { color: var(--yellow); }
-.a-orange { color: var(--orange); }
-.a-red { color: var(--red); }
-.a-purple { color: var(--purple); }
-.a-dim { color: var(--sl-color-gray-3); }
-.a-bold { font-weight: 700; }
+.a-green {
+  color: var(--green);
+}
+.a-yellow {
+  color: var(--yellow);
+}
+.a-orange {
+  color: var(--orange);
+}
+.a-red {
+  color: var(--red);
+}
+.a-purple {
+  color: var(--purple);
+}
+.a-dim {
+  color: var(--sl-color-gray-3);
+}
+.a-bold {
+  font-weight: 700;
+}
 
 /* Landing page: full-bleed ruled grid instead of Starlight's padded column. */
-[data-has-hero] main { padding: 0; }
-[data-has-hero] .content-panel { padding: 0; }
-[data-has-hero] .sl-container { max-width: none; }
-[data-has-hero] .sl-container > * { margin-top: 0; }
-[data-has-hero] .sl-container > footer { display: none; }
+[data-has-hero] main {
+  padding: 0;
+}
+[data-has-hero] .content-panel {
+  padding: 0;
+}
+[data-has-hero] .sl-container {
+  max-width: none;
+}
+[data-has-hero] .sl-container > * {
+  margin-top: 0;
+}
+[data-has-hero] .sl-container > footer {
+  display: none;
+}

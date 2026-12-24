@@ -265,7 +265,13 @@ test('the backdrop draws each scene and leaves others alone', async ($, on) => {
     return <Text>engine</Text>
   })
   const mount = (props: { scene: string; plugin: string }) =>
-    $.ui.mount({ plugin: PLUGIN, surface: 'desktop', component: 'Backdrop', requestId: 'r1', props: { ...props, glass: false } } as any)
+    $.ui.mount({
+      plugin: PLUGIN,
+      surface: 'desktop',
+      component: 'Backdrop',
+      requestId: 'r1',
+      props: { ...props, glass: false },
+    } as any)
 
   for (const { color, background } of SCENES) {
     const ui = await mount({ scene: sceneId(color, background), plugin: PLUGIN })
@@ -277,7 +283,10 @@ test('the backdrop draws each scene and leaves others alone', async ($, on) => {
     await ui.unmount()
   }
 
-  for (const props of [{ scene: 'orange-dots', plugin: 'someone-else' }, { scene: 'dusk', plugin: PLUGIN }]) {
+  for (const props of [
+    { scene: 'orange-dots', plugin: 'someone-else' },
+    { scene: 'dusk', plugin: PLUGIN },
+  ]) {
     const other = await mount(props)
 
     expect((await other.find({ type: 'Text', text: /engine/ } as any))?.text).toBe('engine')

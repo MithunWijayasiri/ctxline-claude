@@ -8,14 +8,28 @@ const examples = [folder.slice(0, 1), folder.slice(1), ...rest]
 ---
 
 <table>
-  <thead><tr><th>Looks like</th><th>Signal</th><th>What it tells you</th></tr></thead>
+  <thead>
+    <tr>
+      <th>Looks like</th>
+      <th>Signal</th>
+      <th>What it tells you</th>
+    </tr>
+  </thead>
   <tbody>
     {segments.map(({ title, description }, i) => (
-      <tr><td class="example" set:html={runsToHtml(examples[i])} /><td>{title}</td><td>{description}</td></tr>
+      <tr>
+        <td class="example" set:html={runsToHtml(examples[i])} />
+        <td>{title}</td>
+        <td>{description}</td>
+      </tr>
     ))}
   </tbody>
 </table>
 
 <style>
-  .example { font-family: var(--sl-font-mono); font-size: var(--sl-text-xs); white-space: pre; }
+  .example {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-xs);
+    white-space: pre;
+  }
 </style>

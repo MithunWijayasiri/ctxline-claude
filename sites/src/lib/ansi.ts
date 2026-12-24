@@ -31,7 +31,9 @@ export function ansiToRuns(line: string): Run[] {
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 export function runsToHtml(runs: Run[]): string {
-  return runs.map((run) => (run.class ? `<span class="${run.class}">${escapeHtml(run.text)}</span>` : escapeHtml(run.text))).join('')
+  return runs
+    .map((run) => (run.class ? `<span class="${run.class}">${escapeHtml(run.text)}</span>` : escapeHtml(run.text)))
+    .join('')
 }
 
 export const ansiToHtml = (line: string) => runsToHtml(ansiToRuns(line))

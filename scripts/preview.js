@@ -8,7 +8,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  makeHome, seedCredentials, seedUsageCache, seedUpdateCache, seedFakeRepo, seedDivergedRepo, spawnMain
+  makeHome,
+  seedCredentials,
+  seedUsageCache,
+  seedUpdateCache,
+  seedFakeRepo,
+  seedDivergedRepo,
+  spawnMain,
 } = require('../test/fixture.js');
 const { VERSION } = require('../statusline.js');
 
@@ -29,12 +35,31 @@ function setupDivergedRepo(projectDir, branch) {
     fs.mkdirSync(projectDir, { recursive: true });
     seedDivergedRepo(projectDir, { ahead: 2, behind: 1, branch });
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
 
-function render({ dir, model, remaining, current, currentResetsInMin, weekly, weeklyResetsInMin, models, branch, effort, rateLimits, cost, columns, diverged, disable, update, updatedFrom, legacySubagent }) {
+function render({
+  dir,
+  model,
+  remaining,
+  current,
+  currentResetsInMin,
+  weekly,
+  weeklyResetsInMin,
+  models,
+  branch,
+  effort,
+  rateLimits,
+  cost,
+  columns,
+  diverged,
+  disable,
+  update,
+  updatedFrom,
+  legacySubagent,
+}) {
   const home = makeHome();
   HOMES.push(home);
   // makeHome() already seeds a latest-less, freshly-stamped update cache (no registry
@@ -43,9 +68,12 @@ function render({ dir, model, remaining, current, currentResetsInMin, weekly, we
   if (update) seedUpdateCache(home, { latest: update });
   if (updatedFrom) seedUpdateCache(home, { latest: VERSION, updatedFrom, updatedTo: VERSION, updatedShownAt: null });
   if (legacySubagent) {
-    fs.writeFileSync(path.join(home, '.claude', 'settings.json'), JSON.stringify({
-      subagentStatusLine: { type: 'command', command: 'node ~/.claude/hooks/statusline.js subagent' }
-    }));
+    fs.writeFileSync(
+      path.join(home, '.claude', 'settings.json'),
+      JSON.stringify({
+        subagentStatusLine: { type: 'command', command: 'node ~/.claude/hooks/statusline.js subagent' },
+      }),
+    );
   }
   // Only H/W bypass the cache: with rateLimits and no models, seed neither creds nor cache,
   // proving that path needs no network. Model-scoped bars never arrive via stdin, so seed a
@@ -57,13 +85,15 @@ function render({ dir, model, remaining, current, currentResetsInMin, weekly, we
       weekly: { percentage: weekly, resetsAt: new Date(Date.now() + weeklyResetsInMin * 60000).toISOString() },
       // Model-scoped weekly limits. The cache holds the already-derived label, so seed it
       // directly; statusline.js only derives F-from-Fable when parsing a live /usage payload.
-      ...(models ? {
-        models: models.map(m => ({
-          label: m.label,
-          percentage: m.percentage,
-          resetsAt: new Date(Date.now() + m.resetsInMin * 60000).toISOString()
-        }))
-      } : {})
+      ...(models
+        ? {
+            models: models.map((m) => ({
+              label: m.label,
+              percentage: m.percentage,
+              resetsAt: new Date(Date.now() + m.resetsInMin * 60000).toISOString(),
+            })),
+          }
+        : {}),
     }); // fresh timestamp (default) -> cache-first renders it
   }
 
@@ -76,23 +106,26 @@ function render({ dir, model, remaining, current, currentResetsInMin, weekly, we
   }
 
   const env = { ...process.env, HOME: home, USERPROFILE: home };
-  delete env.ANTHROPIC_API_KEY;                             // let the usage path run
+  delete env.ANTHROPIC_API_KEY; // let the usage path run
   // Width drives the responsive wrap. Force it per-scenario so output is deterministic
   // regardless of the terminal running preview (and the primary line never wraps).
   if (columns != null) env.COLUMNS = String(columns);
   else delete env.COLUMNS;
-  if (disable != null) env.CTXLINE_DISABLE = disable;       // segment opt-out scenario
+  if (disable != null) env.CTXLINE_DISABLE = disable; // segment opt-out scenario
   else delete env.CTXLINE_DISABLE;
 
-  const res = spawnMain(JSON.stringify({
-    model: { display_name: model },
-    workspace: { current_dir: projectDir },
-    session_id: 'preview',
-    context_window: { remaining_percentage: remaining },
-    effort: { level: effort },
-    ...(cost != null ? { cost: { total_cost_usd: cost } } : {}),
-    ...(rateLimits ? { rate_limits: rateLimits } : {})
-  }), env);
+  const res = spawnMain(
+    JSON.stringify({
+      model: { display_name: model },
+      workspace: { current_dir: projectDir },
+      session_id: 'preview',
+      context_window: { remaining_percentage: remaining },
+      effort: { level: effort },
+      ...(cost != null ? { cost: { total_cost_usd: cost } } : {}),
+      ...(rateLimits ? { rate_limits: rateLimits } : {}),
+    }),
+    env,
+  );
 
   if (res.error) throw res.error;
   if (res.status !== 0) {
@@ -107,12 +140,12 @@ const base = {
   dir: 'my-project',
   branch: 'main',
   model: 'Opus 5.5',
-  remaining: 55,             // context 45% used
+  remaining: 55, // context 45% used
   current: 14,
-  currentResetsInMin: 261,   // renders "H14 ↺ 4h21m"
+  currentResetsInMin: 261, // renders "H14 ↺ 4h21m"
   weekly: 31,
-  weeklyResetsInMin: 3720,   // renders "W31 ↺ 2d14h"
-  cost: 44.21                // renders dim "$44.21" (stdin cost.total_cost_usd)
+  weeklyResetsInMin: 3720, // renders "W31 ↺ 2d14h"
+  cost: 44.21, // renders dim "$44.21" (stdin cost.total_cost_usd)
 };
 
 // Primary line (default effort).
@@ -135,38 +168,47 @@ console.log(render({ ...base, effort: 'high', columns: 40 }));
 // resets_at is a Unix epoch in seconds. Renders the same 5h/7d bars as the cache path.
 const nowSec = Math.floor(Date.now() / 1000);
 console.log('\nUsage from stdin rate_limits (no cache / no creds):');
-console.log('  ' + render({
-  ...base,
-  effort: 'high',
-  rateLimits: {
-    five_hour: { used_percentage: base.current, resets_at: nowSec + base.currentResetsInMin * 60 },
-    seven_day: { used_percentage: base.weekly, resets_at: nowSec + base.weeklyResetsInMin * 60 }
-  }
-}));
+console.log(
+  '  ' +
+    render({
+      ...base,
+      effort: 'high',
+      rateLimits: {
+        five_hour: { used_percentage: base.current, resets_at: nowSec + base.currentResetsInMin * 60 },
+        seven_day: { used_percentage: base.weekly, resets_at: nowSec + base.weeklyResetsInMin * 60 },
+      },
+    }),
+);
 
 // Model-scoped weekly limit: an account can be near a per-model cap while the account-wide
 // W bar is comfortable. Renders after W, labelled with the model's initial (Fable -> F).
 // Cache/API only — these never arrive via stdin rate_limits.
 console.log('\nModel-scoped weekly limit (Fable at 86%):');
-console.log('  ' + render({
-  ...base,
-  effort: 'high',
-  models: [{ label: 'F', percentage: 86, resetsInMin: base.weeklyResetsInMin }]
-}));
+console.log(
+  '  ' +
+    render({
+      ...base,
+      effort: 'high',
+      models: [{ label: 'F', percentage: 86, resetsInMin: base.weeklyResetsInMin }],
+    }),
+);
 
 // Combined: H/W from stdin, scoped bars still from cache — resolveUsage() calls
 // getRawUsage() for the scoped bars even when stdin covered H/W, so all three must
 // render together.
 console.log('\nStdin rate_limits + cached model-scoped limit:');
-console.log('  ' + render({
-  ...base,
-  effort: 'high',
-  rateLimits: {
-    five_hour: { used_percentage: base.current, resets_at: nowSec + base.currentResetsInMin * 60 },
-    seven_day: { used_percentage: base.weekly, resets_at: nowSec + base.weeklyResetsInMin * 60 }
-  },
-  models: [{ label: 'F', percentage: 86, resetsInMin: base.weeklyResetsInMin }]
-}));
+console.log(
+  '  ' +
+    render({
+      ...base,
+      effort: 'high',
+      rateLimits: {
+        five_hour: { used_percentage: base.current, resets_at: nowSec + base.currentResetsInMin * 60 },
+        seven_day: { used_percentage: base.weekly, resets_at: nowSec + base.weeklyResetsInMin * 60 },
+      },
+      models: [{ label: 'F', percentage: 86, resetsInMin: base.weeklyResetsInMin }],
+    }),
+);
 
 // Segment opt-out: CTXLINE_DISABLE hides segments (dir/model/context always render).
 console.log('\nSegment opt-out (CTXLINE_DISABLE=usage,cost):');
@@ -184,4 +226,3 @@ console.log('\nAuto-updated (shown 5s after a silent self-install):');
 console.log('  ' + render({ ...base, effort: 'high', updatedFrom: '0.0.1' }));
 console.log('\nsettings.json still has our subagentStatusLine (stays until the installer removes it):');
 console.log('  ' + render({ ...base, effort: 'high', legacySubagent: true }));
-

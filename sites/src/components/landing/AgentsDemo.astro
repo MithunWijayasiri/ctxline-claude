@@ -8,7 +8,12 @@ const rows = await Promise.all(agents.map((agent) => agentRow({ ...agent, startT
 
 <div class="agents" role="img" aria-label={`Example subagent rows: ${agents.map((agent) => agent.label).join(', ')}`}>
   <p class="count">{agents.length} agents running</p>
-  {rows.map((row) => <p class="row"><span class="a-dim cell">○ </span><span class="body" set:html={ansiToHtml(row)} /></p>)}
+  {rows.map((row) => (
+    <p class="row">
+      <span class="a-dim cell">○ </span>
+      <span class="body" set:html={ansiToHtml(row)} />
+    </p>
+  ))}
 </div>
 
 <script>
@@ -42,8 +47,30 @@ const rows = await Promise.all(agents.map((agent) => agentRow({ ...agent, startT
 </script>
 
 <style>
-  .agents { min-width: 0; padding: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; background: var(--terminal); font: 400 clamp(0.6rem, 0.95vw, 0.85rem) / 1.5 var(--sl-font-mono); color: var(--sl-color-gray-1); box-shadow: 0 2rem 4rem -1rem var(--shadow); }
-  .count { padding-bottom: 0.8rem; margin-bottom: 0.8rem; border-bottom: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); }
-  .row { white-space: pre; overflow: hidden; padding: 0.3rem 0; }
-  @media (max-width: 60rem) { .agents { font-size: clamp(0.56rem, 2.3vw, 0.85rem); } }
+  .agents {
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--terminal);
+    font: 400 clamp(0.6rem, 0.95vw, 0.85rem) / 1.5 var(--sl-font-mono);
+    color: var(--sl-color-gray-1);
+    box-shadow: 0 2rem 4rem -1rem var(--shadow);
+  }
+  .count {
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.8rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-3);
+  }
+  .row {
+    white-space: pre;
+    overflow: hidden;
+    padding: 0.3rem 0;
+  }
+  @media (max-width: 60rem) {
+    .agents {
+      font-size: clamp(0.56rem, 2.3vw, 0.85rem);
+    }
+  }
 </style>

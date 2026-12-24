@@ -17,30 +17,72 @@ const links = [
 <div class="bar">
   <SiteTitle />
   <nav aria-label="Main">
-    {links.map(({ label, href, isCurrent }) => <a href={href} aria-current={isCurrent ? 'true' : undefined}>{label}</a>)}
+    {links.map(({ label, href, isCurrent }) => (
+      <a href={href} aria-current={isCurrent ? 'true' : undefined}>
+        {label}
+      </a>
+    ))}
   </nav>
   <div class="tools">
     <Search />
-    <div class="extra"><SocialIcons /></div>
+    <div class="extra">
+      <SocialIcons />
+    </div>
     <ThemeSelect />
   </div>
 </div>
 
 <style>
-  .bar { display: flex; align-items: center; gap: 2rem; height: 100%; }
-  nav { display: flex; gap: 1.5rem; }
-  nav a { color: var(--sl-color-gray-2); font-size: var(--sl-text-sm); font-weight: 500; text-decoration: none; white-space: nowrap; }
-  nav a:hover, nav a[aria-current] { color: var(--sl-color-white); }
-  .tools, .extra { display: flex; align-items: center; gap: 1rem; }
-  .tools { gap: 0.75rem; }
-  .tools { margin-inline-start: auto; }
-  .extra :global(a) { color: var(--sl-color-gray-2); }
-  .extra :global(a:hover) { color: var(--sl-color-white); }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 100%;
+  }
+  nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+  nav a {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--sl-color-white);
+  }
+  .tools,
+  .extra {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .tools {
+    gap: 0.75rem;
+  }
+  .tools {
+    margin-inline-start: auto;
+  }
+  .extra :global(a) {
+    color: var(--sl-color-gray-2);
+  }
+  .extra :global(a:hover) {
+    color: var(--sl-color-white);
+  }
   @media (max-width: 64rem) {
-    .extra { display: none; }
+    .extra {
+      display: none;
+    }
   }
   @media (max-width: 50rem) {
-    .bar { gap: 1.25rem; }
-    nav a:not(:first-child) { display: none; }
+    .bar {
+      gap: 1.25rem;
+    }
+    nav a:not(:first-child) {
+      display: none;
+    }
   }
 </style>

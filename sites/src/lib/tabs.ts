@@ -18,7 +18,10 @@ export function setUpTabs(list: Element, onSelect?: (tab: HTMLElement) => void) 
     const offset = tab.getBoundingClientRect().left - list.getBoundingClientRect().left
     list.scrollBy({ left: offset - (list.clientWidth - tab.clientWidth) / 2, behavior })
   }
-  reveal(tabs.find((tab) => tab.ariaSelected === 'true')!, 'instant')
+  reveal(
+    tabs.find((tab) => tab.ariaSelected === 'true')!,
+    'instant',
+  )
 
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => select(tab))

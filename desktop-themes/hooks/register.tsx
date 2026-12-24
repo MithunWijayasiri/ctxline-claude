@@ -85,7 +85,8 @@ function row(id: string, current: string, byDefault: string, blurb = ''): string
 }
 
 function colorList({ color, background }: Pick): string {
-  const now = color === OFF ? '**off** (the app’s own look)' : `**${LOOKS[color].name}** on ${BACKGROUNDS[background].name}`
+  const now =
+    color === OFF ? '**off** (the app’s own look)' : `**${LOOKS[color].name}** on ${BACKGROUNDS[background].name}`
 
   return [
     `Current theme: ${now}`,
