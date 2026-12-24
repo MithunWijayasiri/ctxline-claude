@@ -179,20 +179,20 @@ test('/ctxbg switches the background and keeps the color', async ($, on) => {
   await $.session.start(START)
   await runner($, 'ctxtheme')('teal')
 
-  const ran = await run(' Ticks ')
-  expect(ran.text).toContain('Switched to Ticks')
-  expect(sets.at(-1).backdrop.scene).toBe('teal-ticks')
-  expect(store.get('background')).toBe('ticks')
+  const ran = await run(' Contour ')
+  expect(ran.text).toContain('Switched to Contour')
+  expect(sets.at(-1).backdrop.scene).toBe('teal-contour')
+  expect(store.get('background')).toBe('contour')
 
   await runner($, 'ctxtheme')('pink')
-  expect(sets.at(-1).backdrop.scene).toBe('pink-ticks')
+  expect(sets.at(-1).backdrop.scene).toBe('pink-contour')
 
   await $.session.start(START)
-  expect(sets.at(-1).backdrop.scene).toBe('pink-ticks')
+  expect(sets.at(-1).backdrop.scene).toBe('pink-contour')
 
   const list = await run('')
-  expect(list.text).toContain('Current background: **Ticks**')
-  expect(list.text).toContain('- `ticks` (current): ')
+  expect(list.text).toContain('Current background: **Contour**')
+  expect(list.text).toContain('- `contour` (current): ')
 
   expect((await run('stars')).text).toContain('No background called')
 })
@@ -204,12 +204,12 @@ test('/ctxbg while themes are off is kept for the next color', async ($, on) => 
   await runner($, 'ctxtheme')('off')
   const before = sets.length
 
-  const ran = await runner($, 'ctxbg')('prompt')
+  const ran = await runner($, 'ctxbg')('ember')
   expect(ran.text).toContain('Themes are off')
   expect(sets.length).toBe(before)
 
   await runner($, 'ctxtheme')('green')
-  expect(sets.at(-1).backdrop.scene).toBe('green-prompt')
+  expect(sets.at(-1).backdrop.scene).toBe('green-ember')
 })
 
 test('the lists show what is on screen when it could not be saved', async ($, on) => {
@@ -219,8 +219,8 @@ test('the lists show what is on screen when it could not be saved', async ($, on
   await $.session.start(START)
 
   expect((await run('purple')).text).toContain('It couldn’t be saved')
-  expect((await runner($, 'ctxbg')('ticks')).text).toContain('It couldn’t be saved')
-  expect((await run('')).text).toContain('Current theme: **Purple** on Ticks')
+  expect((await runner($, 'ctxbg')('contour')).text).toContain('It couldn’t be saved')
+  expect((await run('')).text).toContain('Current theme: **Purple** on Contour')
 
   expect((await run('off')).text).toContain('It couldn’t be saved')
   expect(clears()).toBe(1)
@@ -237,9 +237,9 @@ test('both commands say why when nothing draws the theme yet', async ($, on) => 
   expect(color.text).toContain('Switched to Yellow, but nothing shows it here yet: no desktop client attached')
   expect(store.get('style')).toBe('yellow')
 
-  const background = await runner($, 'ctxbg')('ticks')
-  expect(background.text).toContain('Switched to Ticks, but nothing shows it here yet: no desktop client attached')
-  expect(store.get('background')).toBe('ticks')
+  const background = await runner($, 'ctxbg')('contour')
+  expect(background.text).toContain('Switched to Contour, but nothing shows it here yet: no desktop client attached')
+  expect(store.get('background')).toBe('contour')
 })
 
 test('/ctxtheme keeps the pick where the theme call throws', async ($, on) => {

@@ -9,6 +9,7 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 
 - `hooks/looks.ts` — color ids, default, `ACCENTS` (dark + light hex per color), shared palette via `makeColors`, `codeTheme` (Shiki names; untested, Desktop ignores names it doesn't offer).
 - `hooks/scenes.ts` — background ids, default, `scene(color, background)` SVG. Scene id = `<color>-<background>`.
+- `hooks/contour.ts` — traces Contour's map lines at load (~0.1 s, once); no generated data file.
 - `hooks/register.tsx` — `/ctxtheme`, `/ctxbg`, store, apply.
 - `types/index.d.ts` — repeats both id lists (validate refuses imports).
 - `hooks/make-colors.js` + `.d.ts` — verbatim copy from the plugin-authoring skill; never edit, re-copy when the build updates.
@@ -23,8 +24,9 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 
 ## Backgrounds
 
-- Simple textures only: one small mark in 4 × 4 blocks, one bright mark per block, faint glow top right — the site's dot grid (`PlainArt.astro`) is the model. No scenery or mascots. Old scenic themes → `.archive/desktop-themes/`.
-- Every background works with every color; marks use the accent mixed into gray.
+- Quiet and abstract: Dots (one bright mark per 4 × 4 block; model = the site's `PlainArt.astro`), Contour (every 4th line bright), both with a faint glow top right; Ember (glow along the bottom edge, `xMidYMax` so a crop keeps it). No scenery, labels or mascots. Old scenic themes → `.archive/desktop-themes/`.
+- Every background works with every color; marks use the accent mixed into gray, Ember's glow the accent itself.
+- New background → also its `display: none` rule in `ThemesDemo.astro`. Keep it small: the site inlines each one 14 times per page.
 - Plain `<Svg>` from the `ui.render` `Backdrop` hook, no `isInteractive` (its sandboxed frame blanks on each source change → flash). Desktop/mobile only; another plugin's backdrop → `next`.
 - No script or motion (CPU, laptop heat); no `animation`/`@keyframes`, each under 131,072 chars — both test-enforced. CSS only in the scene's own `<style>`.
 - Dark first, light in `@media (prefers-color-scheme: light)`. Backdrop follows the app's light/dark switch; app vs OS mode mismatch untested.

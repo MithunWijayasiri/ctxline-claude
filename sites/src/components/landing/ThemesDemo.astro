@@ -56,8 +56,8 @@ const looks = COLOR_IDS.map((id) => {
   .scene { position: relative; isolation: isolate; display: grid; align-items: end; padding: clamp(1.25rem, 3vw, 3rem); background: var(--terminal); overflow: hidden; }
   .scene[hidden] { display: none; }
   .themes:not([data-shown='dots']) :global([data-background='dots']),
-  .themes:not([data-shown='ticks']) :global([data-background='ticks']),
-  .themes:not([data-shown='prompt']) :global([data-background='prompt']) { display: none; }
+  .themes:not([data-shown='contour']) :global([data-background='contour']),
+  .themes:not([data-shown='ember']) :global([data-background='ember']) { display: none; }
   .backgrounds { position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--sl-color-hairline); border-radius: 0.6rem; background: var(--sl-color-black); }
   .backgrounds button { padding: 0.3rem 0.7rem; border-radius: 0.4rem; }
   .backgrounds button[aria-pressed='true'] { color: var(--sl-color-white); background: var(--sl-color-gray-6); }

@@ -2,7 +2,7 @@
 // hooks/looks.ts and BACKGROUND_IDS in hooks/scenes.ts.
 export type Applied = {
   color: 'orange' | 'yellow' | 'green' | 'teal' | 'blue' | 'purple' | 'pink' | 'off'
-  background: 'dots' | 'ticks' | 'prompt'
+  background: 'dots' | 'contour' | 'ember'
 }
 
 declare module 'claude-code' {

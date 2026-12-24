@@ -1,87 +1,95 @@
+import { CONTOUR } from './contour'
 import { ACCENTS, DARK_BASE, isColorId, lightBase, mix } from './looks'
 import type { ColorId, Mode } from './looks'
 
-// The still backgrounds: one small mark repeated in blocks of 4 x 4, one mark per block brighter,
-// and a faint glow in the top right corner. No script, no motion, nothing loaded.
+// The still backgrounds, each drawn in the picked accent. No script, no motion, nothing loaded.
 
-export const BACKGROUND_IDS = ['dots', 'ticks', 'prompt'] as const
+export const BACKGROUND_IDS = ['dots', 'contour', 'ember'] as const
 export type BackgroundId = (typeof BACKGROUND_IDS)[number]
 
 export const DEFAULT_BACKGROUND: BackgroundId = 'dots'
 
-type Mark = { path: (x: number, y: number, row: number) => string; width: number; opacity: number }
+// `anchor`: the part of the drawing that stays in view when the window crops it.
+type Background = { name: string; blurb: string; anchor: 'xMidYMid' | 'xMidYMax'; art: string }
 
-type Background = { name: string; blurb: string; step: number; mark: Mark; bright: Mark }
+const FULL = 'width="1600" height="1000"'
 
-// Odd rows sit half a step over, like brickwork. The half pixel keeps the 1px strokes sharp.
-const tick = (height: number) => (x: number, y: number, row: number): string =>
-  `M${x + (row % 2 ? 6.5 : -5.5)} ${y - height / 2}v${height}`
+const mark = (width: number, opacity: number, d: string): string =>
+  `<path class="mark" stroke-width="${width}" stroke-opacity="${opacity}" d="${d}"/>`
+
+const CORNER_GLOW =
+  '<radialGradient id="corner" cx=".8" cy="0" r="1"><stop class="glow" stop-opacity=".13"/><stop class="glow" offset=".75" stop-opacity="0"/></radialGradient>' +
+  `<rect ${FULL} fill="url(#corner)"/>`
+
+const DOT_STEP = 24
+const DOT_BLOCK = 4
+const BRIGHT_DOT = 5 // second row, second column
+
+function dots(): string {
+  // Round caps turn a line of no length into a dot.
+  const paths = Array.from({ length: DOT_BLOCK ** 2 }, (_, i) =>
+    `M${(i % DOT_BLOCK + 0.5) * DOT_STEP} ${(Math.floor(i / DOT_BLOCK) + 0.5) * DOT_STEP}h.01`)
+  const size = DOT_STEP * DOT_BLOCK
+
+  return (
+    `${CORNER_GLOW}<pattern id="dots" width="${size}" height="${size}" patternUnits="userSpaceOnUse">` +
+    mark(2.4, 0.5, paths.filter((_, i) => i !== BRIGHT_DOT).join('')) +
+    mark(4, 0.95, paths[BRIGHT_DOT]!) +
+    `</pattern><rect ${FULL} fill="url(#dots)"/>`
+  )
+}
+
+// Center x, half width, height above the bottom edge, strength. Uneven on purpose, so it doesn't read as a row.
+const EMBERS = [
+  [120, 620, 300, 0.4],
+  [760, 420, 150, 0.26],
+  [1330, 760, 380, 0.46],
+] as const
+
+function ember(): string {
+  // Eased steps: a straight fade shows its edge on near-black.
+  const fade = [1, 0.74, 0.42, 0.18, 0.05, 0]
+    .map((opacity, i) => `<stop class="heat" offset="${i / 5}" stop-opacity="${opacity}"/>`)
+    .join('')
+  const glow = (cx: number, rx: number, ry: number, opacity: number): string =>
+    `<ellipse cx="${cx}" cy="1000" rx="${rx}" ry="${ry}" fill="url(#heat)" opacity="${opacity}"/>`
+
+  return `<radialGradient id="heat">${fade}</radialGradient>${glow(800, 1300, 640, 0.22)}${EMBERS.map(e => glow(...e)).join('')}`
+}
 
 export const BACKGROUNDS: Record<BackgroundId, Background> = {
-  dots: {
-    name: 'Dots',
-    blurb: 'a fine dot grid',
-    step: 24,
-    // Round caps turn a line of no length into a dot.
-    mark: { path: (x, y) => `M${x} ${y}h.01`, width: 2.4, opacity: 0.5 },
-    bright: { path: (x, y) => `M${x} ${y}h.01`, width: 4, opacity: 0.95 },
+  dots: { name: 'Dots', blurb: 'a fine dot grid', anchor: 'xMidYMid', art: dots() },
+  contour: {
+    name: 'Contour',
+    blurb: 'thin map lines, every fourth one brighter',
+    anchor: 'xMidYMid',
+    art: CORNER_GLOW + mark(1, 0.32, CONTOUR.lines) + mark(1.4, 0.75, CONTOUR.bright),
   },
-  ticks: {
-    name: 'Ticks',
-    blurb: 'short upright dashes, offset row by row',
-    step: 24,
-    mark: { path: tick(8), width: 1, opacity: 0.4 },
-    bright: { path: tick(12), width: 1.5, opacity: 0.95 },
-  },
-  prompt: {
-    name: 'Prompt',
-    blurb: 'tiny prompt arrows, a few with a cursor',
-    step: 32,
-    mark: { path: (x, y) => `M${x - 2.5} ${y - 3.5}l4 3.5l-4 3.5`, width: 1, opacity: 0.42 },
-    bright: { path: (x, y) => `M${x - 3} ${y - 4.5}l5 4.5l-5 4.5M${x + 6} ${y + 5}h7`, width: 1.4, opacity: 0.95 },
-  },
+  ember: { name: 'Ember', blurb: 'a low glow along the bottom edge', anchor: 'xMidYMax', art: ember() },
 }
 
 export function isBackgroundId(value: unknown): value is BackgroundId {
   return (BACKGROUND_IDS as readonly unknown[]).includes(value)
 }
 
-const BLOCK = 4
-const BRIGHT = 5 // second row, second column
-
-function texture({ step, mark, bright }: Background): string {
-  const paths = Array.from({ length: BLOCK * BLOCK }, (_, i) => {
-    const row = Math.floor(i / BLOCK)
-
-    return (i === BRIGHT ? bright : mark).path((i % BLOCK + 0.5) * step, (row + 0.5) * step, row)
-  })
-  const draw = ({ width, opacity }: Mark, d: string): string =>
-    `<path class="mark" stroke-width="${width}" stroke-opacity="${opacity}" d="${d}"/>`
-
-  return draw(mark, paths.filter((_, i) => i !== BRIGHT).join('')) + draw(bright, paths[BRIGHT]!)
-}
-
-// The accent is mixed into gray, so the marks stay quieter than the app's own accents.
+// The marks mix the accent into gray, so they stay quieter than the app's own accents.
 function css(color: ColorId, mode: Mode): string {
-  const { dark, light } = ACCENTS[color]
-  const mark = mode === 'dark' ? mix(dark, '#5c5c5c', 0.58) : mix(light, '#979797', 0.62)
+  const accent = ACCENTS[color][mode]
+  const quiet = mode === 'dark' ? mix(accent, '#5c5c5c', 0.58) : mix(accent, '#979797', 0.62)
 
-  return `.base{fill:${mode === 'dark' ? DARK_BASE : lightBase(color)}}.mark{stroke:${mark}}.glow{stop-color:${mark}}`
+  return `.base{fill:${mode === 'dark' ? DARK_BASE : lightBase(color)}}.mark{stroke:${quiet}}.glow{stop-color:${quiet}}.heat{stop-color:${accent}}`
 }
 
 /** The background's SVG in one color. Follows the viewer's light or dark mode unless `mode` fixes it. */
 export function scene(color: ColorId, background: BackgroundId, mode?: Mode): string {
-  const size = BACKGROUNDS[background].step * BLOCK
+  const { anchor, art } = BACKGROUNDS[background]
   const colors = mode
     ? css(color, mode)
     : `${css(color, 'dark')}@media (prefers-color-scheme:light){${css(color, 'light')}}`
 
   return (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">' +
-    `<style>.mark{fill:none;stroke-linecap:round}${colors}</style>` +
-    '<defs><radialGradient id="glow" cx=".8" cy="0" r="1"><stop class="glow" stop-opacity=".13"/><stop class="glow" offset=".75" stop-opacity="0"/></radialGradient>' +
-    `<pattern id="texture" width="${size}" height="${size}" patternUnits="userSpaceOnUse">${texture(BACKGROUNDS[background])}</pattern></defs>` +
-    '<rect class="base" width="1600" height="1000"/><rect width="1600" height="1000" fill="url(#glow)"/><rect width="1600" height="1000" fill="url(#texture)"/></svg>'
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="${anchor} slice">` +
+    `<style>.mark{fill:none;stroke-linecap:round}${colors}</style><rect class="base" ${FULL}/>${art}</svg>`
   )
 }
 

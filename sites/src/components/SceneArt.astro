@@ -1,5 +1,5 @@
 ---
-// A desktop theme's background at real size, drawn by the plugin's own code, in the version that matches the site's mode.
+// A desktop theme's background at real size (Ember: fitted), drawn by the plugin's own code, in the version that matches the site's mode.
 import type { ColorId, Mode } from '../../../desktop-themes/hooks/looks'
 import { scene, type BackgroundId } from '../../../desktop-themes/hooks/scenes'
 
@@ -17,5 +17,7 @@ const source = (mode: Mode) => `data:image/svg+xml,${encodeURIComponent(scene(co
 
 <style>
   img { position: absolute; top: 0; right: 0; width: 1600px; height: 1000px; max-width: none; z-index: -1; }
+  /* Its glow sits on the bottom edge: show the whole scene, as a window would. */
+  img[data-background='ember'] { width: 100%; height: 100%; }
   :global([data-theme='light']) .dark, :global([data-theme='dark']) .light { display: none; }
 </style>

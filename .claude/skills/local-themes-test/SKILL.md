@@ -20,12 +20,12 @@ Commands:
 - `/ctxtheme <color>` for each → palette + background color change at once; `Switched to <Name>. It stays on for new sessions.`
 - `/ctxbg <background>` for each → background changes, color stays.
 - ` Blue ` (case, spaces) → works. Unknown name → `No color called “<x>”. Pick one of: …` / `No background called “<x>”. …`.
-- `/ctxtheme off` → app's own look; new session stays off. `/ctxbg ticks` while off → `Themes are off…`; next color shows it.
+- `/ctxtheme off` → app's own look; new session stays off. `/ctxbg contour` while off → `Themes are off…`; next color shows it.
 - New Code session or `/resume` → picks re-applied. `/clear` → background gone for that session (known limit).
 
 Look:
 - Each backdrop draws; text over it readable in chat, prompt box, sidebar.
-- Marks stay small and sharp in a small and a maximized window (the drawing scales with the window).
+- Marks and lines stay thin and sharp in a small and a maximized window (the drawing scales with the window); Ember's glow stays on the bottom edge.
 - App light mode → light palette and backdrop.
 
 Untested, record findings in `.claude/rules/desktop-themes.md`: theme after `/branch`; which mode the backdrop follows when app and OS differ.

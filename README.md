@@ -221,14 +221,14 @@ To update by hand, run `claude plugin update ctxline-desktop@ctxline`. To remove
 A second plugin, `ctxline-desktop-themes`, adds seven accent colors and three still backgrounds, in any mix. Light and dark follow the app.
 
 <p align="center">
-  <img src="docs/assets/desktop-themes-preview.jpg" alt="Four ctxline themes: Orange on Dots, Blue on Ticks, Green on Prompt and Purple on Dots">
+  <img src="docs/assets/desktop-themes-preview.jpg" alt="Four ctxline themes: Orange on Dots, Blue on Contour, Green on Ember and Purple on Dots">
 </p>
 
 ```
 /plugin install ctxline-desktop-themes@ctxline
 ```
 
-Open a new Code session to see it. `/ctxtheme <color>` switches to `orange` (default), `yellow`, `green`, `teal`, `blue`, `purple` or `pink`. `/ctxbg <background>` switches to `dots` (default), `ticks` or `prompt`. Turn off with `/ctxtheme off`. Your picks carry over to new sessions.
+Open a new Code session to see it. `/ctxtheme <color>` switches to `orange` (default), `yellow`, `green`, `teal`, `blue`, `purple` or `pink`. `/ctxbg <background>` switches to `dots` (default), `contour` or `ember`. Turn off with `/ctxtheme off`. Your picks carry over to new sessions.
 
 > [!NOTE]
 > - `/clear` removes the background for that session. A new session brings it back.
