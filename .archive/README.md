@@ -6,5 +6,5 @@ Not shipped, built or tested.
 
 - `backgrounds/` — finished SVGs, `<style>.svg` dark + `<style>-light.svg`.
 - `hooks/` — source as last shipped: `looks.ts` palettes, `scenes.ts` drawings, `contour-paths.ts` map lines.
-- `scripts/` — generators. Paths are relative to `scripts/` in the repo root → move back there to run.
+- `scripts/` — generators. They read and write the old `desktop-themes/hooks/` → run them from a checkout of `549277d`, the last commit with both in place.
 - `preview.jpg` — the old README picture.

@@ -16,7 +16,7 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 ## Colors
 
 - Named by plain color. No accent twice (test-enforced), no near-repeats, no red (reads as an error).
-- New color = one `ACCENTS` line + `types/index.d.ts`; everything else is shared or mixed from it.
+- New color = `COLOR_IDS` + one `ACCENTS` line + `types/index.d.ts`; everything else is shared or mixed from it.
 - Dark surfaces: neutral near-black for all. No tinted dark backgrounds (eye strain). Light surfaces: a hint of the accent.
 - `makeColors` `problems`: a line starting `Desktop won't paint` makes Desktop drop the whole theme; other lines still paint.
 - Not themable via the API (README notes it): permission prompts, terminal pane, Changes/files panel, code block background.
