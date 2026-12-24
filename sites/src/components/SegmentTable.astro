@@ -3,8 +3,8 @@ import { segments } from '../data/segments'
 import { runsToHtml } from '../lib/ansi'
 import { heroSegments } from '../lib/statusline'
 
-const [folder, model, ...rest] = heroSegments
-const examples = [folder.slice(0, 1), folder.slice(1), model.slice(0, 1), model.slice(1), ...rest]
+const [folder, ...rest] = heroSegments
+const examples = [folder.slice(0, 1), folder.slice(1), ...rest]
 ---
 
 <table>

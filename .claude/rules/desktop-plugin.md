@@ -24,7 +24,6 @@ Status rows for the desktop app's Code tab, which runs no statusline scripts.
 - Each row: long item left (shrinks), short item right (`flexShrink={0}`) → long text never pushes numbers off.
 - Desktop wraps instead of truncating → cut long strings in code (`clip`, `MAX_*_LEN`).
 - Context line: `Svg` 3 CSS px high (`Box` heights are cells), `preserveAspectRatio="none"`; see-through track suits light + dark. `Svg` takes CSS colors, not theme names → `SVG_COLORS`.
-- No task segment (needs files the plugin doesn't read).
 
 ## Data sources
 

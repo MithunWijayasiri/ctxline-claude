@@ -21,7 +21,7 @@ Tell the contributor to restart Claude Code (settings are read at startup). Late
 
 ## 2. Test
 
-- Re-renders on activity, not on resize alone. Resize, then send a message → narrow wraps usage/cost/task to line 2; wide → single line.
+- Re-renders on activity, not on resize alone. Resize, then send a message → narrow wraps usage/cost to line 2; wide → single line.
 - Truncates a char or two before wrapping (Claude Code reserves edge columns) → raise `WIDTH_MARGIN` in `statusline.js` from `0` to `2`-`4`. Wraps right at the edge → leave it.
 
 ## 3. Revert

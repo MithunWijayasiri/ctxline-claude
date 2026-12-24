@@ -23,7 +23,6 @@ type Scene = {
   effort?: string
   branch?: string
   sync?: string
-  task?: string
   columns?: number
   updated?: { from: string; to: string }
 }
@@ -46,7 +45,6 @@ export function renderScene(scene: Scene): string {
       dirname: 'my-project',
       branch: scene.branch ?? 'main',
       sync: scene.sync ?? '',
-      task: scene.task ?? '',
       cols: scene.columns,
       updated: scene.updated,
     },
@@ -60,7 +58,6 @@ const HERO: Scene = {
   week: [31, '2d13h'],
   cost: 44.21,
   sync: `${GREEN}↑2${RESET}${RED}↓1${RESET}`,
-  task: 'Fixing tests',
 }
 
 export const heroSegments: Run[][] = renderScene(HERO).split(' │ ').map(ansiToRuns)

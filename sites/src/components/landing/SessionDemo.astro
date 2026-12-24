@@ -9,8 +9,8 @@ const columns = 60 // narrow enough that statusline.js wraps to two lines
 
 const scenes = [
   { name: 'Fresh start', scene: { used: 6, hours: [3, '4h52m'], week: [31, '2d13h'], cost: 0.42 } },
-  { name: 'Halfway', scene: { used: 52, hours: [38, '3h05m'], week: [36, '2d11h'], cost: 9.8, task: 'Adding tests' } },
-  { name: 'Nearly full', scene: { used: 86, hours: [92, '1h12m'], week: [44, '2d9h'], cost: 31.07, task: 'Fixing the build' } },
+  { name: 'Halfway', scene: { used: 52, hours: [38, '3h05m'], week: [36, '2d11h'], cost: 9.8 } },
+  { name: 'Nearly full', scene: { used: 86, hours: [92, '1h12m'], week: [44, '2d9h'], cost: 31.07 } },
   { name: 'Just updated', scene: { used: 12, hours: [8, '4h31m'], week: [45, '2d8h'], cost: 1.15, updated: { from: '1.7.7', to: version } } },
 ] satisfies { name: string; scene: Parameters<typeof renderScene>[0] }[]
 ---

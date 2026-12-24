@@ -126,7 +126,7 @@ for (const effort of ['xhigh', 'max', 'ultracode']) {
   console.log(`  ${effort.padEnd(9)} ${render({ ...base, effort })}`);
 }
 
-// Responsive: on a narrow terminal the usage/cost/task segments wrap to a second line
+// Responsive: on a narrow terminal the usage/cost segments wrap to a second line
 // (width measured against COLUMNS). Wide terminals keep the single line above.
 console.log('\nResponsive (narrow terminal, COLUMNS=40):');
 console.log(render({ ...base, effort: 'high', columns: 40 }));

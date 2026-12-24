@@ -17,12 +17,12 @@ const {
   git, hasGit, gitCommit, seedDivergedRepo: buildDivergedRepo, spawnMain, spawnSubagent
 } = require('./fixture.js');
 
-// Empty fake HOME so the todos/credentials lookups find nothing -> deterministic.
+// Empty fake HOME so the credentials lookup finds nothing -> deterministic.
 const FAKE_HOME = makeHome();
 after(() => fs.rmSync(FAKE_HOME, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
 
 // Run statusline.js with the given stdin string. Returns { code, raw, clean }.
-// opts.home  : override the fake HOME (default: empty FAKE_HOME -> no usage/todos)
+// opts.home  : override the fake HOME (default: empty FAKE_HOME -> no usage)
 // opts.usage : when true, allow the usage path to run (otherwise a dummy
 //              ANTHROPIC_API_KEY is set so the usage fetch is skipped entirely)
 function run(input, opts = {}) {
@@ -155,10 +155,10 @@ function dataObj(remaining, dir = '/tmp/myproject', model = 'Opus 5.5', effort, 
   return JSON.parse(fixture(remaining, dir, model, effort, cost));
 }
 
-// facts a git-free, task-free directory produces (what collectFacts returns absent any
-// repo/task/COLUMNS); override individual fields per test.
+// facts a git-free directory produces (what collectFacts returns absent any
+// repo/COLUMNS); override individual fields per test.
 function plainFacts(overrides = {}) {
-  return { dirname: 'myproject', branch: '', sync: '', task: '', update: '', cols: undefined, ...overrides };
+  return { dirname: 'myproject', branch: '', sync: '', update: '', cols: undefined, ...overrides };
 }
 
 function render(data, facts, usage) {
@@ -286,15 +286,14 @@ test('no cost field -> segment omitted (finite-guarded, no $)', () => {
   assert.ok(!clean.includes('$'), 'cost segment should be absent without cost.total_cost_usd');
 });
 
-test('cost renders after usage and before task', () => {
-  // No task active (facts.task='') -> cost is the last segment.
+test('cost renders last, after usage', () => {
   const usage = { current: 'H42', weekly: 'W31' };
   const { clean } = render(dataObj(40, '/no/such/repo', 'Opus 5.5', undefined, 0.42), plainFacts(), usage);
   const parts = clean.split(' │ ');
   const costIdx = parts.findIndex(p => p.includes('$0.42'));
   const weeklyIdx = parts.findIndex(p => p === 'W31');
   assert.ok(costIdx > weeklyIdx, 'cost should come after the weekly usage segment');
-  assert.strictEqual(costIdx, parts.length - 1, 'cost is the last segment when no task is active');
+  assert.strictEqual(costIdx, parts.length - 1, 'cost is the last segment');
 });
 
 test('context bar shows used% = 100 - remaining', () => {
@@ -713,7 +712,7 @@ test('stdin rate_limits takes precedence over a fresh cache', () => {
   assert.ok(!clean.includes('H42'), 'cached 5h value must not appear when stdin rate_limits is present');
 });
 
-// Responsive layout: usage/cost/task wrap to a second line only when the rendered line
+// Responsive layout: usage/cost wrap to a second line only when the rendered line
 // overflows facts.cols. Width unknown or line fits -> single. layout() reads facts.cols
 // directly (no env access), so these are direct renderStatusLine calls.
 
@@ -741,7 +740,7 @@ test('unknown width (cols undefined) never wraps', () => {
   assert.ok(!raw.includes('\n'), 'absent cols -> single line (no regression on old clients)');
 });
 
-test('narrow terminal with no usage/cost/task stays single line', () => {
+test('narrow terminal with no usage/cost stays single line', () => {
   // Only identity + context exist (no usage passed) -> nothing to wrap.
   const { raw } = render(dataObj(40, '/no/such/repo', 'Opus 5.5'), plainFacts({ cols: 10 }));
   assert.ok(!raw.includes('\n'), 'empty line2 -> single line regardless of width');
@@ -824,17 +823,6 @@ test('counts are cached: a commit within the TTL does not change the rendered co
 
 // Segment opt-out via CTXLINE_DISABLE (comma list; dir/model/context always render).
 
-// HOME seeded with an in-progress todo so the task segment renders for the session id.
-function seedTodo(activeForm) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'sl-todo-'));
-  after(() => fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
-  const todosDir = path.join(home, '.claude', 'todos');
-  fs.mkdirSync(todosDir, { recursive: true });
-  fs.writeFileSync(path.join(todosDir, 'test-session-agent-1.json'),
-    JSON.stringify([{ status: 'in_progress', activeForm }]));
-  return home;
-}
-
 test('disable=cost hides cost; model + context intact', () => {
   const { clean } = run(fixture(40, '/no/such/repo', 'Opus 5.5', undefined, 0.42), { disable: 'cost' });
   assert.ok(!clean.includes('$'), 'cost hidden');
@@ -859,13 +847,6 @@ test('disable=usage hides H/W', () => {
   assert.ok(!clean.includes('H42') && !clean.includes('W31'), 'usage segments hidden');
   assert.ok(!clean.includes('↺'), 'no reset countdown');
   assert.match(clean, /C\d+ /, 'context still renders');
-});
-
-test('disable=task hides the in-progress todo', () => {
-  const home = seedTodo('Refactoring usage cache');
-  assert.match(run(fixture(40), { home }).clean, /Refactoring usage cache/, 'task shows by default (control)');
-  const { clean } = run(fixture(40), { home, disable: 'task' });
-  assert.ok(!clean.includes('Refactoring usage cache'), 'task hidden when disabled');
 });
 
 test('disable with an unknown token changes nothing', () => {
@@ -909,12 +890,12 @@ test('parseRegistryVersion: pulls version from a manifest, null on anything else
 test('update nudge: own row below the statusline, main line untouched', () => {
   const { raw, clean } = render(
     dataObj(40, '/tmp/myproject', 'Opus 5.5', undefined, 0.42),
-    plainFacts({ update: '1.9.0', task: 'Refactoring' })
+    plainFacts({ update: '1.9.0' })
   );
   const rows = clean.split('\n');
   assert.strictEqual(rows.length, 2, 'exactly one extra row');
   // The nudge is appended, never mixed into the statusline's own segments.
-  assert.deepStrictEqual(rows[0].split(' │ ').slice(-2), ['$0.42', 'Refactoring']);
+  assert.deepStrictEqual(rows[0].split(' │ ').slice(-1), ['$0.42']);
   assert.strictEqual(rows[1], '⬆ 1.9.0 available · npx ctxline-claude@latest');
   assert.ok(raw.includes(`${GREEN}⬆ 1.9.0`), 'arrow and version are green');
   assert.ok(raw.includes(`${BOLD}npx ctxline-claude@latest`), 'command is bold — the copy-paste target');
@@ -929,7 +910,7 @@ test('update nudge: absent when facts carry no update', () => {
 test('update nudge: rides along with the responsive wrap as a third row', () => {
   const { clean } = render(
     dataObj(40, '/tmp/myproject', 'Opus 5.5', undefined, 0.42),
-    plainFacts({ update: '1.9.0', task: 'Refactoring', cols: 40 })
+    plainFacts({ update: '1.9.0', cols: 40 })
   );
   assert.strictEqual(clean.split('\n').length, 3);
 });
@@ -966,7 +947,7 @@ test('isReleaseBody: accepts only a file declaring exactly the requested version
 test('updated row: replaces the nudge, same slot below the statusline', () => {
   const { raw, clean } = render(
     dataObj(40, '/tmp/myproject', 'Opus 5.5', undefined, 0.42),
-    plainFacts({ update: '1.9.0', updated: { from: '1.7.5', to: '1.8.0' }, task: 'Refactoring' })
+    plainFacts({ update: '1.9.0', updated: { from: '1.7.5', to: '1.8.0' } })
   );
   const rows = clean.split('\n');
   assert.strictEqual(rows.length, 2, 'exactly one extra row');

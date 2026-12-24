@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Claude Code statusline: dir │ model │ context │ usage │ cost │ task
+// Claude Code statusline: dir │ model │ context │ usage │ cost
 // https://github.com/MithunWijayasiri/ctxline-claude
 
 const fs = require('fs');
@@ -13,7 +13,7 @@ const VERSION = '1.8.0';
 
 const IS_API_KEY = !!process.env.ANTHROPIC_API_KEY;
 
-// Segment opt-out: comma list. Recognized: branch, effort, cost, task, update, autoupdate, usage.
+// Segment opt-out: comma list. Recognized: branch, effort, cost, update, autoupdate, usage.
 // Disabling skips the work, not just the output; dir/model/context always render.
 // autoupdate: no self-install, the "available" row stays; update: no check at all.
 const DISABLED = new Set(
@@ -716,30 +716,6 @@ function getCostSegment(data) {
   return `${colors.dim}$${usd.toFixed(2)}${colors.reset}`;
 }
 
-function getCurrentTask(sessionId) {
-  if (!sessionId) return '';
-
-  const homeDir = os.homedir();
-  const todosDir = path.join(homeDir, '.claude', 'todos');
-
-  if (!fs.existsSync(todosDir)) return '';
-
-  try {
-    const files = fs.readdirSync(todosDir)
-      .filter(f => f.startsWith(sessionId) && f.includes('-agent-') && f.endsWith('.json'))
-      .map(f => ({ name: f, mtime: fs.statSync(path.join(todosDir, f)).mtime }))
-      .sort((a, b) => b.mtime - a.mtime);
-
-    if (files.length > 0) {
-      const todos = JSON.parse(fs.readFileSync(path.join(todosDir, files[0].name), 'utf8'));
-      const inProgress = todos.find(t => t.status === 'in_progress');
-      if (inProgress) return inProgress.activeForm || '';
-    }
-  } catch (e) {}
-
-  return '';
-}
-
 // Visible (printable) width of a segment string: strip ANSI color codes, count code points.
 function visibleWidth(str) {
   return [...str.replace(/\x1b\[[0-9;]*m/g, '')].length;
@@ -756,7 +732,7 @@ function layout(line1Parts, line2Parts, cols) {
   return single;
 }
 
-// Everything the render needs that touches fs/child_process/env (git, todos, update cache,
+// Everything the render needs that touches fs/child_process/env (git, update cache,
 // COLUMNS), so renderStatusLine stays pure. Own try/catch: called outside outputStatus's, and
 // a malformed current_dir must still degrade to a renderable fallback.
 function collectFacts(data) {
@@ -765,13 +741,11 @@ function collectFacts(data) {
     const dirname = path.basename(dir);
     const branch = DISABLED.has('branch') ? '' : getGitBranch(dir);
     const sync = branch ? formatAheadBehind(getGitAheadBehind(dir)) : '';
-    const sessionId = data?.session_id || '';
-    const task = DISABLED.has('task') ? '' : getCurrentTask(sessionId);
     const { update, updated } = DISABLED.has('update') ? { update: '', updated: null } : getUpdateFacts();
     const cols = parseInt(process.env.COLUMNS, 10);
-    return { dirname, branch, sync, task, update, updated, cols };
+    return { dirname, branch, sync, update, updated, cols };
   } catch (e) {
-    return { dirname: '~', branch: '', sync: '', task: '', update: '', updated: null, cols: undefined };
+    return { dirname: '~', branch: '', sync: '', update: '', updated: null, cols: undefined };
   }
 }
 
@@ -801,7 +775,7 @@ function renderStatusLine(data, facts, usage) {
   const contextBar = getContextBar(remaining);
   const cost = DISABLED.has('cost') ? '' : getCostSegment(data);
 
-  // line1 = identity + context (always); line2 = usage/cost/task (wrap target).
+  // line1 = identity + context (always); line2 = usage/cost (wrap target).
   const line1 = [];
   line1.push(facts.branch
     ? `${facts.dirname} ${colors.dim}⎇ ${facts.branch}${colors.reset}${facts.sync ? ' ' + facts.sync : ''}`
@@ -814,7 +788,6 @@ function renderStatusLine(data, facts, usage) {
   if (usage?.weekly) line2.push(usage.weekly);
   if (usage?.models?.length) line2.push(...usage.models);
   if (cost) line2.push(cost);
-  if (facts.task) line2.push(`${colors.dim}${facts.task}${colors.reset}`);
 
   const body = layout(line1, line2, facts.cols);
   if (facts.updated) return body + '\n' + renderUpdatedLine(facts.updated);
@@ -830,7 +803,7 @@ function outputStatus(data, facts, usage) {
 }
 
 function outputFallback(usage) {
-  const facts = { dirname: '~', branch: '', sync: '', task: '', update: '', updated: null, cols: undefined };
+  const facts = { dirname: '~', branch: '', sync: '', update: '', updated: null, cols: undefined };
   process.stdout.write(renderStatusLine(null, facts, usage));
 }
 
