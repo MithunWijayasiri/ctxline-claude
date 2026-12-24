@@ -1,17 +1,19 @@
 name: CI
 
 on:
+  # No path filter: a required check that never starts blocks the merge.
   pull_request:
-    paths: &paths
+  push:
+    branches: [main]
+    paths:
       - 'statusline.js'
       - 'bin/**'
+      - 'install.sh'
+      - 'install.ps1'
       - 'test/**'
       - 'scripts/preview.js'
       - 'package.json'
       - '.github/workflows/ci.yml'
-  push:
-    branches: [main]
-    paths: *paths
 
 jobs:
   test:

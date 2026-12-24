@@ -74,7 +74,7 @@ Working on a plugin → read its rule first; change makes it wrong → update it
 
 ## Site
 
-`sites/` = https://ctxline.js.org: Astro + Starlight, own `package.json`, not in npm `files`. `npm run dev` / `npm run build` inside `sites/`.
+`sites/` = https://ctxline.js.org: Astro + Starlight, own `package.json`, not in npm `files`. `npm run dev` / `npm run check` (types) / `npm run build` inside `sites/`.
 
 - `docs/` is its `publicDir`: `CNAME` + `assets/`, served at `/assets/...`. README and the npm page link there too → never move or rename.
 - Demos run the shipped code, so they can't drift: statusline = `renderStatusLine()` at build time (`src/lib/statusline.ts`), subagent rows = `agents/` hook, pet = `desktop/hooks/pet.ts`, theme names, accents + backgrounds = `desktop-themes/hooks/looks.ts` + `scenes.ts`. Renaming/moving one of those exports breaks the site build.
@@ -95,7 +95,7 @@ Working on a plugin → read its rule first; change makes it wrong → update it
 | `sites/` text | `src/data/segments.ts`, slider labels in `Hero.astro`, `docs/segments.mdx` thresholds, `docs/how-it-works.mdx` timings | hand-written, no test |
 | `CLAUDE.md` | format diagram + legend (top), timing/TTL numbers, stdin fields, export list | the Invariants block hard-codes constants — grep it for any number you change |
 | `package.json` | `version` ↔ the `VERSION` constant | test-enforced; an outdated `VERSION` nudges forever (or never) |
-| `desktop/hooks/register.tsx` | usage/context/scoped color thresholds, `parseScopedLimits` | hand-copied, no test — `usageColor`/`contextColor`/`modelColor`/`scopedLimits` drift silently |
+| `desktop/hooks/register.tsx` | usage/context/scoped color thresholds, `parseScopedLimits` | hand-copied — `desktop/tests/` pins the plugin's numbers but never reads `statusline.js`: change both + the test |
 | `agents/hooks/register.ts` | colors, context thresholds, effort highlighting | hand-copied, no drift test; subagent rows in `preview.svg` are a hand-authored mock of this file |
 
 Triggers: visible output change → test assertions + `npm run preview:svg`; cache shape or stdin fields → both seeds; timing/TTL constants or `module.exports` → the Invariants block above; version bump → `VERSION` in `statusline.js` too.
@@ -109,7 +109,7 @@ Triggers: visible output change → test assertions + `npm run preview:svg`; cac
 
 ## Installers
 
-`bin/install.js`, `install.sh`, `install.ps1` — behavior change → all three.
+`bin/install.js`, `install.sh`, `install.ps1` — behavior change → all three. `test/installers.test.js` runs the same cases against each (`install.sh` skipped on Windows, `install.ps1` elsewhere).
 
 - Write `statusLine` (path quoted); delete `subagentStatusLine` only when it points at our hook (Claude Code warns while it is set).
 - Unparseable or non-object (`null`, array, scalar) `settings.json` → abort, file untouched (BOM and empty file are fine).

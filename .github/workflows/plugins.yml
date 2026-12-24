@@ -1,16 +1,16 @@
 name: Plugins
 
 on:
+  # No path filter: a required check that never starts blocks the merge.
   pull_request:
-    paths: &paths
+  push:
+    branches: [main]
+    paths:
       - 'agents/**'
       - 'desktop/**'
       - 'desktop-themes/**'
       - '.claude-plugin/**'
       - '.github/workflows/plugins.yml'
-  push:
-    branches: [main]
-    paths: *paths
 
 jobs:
   plugin:
@@ -29,6 +29,8 @@ jobs:
         run: claude plugin validate .
       - name: Validate plugin
         run: claude plugin validate ./desktop
+      - name: Test plugin
+        run: claude plugin test ./desktop
       - name: Validate themes plugin
         run: claude plugin validate ./desktop-themes
       - name: Test themes plugin

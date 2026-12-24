@@ -37,12 +37,12 @@ Status rows for the desktop app's Code tab, which runs no statusline scripts.
 - `PromptHint` not drawn. `SessionMode` drawn on its own row below the model picker since 2.1.296 → not hooked.
 - `Svg isInteractive` (needed for SMIL) uses a sandboxed frame that blanks on each source change → flash. Pet stays a plain image, animated by swapping frames (`frame` atom, 250ms tick).
 
-## Mirrors (hand-made, no drift test)
+## Mirrors (hand-made)
 
-- `usageColor`/`contextColor`/`modelColor`/scoped-limit parsing copied from `statusline.js` → change both.
+- `usageColor`/`contextColor`/`modelColor`/scoped-limit parsing copied from `statusline.js` → change both. `tests/desktop.test.tsx` pins the plugin's side only.
 - Layout: `docs/assets/desktop-preview.svg`, `sites/src/components/landing/DesktopDemo.astro` (pet frames are real, the rest hand-made), `sites/src/content/docs/docs/desktop.mdx`, README "Claude desktop app".
 
 ## Ship + validate
 
 - Bump `version` in `desktop/.claude-plugin/plugin.json` with every change meant to ship. Updates reach users only through the marketplace; auto-update is off by default for third-party ones (`extraKnownMarketplaces.ctxline.autoUpdate: true` in `~/.claude/settings.json`).
-- `claude plugin validate ./desktop`. Editor "Cannot find module 'claude-code'" → no tsconfig in `desktop/`; editor-only.
+- `claude plugin validate ./desktop` + `claude plugin test ./desktop`. Editor "Cannot find module 'claude-code'" → no tsconfig in `desktop/`; editor-only.
