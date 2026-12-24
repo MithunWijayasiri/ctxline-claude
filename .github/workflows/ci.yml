@@ -15,35 +15,41 @@ on:
 
 jobs:
   test:
-    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [22, 24]
+        # Intel Mac: GitHub often has no arm64 Mac (macos-latest) free and cancels the job after 15 minutes.
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
+      # One job runs both Node versions, so each OS needs only one runner.
+      # `&&`, not separate lines: PowerShell on Windows only reports the last line's failure.
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-      - name: Syntax check
-        run: node -c statusline.js
-      - name: Run tests
-        run: npm test
-      # One matrix job is enough: every job runs the same tests.
+          node-version: 22
+      - name: Syntax check, tests and preview (Node 22)
+        run: node -c statusline.js && npm test && npm run preview
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax check, tests and preview (Node 24)
+        run: node -c statusline.js && npm test && npm run preview
+
+      # One OS is enough: every job runs the same tests.
       - name: Collect coverage
-        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        if: matrix.os == 'ubuntu-latest'
         run: npm run test:coverage
       - name: Upload coverage to Codecov
-        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        if: matrix.os == 'ubuntu-latest'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./lcov.info
           disable_search: true
           fail_ci_if_error: false
-      - name: Render preview
-        run: npm run preview
