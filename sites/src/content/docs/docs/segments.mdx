@@ -1,0 +1,26 @@
+---
+title: What it shows
+description: Every signal on the ctxline statusline, what it means and when its color changes.
+---
+
+import SegmentTable from '../../../components/SegmentTable.astro'
+
+Folder, model and context always show. Everything else shows only when there is data for it.
+
+<SegmentTable />
+
+Some accounts also have a weekly limit for one model. It shows after the weekly limit, labeled with the model's first letter, such as `F` for Fable.
+
+Usage limits show on Pro and Max plans only.
+
+## Colors
+
+| Signal | Green | Yellow | Orange | Red |
+|---|---|---|---|---|
+| Context | under 50% | from 50% | from 65% | from 80% |
+| 5-hour and weekly limit | under 60% | from 60% | from 80% | from 90% |
+| Single-model limit | never | never | under 90% | from 90% |
+
+## Narrow terminals
+
+When the line doesn't fit, it wraps to two: folder, model and context first, then limits, cost and task. This needs Claude Code v2.1.153 or later.

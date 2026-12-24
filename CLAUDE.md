@@ -14,7 +14,7 @@ dir ⎇ branch ↑N↓M │ model · effort │ C<used> <bar> │ H<pct> ↺ <re
 
 Auto-update (default on; `CTXLINE_DISABLE=autoupdate` off): the detached `update-check` child, on finding a newer npm release, downloads `statusline.js` from GitHub raw at tag `v<latest>`, requires its `VERSION` to equal `<latest>`, and swaps it in via temp file + rename. Only when the running file is `~/.claude/hooks/statusline.js` — a working-tree copy (local testing) is never overwritten. Every release needs its `v<version>` tag pushed, or installs fail and fall back to the nudge.
 
-Repo also ships three Claude Code plugins (mods) → [Plugins](#plugins).
+Repo also ships three Claude Code plugins (mods) → [Plugins](#plugins), and the website → [Site](#site).
 
 ## Commands
 
@@ -66,6 +66,16 @@ Repo root is plugin marketplace `ctxline` (`.claude-plugin/marketplace.json`). I
 
 Working on a plugin → read its rule first; change makes it wrong → update it in the same change.
 
+## Site
+
+`sites/` = https://ctxline.js.org: Astro + Starlight, own `package.json`, not in npm `files`. `npm run dev` / `npm run build` inside `sites/`.
+
+- `docs/` is its `publicDir`: `CNAME` + `assets/`, served at `/assets/...`. README and the npm page link there too → never move or rename.
+- Demos run the shipped code, so they can't drift: statusline = `renderStatusLine()` at build time (`src/lib/statusline.ts`), subagent rows = `agents/` hook, pet = `desktop/hooks/pet.ts`, theme names + accents = `desktop-themes/hooks/looks.ts`. Renaming/moving one of those exports breaks the site build.
+- Landing = `src/pages/index.astro` + `src/components/landing/`. Docs = `src/content/docs/docs/*.mdx`; they repeat README sections → change both.
+- Colors: `src/styles/theme.css`, dark + cream light. Browser theme decides until the header toggle is pressed. Terminals, demos and theme art follow the mode too → no hard-coded surface colors in components.
+- Deploy: `.github/workflows/site.yml` on push to `main`. Pages source must be "GitHub Actions"; custom domain lives in the Pages settings.
+
 ## Keep in sync when `statusline.js` changes
 
 `statusline.js` is source of truth; these files mirror it — change in the same edit or CI/release/site drifts. After any edit run `npm test` + `npm run preview`.
@@ -75,11 +85,12 @@ Working on a plugin → read its rule first; change makes it wrong → update it
 | `scripts/preview.js` | cache seed, `render()` params, stdin input | — |
 | `test/render.test.js` | visible labels / percentages / colors / order | ANSI `colors` constants atop the file |
 | `docs/assets/preview.svg` | statusline `<tspan>` runs (README + site) | generated — run `npm run preview:svg`, never hand-edit |
-| `docs/index.html` | hero mock | byte-compared by `test/docs-drift.test.js` → drift fails `npm test` |
+| `sites/src/lib/statusline.ts` | `H`/`W` format, segment order, new ANSI codes (`ansi.ts`) | rest is a real render; unknown ANSI code fails the site build |
+| `sites/` text | `src/data/segments.ts`, slider labels in `Hero.astro`, `docs/segments.mdx` thresholds, `docs/how-it-works.mdx` timings | hand-written, no test |
 | `CLAUDE.md` | format diagram + legend (top), timing/TTL numbers, stdin fields, export list | the Invariants block hard-codes constants — grep it for any number you change |
 | `package.json` | `version` ↔ the `VERSION` constant | test-enforced; an outdated `VERSION` nudges forever (or never) |
 | `desktop/hooks/register.tsx` | usage/context/scoped color thresholds, `parseScopedLimits` | hand-copied, no test — `usageColor`/`contextColor`/`modelColor`/`scopedLimits` drift silently |
-| `agents/hooks/register.ts` | colors, context thresholds, effort highlighting | hand-copied, no drift test; subagent rows in `preview.svg` and `index.html` are hand-authored mocks of this file |
+| `agents/hooks/register.ts` | colors, context thresholds, effort highlighting | hand-copied, no drift test; subagent rows in `preview.svg` are a hand-authored mock of this file |
 
 Triggers: visible output change → test assertions + `npm run preview:svg`; cache shape or stdin fields → both seeds; timing/TTL constants or `module.exports` → the Invariants block above; version bump → `VERSION` in `statusline.js` too.
 

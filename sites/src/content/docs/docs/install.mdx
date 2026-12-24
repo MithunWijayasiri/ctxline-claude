@@ -1,0 +1,75 @@
+---
+title: Install
+description: Set up the ctxline statusline for Claude Code with one command.
+---
+
+import { Aside, Steps, TabItem, Tabs } from '@astrojs/starlight/components'
+
+<Steps>
+
+1. Run the installer:
+
+   <Tabs syncKey="runner">
+     <TabItem label="npx">
+       ```sh
+       npx ctxline-claude
+       ```
+     </TabItem>
+     <TabItem label="bunx">
+       ```sh
+       bunx ctxline-claude
+       ```
+     </TabItem>
+   </Tabs>
+
+2. Restart Claude Code, or start a new session.
+
+</Steps>
+
+The line appears under your prompt. The installer copies one script to `~/.claude/hooks/statusline.js` and points `statusLine` in `~/.claude/settings.json` at it.
+
+<Aside type="tip">
+  Want a row for each running subagent too? Add the [subagent rows plugin](/docs/subagents/). For the desktop app, use the [desktop plugin](/docs/desktop/).
+</Aside>
+
+## Other ways to install
+
+### From a clone
+
+<Tabs syncKey="os">
+  <TabItem label="macOS / Linux">
+    ```sh
+    git clone https://github.com/MithunWijayasiri/ctxline-claude.git
+    cd ctxline-claude
+    ./install.sh
+    ```
+  </TabItem>
+  <TabItem label="Windows">
+    ```powershell
+    git clone https://github.com/MithunWijayasiri/ctxline-claude.git
+    cd ctxline-claude
+    ./install.ps1
+    ```
+  </TabItem>
+</Tabs>
+
+### By hand
+
+Download the script:
+
+```sh
+mkdir -p ~/.claude/hooks
+curl -o ~/.claude/hooks/statusline.js https://raw.githubusercontent.com/MithunWijayasiri/ctxline-claude/main/statusline.js
+chmod +x ~/.claude/hooks/statusline.js
+```
+
+Then add this to `~/.claude/settings.json`:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "node ~/.claude/hooks/statusline.js"
+  }
+}
+```

@@ -1,0 +1,88 @@
+---
+import { pet } from '../../../../desktop/hooks/pet'
+
+const { source } = pet(true, 'Bash', 0, 0, 0)
+---
+
+<div class="app" role="img" aria-label="The Claude desktop app with ctxline above the prompt: folder, branch and usage limits on the first row, then a pixel pet, the running tool, cache hit rate and context tokens, and a thin line showing how full the context is">
+  <div class="status">
+    <div class="row">
+      <span>my-project<span class="a-dim"> ⎇ </span>main <span class="a-green">↑2</span></span>
+      <span><span class="a-dim">H </span><span class="a-green">12%</span><span class="a-dim"> · W </span><span class="a-green">25%</span></span>
+    </div>
+    <div class="row">
+      <span class="live"><span class="pet" set:html={source} /><span class="activity"><b>⠋</b> Bash<span class="a-dim"> npm test · 14s</span></span></span>
+      <span><span class="a-dim">cache </span>94%<span class="a-dim"> · 230k / 1M</span></span>
+    </div>
+    <div class="fill"><i></i></div>
+  </div>
+  <div class="prompt">Type / for commands</div>
+</div>
+
+<script>
+  import { pet } from '../../../../desktop/hooks/pet'
+
+  // The plugin's own pet frames, stepped at its own 250ms tick through one example turn.
+  const TICK = 250
+  const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
+  const TURN: { tool: string | null; detail?: string; seconds: number }[] = [
+    { tool: 'Bash', detail: 'npm test', seconds: 5 },
+    { tool: null, seconds: 4 },
+    { tool: 'Read', detail: 'statusline.js', seconds: 5 },
+    { tool: 'Edit', detail: 'statusline.js', seconds: 5 },
+  ]
+  const IDLE_SECONDS = 4
+  const START_SECONDS = 14
+
+  const app = document.querySelector('.app')!
+  const petSlot = app.querySelector('.pet')!
+  const activity = app.querySelector('.activity')!
+  const turnSeconds = TURN.reduce((sum, step) => sum + step.seconds, 0)
+  let tick = 0
+  let isVisible = false
+
+  const dim = (text: string) => {
+    const span = document.createElement('span')
+    span.className = 'a-dim'
+    span.textContent = text
+    return span
+  }
+
+  function draw() {
+    const elapsed = ((tick * TICK) / 1000) % (turnSeconds + IDLE_SECONDS)
+    const isBusy = elapsed < turnSeconds
+    let end = 0
+    const step = TURN.find(({ seconds }) => elapsed < (end += seconds))
+    petSlot.innerHTML = pet(isBusy, step?.tool ?? null, 0, 0, tick).source
+    if (step) {
+      const spinner = document.createElement('b')
+      spinner.textContent = SPINNER[tick % SPINNER.length]
+      activity.replaceChildren(spinner, ` ${step.tool ?? 'thinking'}`, dim(`${step.detail ? ` ${step.detail}` : ''} · ${START_SECONDS + Math.floor(elapsed)}s`))
+    } else {
+      activity.replaceChildren(dim('last turn '), `${START_SECONDS + turnSeconds}s`, dim(' · 3 tools'))
+    }
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    new IntersectionObserver(([entry]) => { isVisible = entry.isIntersecting }).observe(app)
+    setInterval(() => {
+      if (!isVisible) return
+      tick++
+      draw()
+    }, TICK)
+  }
+</script>
+
+<style>
+  .app { min-width: 0; padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.75rem; background: var(--app); color: var(--sl-color-gray-1); font-size: clamp(0.75rem, 1vw, 0.9rem); box-shadow: 0 2rem 4rem -1rem var(--shadow); }
+  .status { padding: 0.5rem 0.75rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .row { display: flex; justify-content: space-between; gap: 1rem; white-space: nowrap; }
+  .row > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .live { display: flex; align-items: center; gap: 0.4rem; }
+  .pet { flex: none; width: 2.25rem; height: 1.125rem; }
+  .pet :global(svg) { display: block; width: 100%; height: 100%; }
+  .activity b { color: #d97757; font-weight: 400; }
+  .fill { height: 3px; border-radius: 2px; background: #80808033; }
+  .fill i { display: block; width: 23%; height: 100%; border-radius: inherit; background: #22c55e; }
+  .prompt { padding: 1rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.6rem; color: var(--sl-color-gray-3); }
+</style>

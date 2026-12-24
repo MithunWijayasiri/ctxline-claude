@@ -17,7 +17,7 @@ const SVG_PATH = path.join(__dirname, '..', 'docs', 'assets', 'preview.svg');
 // scenario tweak (e.g. a yellow-band usage %) doesn't need a code change here too.
 const ANSI_HEX = {
   '32': '#3fb950',        // green
-  '33': '#e3b341',        // yellow (matches docs/index.html's .context-yellow)
+  '33': '#e3b341',        // yellow
   '31': '#f85149',        // red
   '38;5;208': '#f0883e',  // orange
   '38;5;135': '#bc8cff',  // purple

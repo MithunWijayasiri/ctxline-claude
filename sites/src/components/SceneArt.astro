@@ -1,0 +1,17 @@
+---
+// A desktop theme's backdrop, filling its container, in the version that matches the site's mode. The hidden one never loads.
+interface Props {
+  id: string
+  alt?: string
+}
+
+const { id, alt = '' } = Astro.props
+---
+
+<img class="dark" src={`/assets/themes/${id}.svg`} alt={alt} loading="lazy" />
+<img class="light" src={`/assets/themes/${id}-light.svg`} alt={alt} loading="lazy" />
+
+<style>
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  :global([data-theme='light']) .dark, :global([data-theme='dark']) .light { display: none; }
+</style>

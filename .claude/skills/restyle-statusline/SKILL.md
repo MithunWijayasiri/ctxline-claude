@@ -9,7 +9,7 @@ Mirror files and traps: `CLAUDE.md` → "Keep in sync when `statusline.js` chang
 
 - `test/render.test.js`: label regexes (e.g. `/C\d+ /`, `/H\d+\b/`).
 - `docs/assets/preview.svg`: only the main statusline `<text>` is generated; the rest (window chrome, prompt lines, subagent row) is hand-authored.
-- `docs/index.html`: hero mock (`.term .line`) depicts something new → update `test/docs-drift.test.js`'s synthetic scenario. Inspector `SIGNALS[]` and `.term` color classes are unchecked → hand-verify.
+- `sites/`: lines are real renders (`src/lib/statusline.ts`). New or moved segment → `src/data/segments.ts` and the index-based picks in `Hero.astro`, `Signals.astro`, `SegmentTable.astro`; then `npm run build` in `sites/`.
 
 After edits: `npm test` + `npm run preview` + `npm run preview:svg`. All must pass + look right.
 

@@ -1,0 +1,113 @@
+/* Fontsource's JetBrains Mono leaves out the bar and line glyphs (█ ░ │), and fallback fonts draw them at another size.
+   Subset of JetBrains Mono Regular (OFL): pyftsubset --unicodes=U+2500-259F --flavor=woff2 */
+@font-face {
+  font-family: 'JetBrains Mono Blocks';
+  src: url('../assets/jetbrains-mono-blocks.woff2') format('woff2');
+  unicode-range: U+2500-259F;
+}
+
+/* Warm near-blacks, one orange, and the statusline's own four usage colors. */
+:root {
+  --sl-font: 'Hanken Grotesk Variable';
+  --sl-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Blocks', ui-monospace, monospace;
+  --brand: #e0734e;
+
+  --slab-side: #0c0b08;
+  --slab-top: #1b1813;
+  --slab-edge: #39342a;
+  --slab-mark: #4a4437;
+}
+
+/* .tower: the hero's lit slabs stay bright in light mode, where the text shades below would look muddy. */
+:root, .tower {
+  --green: #7ec77f;
+  --yellow: #e3b341;
+  --orange: #f0883e;
+  --red: #f85149;
+  --purple: #bc8cff;
+}
+
+:root {
+  --sl-color-white: #fbf7ee;
+  --sl-color-gray-1: #ece5d8;
+  --sl-color-gray-2: #c4bcac;
+  --sl-color-gray-3: #989080;
+  --sl-color-gray-4: #5d5749;
+  --sl-color-gray-5: #3b352f;
+  --sl-color-gray-6: #26221e;
+  --sl-color-black: #171412;
+  --sl-color-accent-low: #43210f;
+  --sl-color-accent: #e0734e;
+  --sl-color-accent-high: #f3a98d;
+  --sl-color-bg-nav: #171412;
+  --sl-color-bg-sidebar: #171412;
+  --sl-color-hairline: #302b26;
+  --sl-color-hairline-shade: #302b26;
+  --raised: #1e1a17;
+  --terminal: #0f0d0b;
+  --app: #161616;
+  --shadow: #000;
+}
+
+/* The first ctxline site's cream. */
+:root[data-theme='light'] {
+  --green: #2a7030;
+  --yellow: #805a00;
+  --orange: #a34a08;
+  --red: #b8251c;
+  --purple: #7239c8;
+
+  --slab-side: #cfc7b8;
+  --slab-top: #f7f4ee;
+  --slab-edge: #aea594;
+  --slab-mark: #b8b0a0;
+
+  --sl-color-white: #1c1a17;
+  --sl-color-gray-1: #2a2721;
+  --sl-color-gray-2: #464137;
+  --sl-color-gray-3: #655f52;
+  --sl-color-gray-4: #979080;
+  --sl-color-gray-5: #c9c1b2;
+  --sl-color-gray-6: #dfd9cd;
+  --sl-color-gray-7: #f2eee6;
+  --sl-color-black: #ece7de;
+  --sl-color-accent-low: #f3d3c5;
+  --sl-color-accent: #a5421a;
+  --sl-color-accent-high: #6f2c12;
+  --sl-color-bg-nav: #ece7de;
+  --sl-color-bg-sidebar: #ece7de;
+  --sl-color-hairline: #d3ccbe;
+  --sl-color-hairline-shade: #d3ccbe;
+  --raised: #f2eee6;
+  --terminal: #f8f5ef;
+  --app: #fdfcfa;
+  --shadow: #5a4a3459;
+}
+
+.site-title { color: var(--sl-color-white); gap: 0.6rem; }
+.site-title img { height: 1.75rem; }
+
+h1, h2, h3 { letter-spacing: -0.02em; }
+
+/* Notes and tips in the site's own colors instead of Starlight's blue and purple. */
+.starlight-aside--note, .starlight-aside--tip {
+  --sl-color-asides-text-accent: var(--sl-color-text-accent);
+  --sl-color-asides-border: var(--sl-color-accent);
+  background-color: var(--sl-color-gray-6);
+}
+
+/* ANSI colors, for text rendered by statusline.js (src/lib/ansi.ts). */
+.a-green { color: var(--green); }
+.a-yellow { color: var(--yellow); }
+.a-orange { color: var(--orange); }
+.a-red { color: var(--red); }
+.a-purple { color: var(--purple); }
+.a-dim { color: var(--sl-color-gray-3); }
+.a-bold { font-weight: 700; }
+
+/* Landing page: full-bleed ruled grid instead of Starlight's padded column. */
+[data-has-hero] main { padding: 0; }
+[data-has-hero] .content-panel { padding: 0; }
+[data-has-hero] .sl-container { max-width: none; }
+[data-has-hero] .sl-container > * { margin-top: 0; }
+[data-has-hero] .sl-container > footer { display: none; }

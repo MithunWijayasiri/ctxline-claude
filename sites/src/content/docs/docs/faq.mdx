@@ -1,0 +1,27 @@
+---
+title: FAQ
+description: Tokens, speed, cost and privacy questions about ctxline.
+---
+
+## Does it use tokens?
+
+No. Claude Code draws the statusline in your terminal and never sends it to the model.
+
+## Does it slow Claude Code down?
+
+No. Most redraws read a local cache. The usage API is called only when the session has no usage numbers, at most once every 30 seconds. The Git check runs at most every 5 seconds and has a time limit.
+
+## Is the cost my actual bill?
+
+Not on Pro or Max. It is what the session would cost at API prices, as Claude Code computes it. If you use an API key, it is what you pay.
+
+## What does it send over the network?
+
+- **Usage.** Only when the session has no usage numbers, it calls Anthropic's usage API with your local OAuth token. It caches the percentages, never the token. API-key users skip this.
+- **Updates.** Every 3 days it asks npm for the latest version number, and downloads the script from GitHub when there is a new one. Neither request carries session data or credentials. `CTXLINE_DISABLE=update` turns both off.
+- **Desktop plugin.** When a session starts and every 30 seconds, it asks the same usage API for single-model limits through Claude's own login, so the plugin never sees the token. API-key users skip this.
+- **Subagent rows and themes.** Nothing.
+
+## Something else?
+
+[Open an issue](https://github.com/MithunWijayasiri/ctxline-claude/issues) on GitHub.

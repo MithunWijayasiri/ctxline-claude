@@ -1,0 +1,35 @@
+---
+title: Subagent rows
+description: Give each running Claude Code subagent its own row with the ctxline-agents plugin.
+---
+
+import { Aside } from '@astrojs/starlight/components'
+
+The `ctxline-agents` plugin gives each running subagent a row with its name, model, effort, context bar and elapsed time. The statusline installer doesn't include it. It needs Claude Code v2.1.326 or later.
+
+## Install
+
+Run these in Claude Code, then start a new session:
+
+```text
+/plugin marketplace add MithunWijayasiri/ctxline-claude
+/plugin install ctxline-agents@ctxline
+```
+
+<Aside title="Upgrading from 1.7.7 or earlier?">
+  The installer used to set `subagentStatusLine`, which Claude Code now warns about. Run `npx ctxline-claude@latest` to remove it. Auto-update doesn't change your settings.
+</Aside>
+
+## Update
+
+```sh
+claude plugin update ctxline-agents@ctxline
+```
+
+Or [turn on auto-update](/docs/desktop/#turn-on-auto-update) for all ctxline plugins.
+
+## Uninstall
+
+```sh
+claude plugin uninstall ctxline-agents@ctxline
+```
