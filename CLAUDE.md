@@ -22,7 +22,7 @@ No build, no lint. Edit `statusline.js` directly.
 
 ```bash
 npm test            # render tests (Node built-in runner, zero deps)
-npm run test:coverage # npm test + coverage of statusline.js and bin/install.js -> lcov.info (Node 22+)
+npm run test:coverage # npm test + coverage of statusline.js and bin/install.js -> lcov.info (Node 22.5+)
 npm run preview     # sample lines for every color band + fallback
 npm run preview:svg # regenerate docs/assets/preview.svg's statusline tspans from a real render
 npm pack --dry-run  # preview what publishes
