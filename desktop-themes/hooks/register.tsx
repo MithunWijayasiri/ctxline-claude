@@ -1,38 +1,52 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-import { DEFAULT_STYLE, isStyleId, LOOKS, STYLE_IDS } from './looks'
-import type { StyleId } from './looks'
-import { SCENE_ALT, SCENES } from './scenes'
+import { COLOR_IDS, DEFAULT_COLOR, GLASS, isColorId, LOOKS } from './looks'
+import type { ColorId } from './looks'
+import { BACKGROUND_IDS, BACKGROUNDS, DEFAULT_BACKGROUND, isBackgroundId, parseSceneId, scene, sceneId } from './scenes'
+import type { BackgroundId } from './scenes'
 
-// ctxline-desktop-themes: dark looks, each accent matched to its background, for the Claude desktop
-// app, each with a light version and a still backdrop. `/ctxtheme <style>`
-// switches; the pick is kept in $.store and set again at every session start
-// (a theme is display-only: --resume brings none back).
+// ctxline-desktop-themes: accent colors and still backgrounds for the Claude desktop app, light and dark.
+// `/ctxtheme <color>` and `/ctxbg <background>` switch them; both picks are kept in $.store and set again
+// at every session start (a theme is display-only: --resume brings none back).
 
 const PLUGIN = 'ctxline-desktop-themes'
-const COMMAND = 'ctxtheme'
-const STORE_KEY = 'style' // a StyleId, or 'off'
+const COLOR_COMMAND = 'ctxtheme'
+const BACKGROUND_COMMAND = 'ctxbg'
+const COLOR_KEY = 'style' // a ColorId, or 'off'. Named before 0.3, when it held a style: a saved 'off' must still count.
+const BACKGROUND_KEY = 'background'
 const OFF = 'off'
 
-type Choice = StyleId | typeof OFF
+type Pick = { color: ColorId | typeof OFF; background: BackgroundId }
 
 // plugin validate needs the literal here, not PLUGIN.
 const APPLIED = { plugin: 'ctxline-desktop-themes', key: 'applied' } as const
 
-// An unreadable store falls back to the default rather than no theme at all.
-async function savedChoice($: EngineInterface): Promise<Choice> {
-  const value: unknown = await $.store.get(STORE_KEY).catch(() => undefined)
+// An unreadable store, or a style from before 0.3, falls back to the default rather than no theme at all.
+async function savedPick($: EngineInterface): Promise<Pick> {
+  const read = (key: string): Promise<unknown> => $.store.get(key).catch(() => undefined)
+  const color = await read(COLOR_KEY)
+  const background = await read(BACKGROUND_KEY)
 
-  return value === OFF || isStyleId(value) ? value : DEFAULT_STYLE
+  return {
+    color: color === OFF || isColorId(color) ? color : DEFAULT_COLOR,
+    background: isBackgroundId(background) ? background : DEFAULT_BACKGROUND,
+  }
+}
+
+async function currentPick($: EngineInterface): Promise<Pick> {
+  const { value: applied } = await $.state.get(APPLIED)
+
+  return applied ?? (await savedPick($))
 }
 
 const UNSAVED = 'It couldn’t be saved, so new sessions won’t keep it.'
 
 // Saved after the theme changes, so a failed save leaves this session's change standing.
-async function save($: EngineInterface, value: Choice): Promise<boolean> {
-  return $.store.set(STORE_KEY, value).then(
-    () => true,
-    () => false,
+// Resolves the sentence that says whether new sessions keep it.
+async function save($: EngineInterface, key: string, value: string, kept: string): Promise<string> {
+  return $.store.set(key, value).then(
+    () => kept,
+    () => UNSAVED,
   )
 }
 
@@ -43,10 +57,10 @@ function reasonOf(err: unknown): string {
 // Resolves why nothing draws the theme right now, or undefined when it's drawn.
 // Not drawn isn't a failure: the theme still stands for the session.
 // A window that can't take themes (the terminal) throws instead of answering not drawn.
-async function apply($: EngineInterface, id: StyleId): Promise<string | undefined> {
-  const look = LOOKS[id]
+async function apply($: EngineInterface, color: ColorId, background: BackgroundId): Promise<string | undefined> {
+  const id = sceneId(color, background)
   const set = await $.theme
-    .set({ colors: look.colors, backdrop: { scene: id, glass: look.glass } })
+    .set({ colors: LOOKS[color].colors, backdrop: { scene: id, glass: GLASS } })
     .catch((err: unknown) => ({ isDrawn: false as const, reason: reasonOf(err) }))
 
   if (set.isDrawn) {
@@ -57,95 +71,136 @@ async function apply($: EngineInterface, id: StyleId): Promise<string | undefine
   return set.reason
 }
 
-// Markdown: the app draws a command's reply as markdown, after the plugin's name.
-function listing(current: Choice): string {
-  const rows = STYLE_IDS.map(id => {
-    const tags = [id === current && 'current', id === DEFAULT_STYLE && 'default'].filter(Boolean)
-    const tag = tags.length > 0 ? ` (${tags.join(', ')})` : ''
+function switched(name: string, notDrawn: string | undefined, keep: string): string {
+  return notDrawn === undefined
+    ? `Switched to ${name}. ${keep}`
+    : `Switched to ${name}, but nothing shows it here yet: ${notDrawn}. It appears in the Claude desktop app. ${keep}`
+}
 
-    return `- \`${id}\`${tag}: ${LOOKS[id].blurb}`
-  })
-  const now = current === OFF ? '**off** (the app’s own look)' : `**${LOOKS[current].name}**`
+// Markdown: the app draws a command's reply as markdown, after the plugin's name.
+function row(id: string, current: string, byDefault: string, blurb = ''): string {
+  const tags = [id === current && 'current', id === byDefault && 'default'].filter(Boolean)
+
+  return `- \`${id}\`${tags.length > 0 ? ` (${tags.join(', ')})` : ''}${blurb && `: ${blurb}`}`
+}
+
+function colorList({ color, background }: Pick): string {
+  const now = color === OFF ? '**off** (the app’s own look)' : `**${LOOKS[color].name}** on ${BACKGROUNDS[background].name}`
 
   return [
     `Current theme: ${now}`,
     '',
-    ...rows,
+    ...COLOR_IDS.map(id => row(id, color, DEFAULT_COLOR)),
     '',
-    `Switch with \`/${COMMAND} <style>\`. Turn off with \`/${COMMAND} off\`.`,
+    `Switch with \`/${COLOR_COMMAND} <color>\`. Change the background with \`/${BACKGROUND_COMMAND}\`. Turn off with \`/${COLOR_COMMAND} off\`.`,
   ].join('\n')
+}
+
+const THEMES_ARE_OFF = `Themes are off, so it shows once you pick a color with \`/${COLOR_COMMAND} <color>\`.`
+
+function backgroundList({ color, background }: Pick): string {
+  return [
+    `Current background: **${BACKGROUNDS[background].name}**${color === OFF ? `. ${THEMES_ARE_OFF}` : ''}`,
+    '',
+    ...BACKGROUND_IDS.map(id => row(id, background, DEFAULT_BACKGROUND, BACKGROUNDS[id].blurb)),
+    '',
+    `Switch with \`/${BACKGROUND_COMMAND} <background>\`.`,
+  ].join('\n')
+}
+
+async function runColor($: EngineInterface, arg: string): Promise<string> {
+  const pick = await currentPick($)
+
+  if (arg === '') {
+    return colorList(pick)
+  }
+
+  if (arg === OFF) {
+    // Nothing to clear in a window that can't take themes.
+    await $.theme.clear().catch((err: unknown) => $.ui.log(`off: not cleared: ${reasonOf(err)}`, { to: 'debug' }))
+    await $.state.set(APPLIED, { ...pick, color: OFF })
+
+    return `ctxline themes off. Back to the app’s own look. ${await save($, COLOR_KEY, OFF, 'It stays off for new sessions.')}`
+  }
+
+  if (!isColorId(arg)) {
+    return `No color called “${arg}”. Pick one of: ${COLOR_IDS.join(', ')}, or off.`
+  }
+
+  const notDrawn = await apply($, arg, pick.background)
+  await $.state.set(APPLIED, { ...pick, color: arg })
+
+  return switched(LOOKS[arg].name, notDrawn, await save($, COLOR_KEY, arg, 'It stays on for new sessions.'))
+}
+
+async function runBackground($: EngineInterface, arg: string): Promise<string> {
+  const pick = await currentPick($)
+
+  if (arg === '') {
+    return backgroundList(pick)
+  }
+
+  if (!isBackgroundId(arg)) {
+    return `No background called “${arg}”. Pick one of: ${BACKGROUND_IDS.join(', ')}.`
+  }
+
+  const { name } = BACKGROUNDS[arg]
+  const notDrawn = pick.color === OFF ? undefined : await apply($, pick.color, arg)
+  await $.state.set(APPLIED, { ...pick, background: arg })
+  const keep = await save($, BACKGROUND_KEY, arg, 'It stays on for new sessions.')
+
+  return pick.color === OFF ? `Background set to ${name}. ${THEMES_ARE_OFF} ${keep}` : switched(name, notDrawn, keep)
 }
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    // The terminal can't draw themes: out of its menu there, still run when typed in full.
+    const hidden = e.surface === 'terminal' && { isHidden: true as const }
     await $.command.register({
-      name: COMMAND,
-      description: `Switch the ctxline desktop theme (${[...STYLE_IDS, OFF].join(', ')})`,
-      argumentHint: `[${[...STYLE_IDS, OFF].join('|')}]`,
+      name: COLOR_COMMAND,
+      description: `Switch the ctxline accent color (${[...COLOR_IDS, OFF].join(', ')})`,
+      argumentHint: `[${[...COLOR_IDS, OFF].join('|')}]`,
       immediate: true,
-      // The terminal can't draw themes: out of its menu there, still runs when typed in full.
-      ...(e.surface === 'terminal' && { isHidden: true as const }),
+      ...hidden,
+    })
+    await $.command.register({
+      name: BACKGROUND_COMMAND,
+      description: `Switch the ctxline background (${BACKGROUND_IDS.join(', ')})`,
+      argumentHint: `[${BACKGROUND_IDS.join('|')}]`,
+      immediate: true,
+      ...hidden,
     })
 
-    const choice = await savedChoice($)
-    if (choice !== OFF) {
-      await apply($, choice)
+    const pick = await savedPick($)
+    if (pick.color !== OFF) {
+      await apply($, pick.color, pick.background)
     }
-    await $.state.set(APPLIED, choice)
+    await $.state.set(APPLIED, pick)
 
     return next(e)
   }).catch(($, e, next) => next(e))
 
-  on('command.run', { command: COMMAND }, async ($, e) => {
-    const arg = e.args.trim().toLowerCase()
+  on('command.run', { command: COLOR_COMMAND }, async ($, e) => ({
+    text: await runColor($, e.args.trim().toLowerCase()),
+    isTextDisplayOnly: true,
+  })).catch(() => ({ text: 'ctxline themes could not switch the color. Try again.', isTextDisplayOnly: true }))
 
-    if (arg === '') {
-      const { value: applied } = await $.state.get(APPLIED)
-
-      return { text: listing(applied ?? (await savedChoice($))), isTextDisplayOnly: true }
-    }
-
-    if (arg === OFF) {
-      // Nothing to clear in a window that can't take themes.
-      await $.theme.clear().catch((err: unknown) => $.ui.log(`off: not cleared: ${reasonOf(err)}`, { to: 'debug' }))
-      await $.state.set(APPLIED, OFF)
-      const keep = (await save($, OFF)) ? 'It stays off for new sessions.' : UNSAVED
-
-      return { text: `ctxline themes off. Back to the app’s own look. ${keep}`, isTextDisplayOnly: true }
-    }
-
-    if (!isStyleId(arg)) {
-      return {
-        text: `No style called “${arg}”. Pick one of: ${STYLE_IDS.join(', ')}, or off.`,
-        isTextDisplayOnly: true,
-      }
-    }
-
-    const notDrawn = await apply($, arg)
-    await $.state.set(APPLIED, arg)
-    const name = LOOKS[arg].name
-    const keep = (await save($, arg)) ? 'It stays on for new sessions.' : UNSAVED
-
-    if (notDrawn !== undefined) {
-      return {
-        text: `Switched to ${name}, but nothing shows it here yet: ${notDrawn}. It appears in the Claude desktop app. ${keep}`,
-        isTextDisplayOnly: true,
-      }
-    }
-
-    return { text: `Switched to ${name}. ${keep}`, isTextDisplayOnly: true }
-  }).catch(() => ({ text: 'ctxline themes could not switch the theme. Try again.', isTextDisplayOnly: true }))
+  on('command.run', { command: BACKGROUND_COMMAND }, async ($, e) => ({
+    text: await runBackground($, e.args.trim().toLowerCase()),
+    isTextDisplayOnly: true,
+  })).catch(() => ({ text: 'ctxline themes could not switch the background. Try again.', isTextDisplayOnly: true }))
 
   // Draws the backdrop scene this plugin set; another plugin's is left alone.
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
-    const id = String(e.props.scene)
+    const pick = parseSceneId(String(e.props.scene))
 
-    if (e.props.plugin !== PLUGIN || !isStyleId(id) || (e.surface !== 'desktop' && e.surface !== 'mobile')) {
+    if (e.props.plugin !== PLUGIN || pick === undefined || (e.surface !== 'desktop' && e.surface !== 'mobile')) {
       return next(e)
     }
 
     const { Svg } = $.ui.resolve(e)
+    const alt = `Background: ${BACKGROUNDS[pick.background].blurb}, in ${pick.color}`
 
-    return <Svg source={SCENES[id]} alt={SCENE_ALT[id]} />
+    return <Svg source={scene(pick.color, pick.background)} alt={alt} />
   })
 }

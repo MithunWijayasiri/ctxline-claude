@@ -1,9 +1,9 @@
 ---
-import { LOOKS, STYLE_IDS, type StyleId } from '../../../../desktop-themes/hooks/looks'
+import { COLOR_IDS, DEFAULT_COLOR, LOOKS } from '../../../../desktop-themes/hooks/looks'
+import { BACKGROUND_IDS, BACKGROUNDS, DEFAULT_BACKGROUND } from '../../../../desktop-themes/hooks/scenes'
 import SceneArt from '../SceneArt.astro'
 
-const FIRST_SHOWN: StyleId = 'contour'
-const looks = STYLE_IDS.map((id) => {
+const looks = COLOR_IDS.map((id) => {
   const { dark, light } = LOOKS[id].colors.inputs as Record<'dark' | 'light', Record<string, string>>
   const accents = Object.entries({ dark, light })
     .map(([mode, inputs]) => `--${mode}:${inputs['role-accent-fill']};--on-${mode}:${inputs['role-accent-on']}`)
@@ -12,10 +12,10 @@ const looks = STYLE_IDS.map((id) => {
 })
 ---
 
-<div class="themes">
-  {looks.map(({ id, name, accents }) => (
-    <div class="scene" role="tabpanel" id={`theme-${id}`} aria-labelledby={`theme-tab-${id}`} hidden={id !== FIRST_SHOWN} style={accents}>
-      <SceneArt id={id} alt={`${name} background`} />
+<div class="themes" data-shown={DEFAULT_BACKGROUND}>
+  {looks.map(({ id, accents }) => (
+    <div class="scene" role="tabpanel" id={`theme-${id}`} aria-labelledby={`theme-tab-${id}`} hidden={id !== DEFAULT_COLOR} style={accents}>
+      {BACKGROUND_IDS.map((background) => <SceneArt color={id} background={background} />)}
       <div class="chat" aria-hidden="true">
         <span class="message">Make the context bar turn red at 90%</span>
         <span>I'll change the red band in <code>contextColor</code>.</span>
@@ -23,16 +23,30 @@ const looks = STYLE_IDS.map((id) => {
       </div>
     </div>
   ))}
-  <div class="tabs" role="tablist" aria-label="Themes">
+  <div class="backgrounds" role="group" aria-label="Background">
+    {BACKGROUND_IDS.map((id) => (
+      <button type="button" data-pick={id} aria-pressed={id === DEFAULT_BACKGROUND ? 'true' : 'false'}>{BACKGROUNDS[id].name}</button>
+    ))}
+  </div>
+  <div class="tabs" role="tablist" aria-label="Accent color">
     {looks.map(({ id, name, accents }) => (
-      <button role="tab" id={`theme-tab-${id}`} aria-controls={`theme-${id}`} aria-selected={id === FIRST_SHOWN ? 'true' : 'false'} tabindex={id === FIRST_SHOWN ? 0 : -1} style={accents}>{name}</button>
+      <button role="tab" id={`theme-tab-${id}`} aria-controls={`theme-${id}`} aria-selected={id === DEFAULT_COLOR ? 'true' : 'false'} tabindex={id === DEFAULT_COLOR ? 0 : -1} style={accents}>{name}</button>
     ))}
   </div>
 </div>
 
 <script>
   import { setUpTabs } from '../../lib/tabs'
-  setUpTabs(document.querySelector('.themes .tabs')!)
+  const themes = document.querySelector<HTMLElement>('.themes')!
+  setUpTabs(themes.querySelector('.tabs')!)
+
+  const picks = [...themes.querySelectorAll<HTMLElement>('[data-pick]')]
+  for (const pick of picks) {
+    pick.addEventListener('click', () => {
+      themes.dataset.shown = pick.dataset.pick
+      for (const other of picks) other.setAttribute('aria-pressed', String(other === pick))
+    })
+  }
 </script>
 
 <style>
@@ -41,8 +55,12 @@ const looks = STYLE_IDS.map((id) => {
   :global([data-theme='light']) :is(.scene, button) { --accent: var(--light); --on-accent: var(--on-light); }
   .scene { position: relative; isolation: isolate; display: grid; align-items: end; padding: clamp(1.25rem, 3vw, 3rem); background: var(--terminal); overflow: hidden; }
   .scene[hidden] { display: none; }
-  .scene :global(img) { animation: reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  @keyframes reveal { from { opacity: 0; transform: scale(1.05); } }
+  .themes:not([data-shown='dots']) :global([data-background='dots']),
+  .themes:not([data-shown='ticks']) :global([data-background='ticks']),
+  .themes:not([data-shown='prompt']) :global([data-background='prompt']) { display: none; }
+  .backgrounds { position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--sl-color-hairline); border-radius: 0.6rem; background: var(--sl-color-black); }
+  .backgrounds button { padding: 0.3rem 0.7rem; border-radius: 0.4rem; }
+  .backgrounds button[aria-pressed='true'] { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
   .chat { position: relative; display: grid; gap: 0.75rem; font-size: 0.9rem; color: var(--sl-color-gray-1); }
   .message, .reply { border: 1px solid color-mix(in srgb, var(--sl-color-white) 10%, transparent); border-radius: 0.75rem; background: color-mix(in srgb, var(--app) 90%, transparent); }
   .message { justify-self: end; padding: 0.5rem 0.9rem; }

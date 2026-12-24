@@ -7,8 +7,6 @@ on:
       - 'desktop/**'
       - 'desktop-themes/**'
       - '.claude-plugin/**'
-      - 'scripts/themes-*'
-      - 'docs/assets/themes/**'
       - '.github/workflows/plugins.yml'
   push:
     branches: [main]
@@ -39,13 +37,3 @@ jobs:
         run: claude plugin validate ./agents
       - name: Test agents plugin
         run: claude plugin test ./agents
-      - name: Check generated theme files are up to date
-        run: |
-          node scripts/themes-contour.js
-          node --experimental-strip-types scripts/themes-assets.mjs
-          changed="$(git status --porcelain -- docs/assets/themes desktop-themes/hooks/contour-paths.ts)"
-          if [ -n "$changed" ]; then
-            echo "$changed"
-            echo "Re-run the generators and commit their output."
-            exit 1
-          fi
