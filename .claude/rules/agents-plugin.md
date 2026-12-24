@@ -13,7 +13,7 @@ Draws the subagent rows. Replaces the deprecated `subagentStatusLine` setting (i
 - Rows redraw only when a prop changes (token counts: every 5s) → elapsed doesn't tick every second.
 - Desktop (Background tasks) and VS Code are in the type declarations; desktop untested.
 - Colors, effort highlighting, context thresholds hand-copied from `statusline.js`, no drift test → change both.
-- Row format change → update the hand-authored rows in `docs/index.html` and `docs/assets/preview.svg`.
+- Row format change → update the hand-authored rows in `docs/assets/preview.svg`. The site calls the registered hook itself (`sites/src/lib/agent-rows.ts`).
 
 ## Ship + validate
 

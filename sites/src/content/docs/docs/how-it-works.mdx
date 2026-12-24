@@ -1,0 +1,22 @@
+---
+title: How it works
+description: Where the numbers on the ctxline statusline come from, and what happens when one is missing.
+---
+
+import { Steps } from '@astrojs/starlight/components'
+
+ctxline is one Node script with no dependencies. Claude Code runs it on every redraw and prints whatever it returns.
+
+<Steps>
+
+1. **Read the session.** Claude Code passes the session to the script: folder, model, effort, context, cost and usage limits.
+
+2. **Read Git.** The branch comes straight from the `.git` folder. Commits ahead and behind come from one `git` call, at most every 5 seconds.
+
+3. **Fill in usage.** If the session has no usage numbers, the script asks Anthropic's usage API, at most once every 30 seconds, and caches the percentages for all your sessions.
+
+4. **Print the line.** If something is slow or fails, you get cached or partial output instead. The script never waits more than 1.6 seconds and always prints.
+
+</Steps>
+
+You can read the whole script, [`statusline.js`](https://github.com/MithunWijayasiri/ctxline-claude/blob/main/statusline.js), on GitHub.

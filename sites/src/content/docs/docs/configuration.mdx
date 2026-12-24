@@ -1,0 +1,32 @@
+---
+title: Configuration
+description: Hide parts of the ctxline statusline with CTXLINE_DISABLE.
+---
+
+ctxline works without any setup. To hide something, list its name in `CTXLINE_DISABLE`, separated by commas.
+
+| Name | Hides |
+|---|---|
+| `branch` | Branch and commits ahead / behind |
+| `effort` | Effort level |
+| `cost` | Session cost |
+| `task` | Current task |
+| `usage` | 5-hour, weekly and single-model limits |
+| `autoupdate` | Auto-update. You get an upgrade notice instead |
+| `update` | Auto-update and the upgrade notice |
+
+Folder, model and context can't be hidden.
+
+## Set it
+
+Add it to `~/.claude/settings.json`, which works on every system:
+
+```json
+{
+  "env": {
+    "CTXLINE_DISABLE": "cost,task"
+  }
+}
+```
+
+Or export it in your shell before you run `claude`. Restart Claude Code to apply either one.

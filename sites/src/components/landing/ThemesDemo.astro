@@ -1,0 +1,49 @@
+---
+import { DEFAULT_STYLE, LOOKS, STYLE_IDS } from '../../../../desktop-themes/hooks/looks'
+
+const looks = STYLE_IDS.map((id) => {
+  const dark = LOOKS[id].colors.inputs.dark as Record<string, string>
+  return { id, name: LOOKS[id].name, accent: dark['role-accent-fill'], onAccent: dark['role-accent-on'] }
+})
+---
+
+<div class="themes">
+  {looks.map(({ id, name, accent, onAccent }) => (
+    <div class="scene" role="tabpanel" id={`theme-${id}`} aria-labelledby={`theme-tab-${id}`} hidden={id !== DEFAULT_STYLE} style={`--accent:${accent};--on-accent:${onAccent}`}>
+      <img src={`/assets/themes/${id}.svg`} alt={`${name} background`} loading="lazy" />
+      <div class="chat" aria-hidden="true">
+        <span class="message">Make the context bar turn red at 90%</span>
+        <span>I'll change the red band in <code>contextColor</code>.</span>
+        <span class="reply">Reply to Claude…<i>↑</i></span>
+      </div>
+    </div>
+  ))}
+  <div class="tabs" role="tablist" aria-label="Themes">
+    {looks.map(({ id, name, accent }) => (
+      <button role="tab" id={`theme-tab-${id}`} aria-controls={`theme-${id}`} aria-selected={id === DEFAULT_STYLE ? 'true' : 'false'} tabindex={id === DEFAULT_STYLE ? 0 : -1} style={`--accent:${accent}`}>{name}</button>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { setUpTabs } from '../../lib/tabs'
+  setUpTabs(document.querySelector('.themes .tabs')!)
+</script>
+
+<style>
+  .themes { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; }
+  .scene { position: relative; display: grid; align-items: end; padding: clamp(1.25rem, 3vw, 3rem); background: #0a0a0a; overflow: hidden; }
+  .scene[hidden] { display: none; }
+  .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @keyframes reveal { from { opacity: 0; transform: scale(1.05); } }
+  .chat { position: relative; display: grid; gap: 0.75rem; font-size: 0.9rem; color: #f1ece4; }
+  .message { justify-self: end; padding: 0.5rem 0.9rem; border-radius: 0.75rem; background: #161616e6; border: 1px solid #ffffff14; }
+  code { font-family: var(--sl-font-mono); font-size: 0.9em; color: var(--accent); }
+  .reply { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.5rem 0.5rem 0.9rem; border-radius: 0.75rem; background: #161616e6; border: 1px solid #ffffff1f; color: #a09a92; }
+  .reply i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; background: var(--accent); color: var(--on-accent); font-style: normal; font-weight: 700; }
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--rule); background: #171412; }
+  button { flex: 1; padding: 0.9rem 0.8rem; border: 0; background: none; color: var(--sl-color-gray-3); font: 500 0.875rem var(--__sl-font); cursor: pointer; }
+  button:hover { color: var(--sl-color-white); }
+  button[aria-selected='true'] { color: var(--sl-color-white); box-shadow: inset 0 2px var(--accent); }
+  button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+</style>

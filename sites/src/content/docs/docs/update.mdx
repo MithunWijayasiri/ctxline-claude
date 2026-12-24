@@ -1,0 +1,45 @@
+---
+title: Update and uninstall
+description: How ctxline updates itself, and how to remove it.
+---
+
+import { TabItem, Tabs } from '@astrojs/starlight/components'
+
+## Update
+
+ctxline updates itself. Every 3 days a background process asks npm for the latest version, and swaps in the new script if there is one. The line then shows `⬆ ctxline updated <old> → <new>` for 5 seconds.
+
+To update now:
+
+```sh
+npx ctxline-claude@latest
+```
+
+To stop automatic updates, see [Configuration](/docs/configuration/).
+
+## Uninstall
+
+```sh
+npx ctxline-claude uninstall
+```
+
+This backs up `settings.json`, removes ctxline's entries from it, deletes the script and clears the cache. Other statuslines are left alone.
+
+### By hand
+
+Remove the `statusLine` block, and `subagentStatusLine` if it is there, from `~/.claude/settings.json`. The installer left a backup at `settings.json.backup.<n>`. Then delete the script and its cache:
+
+<Tabs syncKey="os">
+  <TabItem label="macOS / Linux">
+    ```sh
+    rm ~/.claude/hooks/statusline.js
+    rm -f ~/.claude/cache/usage-cache.json
+    ```
+  </TabItem>
+  <TabItem label="Windows">
+    ```powershell
+    Remove-Item "$env:USERPROFILE\.claude\hooks\statusline.js"
+    Remove-Item "$env:USERPROFILE\.claude\cache\usage-cache.json" -ErrorAction SilentlyContinue
+    ```
+  </TabItem>
+</Tabs>

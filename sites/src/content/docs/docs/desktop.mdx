@@ -1,0 +1,70 @@
+---
+title: Desktop app
+description: Add ctxline to the Code tab of the Claude desktop app.
+---
+
+import { Steps, TabItem, Tabs } from '@astrojs/starlight/components'
+
+The desktop app's Code tab doesn't run statusline scripts, so ctxline has a separate plugin for it, `ctxline-desktop`.
+
+## Install
+
+<Tabs>
+  <TabItem label="In the app">
+    <Steps>
+
+    1. Open **Plugins → Add → Add Marketplace**.
+    2. Enter `MithunWijayasiri/ctxline-claude`.
+    3. Install **ctxline-desktop**.
+
+    </Steps>
+  </TabItem>
+  <TabItem label="With commands">
+    ```text
+    /plugin marketplace add MithunWijayasiri/ctxline-claude
+    /plugin install ctxline-desktop@ctxline
+    ```
+  </TabItem>
+</Tabs>
+
+## What it adds
+
+![ctxline above the prompt in the Claude desktop app](/assets/desktop-preview.svg)
+
+- **A pixel pet** that types, looks around or thinks along with Claude, and falls asleep after an hour idle.
+- **Folder, branch and activity**: the tool Claude is running and for how long, or how long the last turn took.
+- **Cache hit rate, context tokens and usage limits** on the right.
+- **A thin line** that fills as the context window does, from green to red.
+
+## Turn on auto-update
+
+Third-party plugins don't update by themselves unless you turn it on. The **Update** button in `/plugin` only updates once. Set `autoUpdate` in `~/.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "ctxline": {
+      "source": { "source": "github", "repo": "MithunWijayasiri/ctxline-claude" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+Or paste this into Claude Code to have it done for you:
+
+```text wrap
+Turn on auto-update for the ctxline plugin marketplace: in ~/.claude/settings.json, set extraKnownMarketplaces.ctxline.autoUpdate to true (if there is no ctxline entry, add one with source github, repo MithunWijayasiri/ctxline-claude). Then run: claude plugin update ctxline-desktop@ctxline
+```
+
+## Update by hand
+
+```sh
+claude plugin update ctxline-desktop@ctxline
+```
+
+## Uninstall
+
+```sh
+claude plugin uninstall ctxline-desktop@ctxline
+```

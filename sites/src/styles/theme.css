@@ -1,0 +1,89 @@
+/* Fontsource's JetBrains Mono leaves out the bar and line glyphs (█ ░ │), and fallback fonts draw them at another size.
+   Subset of JetBrains Mono Regular (OFL): pyftsubset --unicodes=U+2500-259F --flavor=woff2 */
+@font-face {
+  font-family: 'JetBrains Mono Blocks';
+  src: url('../assets/jetbrains-mono-blocks.woff2') format('woff2');
+  unicode-range: U+2500-259F;
+}
+
+/* Warm near-blacks from the old site's terminal, one orange, and the statusline's own four usage colors. */
+:root {
+  --sl-font: 'Hanken Grotesk Variable';
+  --sl-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Blocks';
+
+  --green: #7ec77f;
+  --yellow: #e3b341;
+  --orange: #f0883e;
+  --red: #f85149;
+  --purple: #bc8cff;
+  --brand: #e0734e;
+
+  --sl-color-white: #fbf7ee;
+  --sl-color-gray-1: #ece5d8;
+  --sl-color-gray-2: #c4bcac;
+  --sl-color-gray-3: #989080;
+  --sl-color-gray-4: #5d5749;
+  --sl-color-gray-5: #3b352f;
+  --sl-color-gray-6: #26221e;
+  --sl-color-black: #171412;
+  --sl-color-accent-low: #43210f;
+  --sl-color-accent: #e0734e;
+  --sl-color-accent-high: #f3a98d;
+  --sl-color-bg-nav: #171412;
+  --sl-color-bg-sidebar: #171412;
+  --sl-color-hairline: #302b26;
+  --sl-color-hairline-shade: #302b26;
+}
+
+:root[data-theme='light'] {
+  --green: #2f7d32;
+  --yellow: #8a6100;
+  --orange: #b4530b;
+  --red: #c4281f;
+  --purple: #7a3fd1;
+
+  --sl-color-white: #1c1a17;
+  --sl-color-gray-1: #2a2721;
+  --sl-color-gray-2: #443f36;
+  --sl-color-gray-3: #6a6457;
+  --sl-color-gray-4: #979080;
+  --sl-color-gray-5: #cfc9bc;
+  --sl-color-gray-6: #ebe7de;
+  --sl-color-gray-7: #f6f4ef;
+  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #f9ddd1;
+  --sl-color-accent: #b4491f;
+  --sl-color-accent-high: #6f2c12;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-hairline: #e4dfd4;
+  --sl-color-hairline-shade: #e4dfd4;
+}
+
+.site-title { color: var(--sl-color-white); gap: 0.6rem; }
+.site-title img { height: 1.75rem; }
+
+h1, h2, h3 { letter-spacing: -0.02em; }
+
+/* Notes and tips in the site's own colors instead of Starlight's blue and purple. */
+.starlight-aside--note, .starlight-aside--tip {
+  --sl-color-asides-text-accent: var(--sl-color-text-accent);
+  --sl-color-asides-border: var(--sl-color-accent);
+  background-color: var(--sl-color-gray-6);
+}
+
+/* ANSI colors, for text rendered by statusline.js (src/lib/ansi.ts). */
+.a-green { color: var(--green); }
+.a-yellow { color: var(--yellow); }
+.a-orange { color: var(--orange); }
+.a-red { color: var(--red); }
+.a-purple { color: var(--purple); }
+.a-dim { color: var(--sl-color-gray-3); }
+.a-bold { font-weight: 700; }
+
+/* Landing page: full-bleed ruled grid instead of Starlight's padded column. */
+[data-has-hero] main { padding: 0; }
+[data-has-hero] .content-panel { padding: 0; }
+[data-has-hero] .sl-container { max-width: none; }
+[data-has-hero] .sl-container > * { margin-top: 0; }
+[data-has-hero] .sl-container > footer { display: none; }

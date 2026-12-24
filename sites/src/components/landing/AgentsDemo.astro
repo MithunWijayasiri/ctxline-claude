@@ -1,0 +1,49 @@
+---
+import { ansiToHtml } from '../../lib/ansi'
+import { agentRow } from '../../lib/agent-rows'
+import { agents } from '../../data/agents'
+
+const rows = await Promise.all(agents.map((agent) => agentRow({ ...agent, startTime: -agent.age }, 0)))
+---
+
+<div class="agents" role="img" aria-label={`Example subagent rows: ${agents.map((agent) => agent.label).join(', ')}`}>
+  <p class="count">{agents.length} agents running</p>
+  {rows.map((row) => <p class="row"><span class="a-dim cell">○ </span><span class="body" set:html={ansiToHtml(row)} /></p>)}
+</div>
+
+<script>
+  import { agents } from '../../data/agents'
+  import { agentRow } from '../../lib/agent-rows'
+  import { ansiToHtml } from '../../lib/ansi'
+
+  const bodies = [...document.querySelectorAll('.agents .body')]
+  const opened = Date.now()
+  let ticks = 0
+
+  function draw() {
+    // Like a terminal's columns: the plugin shortens long names so the numbers stay visible.
+    const row = document.querySelector<HTMLElement>('.agents .row')!
+    const cell = row.querySelector('.cell')!.getBoundingClientRect().width / 2
+    const columns = Math.floor(row.clientWidth / cell) - 3
+    agents.forEach(async (agent, i) => {
+      const tokenCount = Math.min(agent.tokenCount + ticks * agent.tokensPerTick, agent.contextWindowSize * 0.95)
+      const row = await agentRow({ ...agent, columns, tokenCount, startTime: opened - agent.age }, Date.now())
+      bodies[i].innerHTML = ansiToHtml(row)
+    })
+  }
+
+  document.fonts.ready.then(draw)
+  addEventListener('resize', draw)
+  // Claude Code redraws a row when its token count changes, every 5 seconds.
+  setInterval(() => {
+    ticks++
+    draw()
+  }, 5000)
+</script>
+
+<style>
+  .agents { min-width: 0; padding: 1.25rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; background: #0f0d0b; font: 400 clamp(0.6rem, 0.95vw, 0.85rem) / 1.5 var(--sl-font-mono); color: var(--sl-color-gray-1); box-shadow: 0 2rem 4rem -1rem #000; }
+  .count { padding-bottom: 0.8rem; margin-bottom: 0.8rem; border-bottom: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); }
+  .row { white-space: pre; overflow: hidden; padding: 0.3rem 0; }
+  @media (max-width: 60rem) { .agents { font-size: clamp(0.56rem, 2.3vw, 0.85rem); } }
+</style>

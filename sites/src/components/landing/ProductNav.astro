@@ -1,0 +1,32 @@
+---
+interface Props {
+  items: { id: string; label: string }[]
+}
+---
+
+<nav class="products" aria-label="Parts of ctxline">
+  {Astro.props.items.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+</nav>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.products a')]
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        links.find((link) => link.hash === `#${target.id}`)!.toggleAttribute('data-current', isIntersecting)
+      }
+    },
+    { rootMargin: '-45% 0px -55% 0px' },
+  )
+  for (const link of links) observer.observe(document.querySelector(link.hash)!)
+</script>
+
+<style>
+  nav { position: sticky; top: var(--sl-nav-height); z-index: 2; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-block: 1px solid var(--rule); background: var(--sl-color-black); }
+  a { padding: 0.9rem 0.5rem; text-align: center; font-size: 0.875rem; font-weight: 500; color: var(--sl-color-gray-3); text-decoration: none; box-shadow: inset 0 -2px transparent; transition: color 0.2s, box-shadow 0.2s; white-space: nowrap; }
+  a + a { border-inline-start: 1px solid var(--rule); }
+  a:hover, a[data-current] { color: var(--sl-color-white); }
+  a[data-current] { box-shadow: inset 0 -2px var(--brand); }
+  a:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  @media (max-width: 30rem) { a { font-size: 0.8125rem; } }
+</style>

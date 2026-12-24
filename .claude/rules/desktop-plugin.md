@@ -41,7 +41,7 @@ Status rows for the desktop app's Code tab, which runs no statusline scripts.
 ## Mirrors (hand-made, no drift test)
 
 - `usageColor`/`contextColor`/`modelColor`/scoped-limit parsing copied from `statusline.js` → change both.
-- Layout: `docs/assets/desktop-preview.svg`, `docs/index.html` `#desktop` mock, README "Claude desktop app".
+- Layout: `docs/assets/desktop-preview.svg`, `sites/src/components/landing/DesktopDemo.astro` (pet frames are real, the rest hand-made), `sites/src/content/docs/docs/desktop.mdx`, README "Claude desktop app".
 
 ## Ship + validate
 

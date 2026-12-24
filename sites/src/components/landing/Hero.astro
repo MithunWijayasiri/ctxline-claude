@@ -1,0 +1,164 @@
+---
+import { Code, LinkButton } from '@astrojs/starlight/components'
+import { runsToHtml } from '../../lib/ansi'
+import { contextFrames, heroSegments } from '../../lib/statusline'
+import { logoBar, slab, SLABS, VIEW_BOX } from '../../lib/tower'
+
+const START = 45
+const slabs = Array.from({ length: SLABS }, (_, i) => slab(i))
+const segments = heroSegments.slice(0, 6) // the task has its own place in "Nine signals"
+const litSlabs = Math.round((START / 100) * SLABS)
+---
+
+<section class="hero" data-frames={JSON.stringify(contextFrames)}>
+  <div class="intro">
+    <h1 id="_top">Everything that matters, on one line</h1>
+    <p>ctxline sits under your Claude Code prompt and shows how full the context is, how much of your limits is left, and what the session costs.</p>
+    <div class="install" id="install"><Code code="npx ctxline-claude" lang="text" frame="none" /></div>
+    <p class="note">Then restart Claude Code. Works on macOS, Linux and Windows.</p>
+    <div class="actions">
+      <LinkButton href="/docs/install/">Read the docs</LinkButton>
+      <LinkButton href="https://github.com/MithunWijayasiri/ctxline-claude" variant="secondary">View on GitHub</LinkButton>
+    </div>
+  </div>
+
+  <div class="tower a-green">
+    <svg viewBox={VIEW_BOX} aria-hidden="true">
+      <defs>
+        <linearGradient id="face" x1="0" x2="1">
+          <stop offset="0" stop-color="#000" stop-opacity=".5" />
+          <stop offset=".32" stop-color="#000" stop-opacity=".28" />
+          <stop offset=".5" stop-color="#fff" stop-opacity=".3" />
+          <stop offset=".58" stop-color="#fff" stop-opacity="0" />
+          <stop offset=".78" stop-color="#fff" stop-opacity=".22" />
+          <stop offset="1" stop-color="#000" stop-opacity=".25" />
+        </linearGradient>
+      </defs>
+      {slabs.map(({ top, side, label }, i) => (
+        <g class:list={['slab', { lit: i < litSlabs }]} style={`--i:${i}`}>
+          <path class="side" d={side} />
+          <path class="sheen" d={side} fill="url(#face)" />
+          <path class="top" d={top} />
+          <text transform={label}>{i === litSlabs - 1 ? `C${START}` : ''}</text>
+          {i === SLABS - 1 && <><path class="bar-on" d={logoBar(0.28)} /><path class="bar-off" d={logoBar(0.55)} /></>}
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="session">
+    <div class="prompt" aria-hidden="true"><span>&gt;</span><i></i></div>
+    <p class="line" aria-label="Example statusline">
+      {segments.map((runs, i) => (
+        <Fragment>{i > 0 && <span class:list={['sep', { fold: i === 3 }]}> │ </span>}<span class:list={['segment', { context: i === 2 }]} set:html={runsToHtml(runs)} /></Fragment>
+      ))}
+    </p>
+    <label class="control">
+      <span>Drag to fill the context window</span>
+      <input type="range" min="0" max="100" value={START} />
+      <output>Green: plenty of room</output>
+    </label>
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!
+  const frames: { text: string; class: string }[] = JSON.parse(hero.dataset.frames!)
+  const input = hero.querySelector('input')!
+  const output = hero.querySelector('output')!
+  const context = hero.querySelector('.context')!
+  const tower = hero.querySelector('.tower')!
+  const slabs = [...hero.querySelectorAll('.slab')]
+
+  const MEANING: Record<string, string> = {
+    'a-green': 'Green: plenty of room',
+    'a-yellow': 'Yellow from 50%: over half used',
+    'a-orange': 'Orange from 65%: start wrapping up',
+    'a-red': 'Red from 80%: nearly full',
+  }
+
+  function show(used: number) {
+    const frame = frames[used]
+    const lit = [...frame.text].filter((char) => char === '█').length
+    const span = document.createElement('span')
+    span.className = frame.class
+    span.textContent = frame.text
+    context.replaceChildren(span)
+    tower.className = `tower ${frame.class}`
+    slabs.forEach((slab, i) => {
+      slab.classList.toggle('lit', i < lit)
+      slab.querySelector('text')!.textContent = i === lit - 1 ? `C${used}` : ''
+    })
+    output.textContent = MEANING[frame.class]
+    input.style.setProperty('--used', `${used}%`)
+  }
+
+  let intro = 0
+  input.addEventListener('input', () => {
+    cancelAnimationFrame(intro)
+    show(input.valueAsNumber)
+  })
+
+  // One fill on load, from an empty window to where a real session might be.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const target = input.valueAsNumber
+    const DELAY = 900
+    const DURATION = 1800
+    const start = performance.now()
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start - DELAY) / DURATION))
+      input.valueAsNumber = Math.round(target * (1 - (1 - t) ** 3))
+      show(input.valueAsNumber)
+      if (t < 1) intro = requestAnimationFrame(step)
+    }
+    intro = requestAnimationFrame(step)
+  }
+</script>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; min-height: min(calc(100svh - var(--sl-nav-height)), 56rem); border-bottom: 1px solid var(--rule); }
+  .intro { padding: 2.5rem var(--gutter); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  h1 { font-size: clamp(2.5rem, 4.6vw, 4.25rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; max-width: 11ch; color: var(--sl-color-white); text-wrap: balance; }
+  .intro p { margin-top: 1.25rem; max-width: 46ch; font-size: 1.125rem; line-height: 1.55; }
+  .install { width: min(100%, 24rem); margin-top: 1.75rem; font-size: 1rem; }
+  .intro .note { margin-top: 0.75rem; max-width: none; font-size: 0.875rem; color: var(--sl-color-gray-3); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+
+  .tower { display: grid; place-items: center; padding: 2rem var(--gutter); border-inline-start: 1px solid var(--rule); }
+  svg { width: min(100%, 23rem); max-height: 52svh; overflow: visible; }
+  .slab { animation: drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 90ms) backwards; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-60px); } }
+  .side { fill: #0c0b08; stroke: #39342a; transition: fill 0.35s, stroke 0.35s; }
+  .top { fill: #1b1813; stroke: #39342a; transition: stroke 0.35s; }
+  .sheen { opacity: 0; transition: opacity 0.35s; }
+  .lit .side { fill: currentColor; stroke: currentColor; }
+  .lit .top { stroke: currentColor; }
+  .lit .sheen { opacity: 1; }
+  text { font: 700 23px var(--sl-font-mono); fill: #171412; }
+  .bar-on { fill: var(--brand); }
+  .bar-off { fill: #4a4437; }
+
+  .session { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--rule); padding: 1.25rem var(--gutter) 1.5rem; background: #0f0d0b; font-family: var(--sl-font-mono); }
+  .prompt { display: flex; gap: 0.75rem; align-items: center; padding: 0.8rem 0; border-block: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); }
+  .prompt i { width: 0.55rem; height: 1.15rem; background: var(--sl-color-gray-2); animation: blink 1.1s steps(2, jump-none) infinite; }
+  @keyframes blink { to { opacity: 0; } }
+  .line { margin-top: 0.9rem; font-size: clamp(0.68rem, 1.28vw, 1.05rem); color: var(--sl-color-gray-1); }
+  .segment { white-space: pre; }
+  .sep { color: var(--sl-color-gray-4); white-space: pre-wrap; }
+  .control { display: grid; grid-template-columns: auto minmax(8rem, 22rem) 1fr; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.25rem; font-family: var(--__sl-font); font-size: 0.875rem; color: var(--sl-color-gray-2); }
+  input { accent-color: var(--brand); width: 100%; cursor: grab; }
+  output { color: var(--sl-color-gray-3); }
+
+  @media (max-width: 60rem) {
+    .hero { grid-template-columns: 1fr; }
+    .hero { grid-template-rows: none; min-height: 0; }
+    .tower { border: 0; padding-top: 0; }
+    svg { width: min(68%, 16rem); }
+    .control { grid-template-columns: 1fr; gap: 0.6rem; }
+  }
+  /* Where statusline.js itself wraps a narrow terminal: before the limits. */
+  @media (max-width: 40rem) {
+    .line { font-size: 2.6vw; }
+    .fold { display: block; height: 0; overflow: hidden; }
+  }
+</style>

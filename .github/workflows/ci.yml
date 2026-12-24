@@ -7,7 +7,6 @@ on:
       - 'bin/**'
       - 'test/**'
       - 'scripts/preview.js'
-      - 'docs/index.html'
       - 'package.json'
       - '.github/workflows/ci.yml'
   push:

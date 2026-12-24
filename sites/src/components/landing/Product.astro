@@ -1,0 +1,46 @@
+---
+import { LinkButton } from '@astrojs/starlight/components'
+
+interface Props {
+  id: string
+  title: string
+  summary: string
+  points: string[]
+  docs: string
+  docsLabel: string
+  backdrop?: string
+}
+
+const { id, title, summary, points, docs, docsLabel, backdrop } = Astro.props
+---
+
+<section class="product" id={id}>
+  <div class="text">
+    <h3>{title}</h3>
+    <p>{summary}</p>
+    <ul>{points.map((point) => <li><span set:html={point} /></li>)}</ul>
+    <LinkButton href={docs} variant="secondary">{docsLabel}</LinkButton>
+  </div>
+  <div class="visual">
+    {backdrop && <img src={`/assets/themes/${backdrop}.svg`} alt="" loading="lazy" />}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .product { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--rule); scroll-margin-top: 1.7rem; }
+  .text { padding: clamp(3rem, 6vw, 5.5rem) var(--gutter); }
+  .text p { margin-top: 1rem; max-width: 46ch; }
+  ul { list-style: none; padding: 0; margin: 1.75rem 0 2.25rem; display: grid; gap: 0.7rem; }
+  /* The bullet is a filled and an empty cell of the context bar. */
+  li { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; color: var(--sl-color-gray-1); }
+  li::before { content: ''; width: 0.8rem; height: 0.7rem; margin-top: 0.45rem; background: linear-gradient(90deg, var(--brand) 45%, transparent 45% 58%, var(--sl-color-gray-5) 58%); }
+  li :global(code) { font: 500 0.875em var(--sl-font-mono); background: var(--sl-color-gray-6); padding: 0.1em 0.4em; border-radius: 0.2rem; }
+  .visual { position: relative; display: grid; align-items: center; min-width: 0; min-height: 26rem; padding: clamp(1.25rem, 3vw, 3rem); border-inline-start: 1px solid var(--rule); overflow: hidden; background: #0d0b08; isolation: isolate; }
+  .visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+  @media (max-width: 60rem) {
+    .product { grid-template-columns: 1fr; }
+    .text { padding-bottom: 2.5rem; }
+    .visual { border-inline-start: 0; border-top: 1px solid var(--rule); min-height: 20rem; }
+  }
+</style>

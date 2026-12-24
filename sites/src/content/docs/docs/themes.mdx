@@ -1,0 +1,70 @@
+---
+title: Desktop themes
+description: Six looks for the Claude desktop app, switched with /ctxtheme.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components'
+
+`ctxline-desktop-themes` gives the desktop app new colors and a still background. Light and dark follow the app.
+
+![Four of the ctxline themes: Dusk, Ember, Contour and Phoenix](/assets/desktop-themes-preview.jpg)
+
+## Install
+
+<Steps>
+
+1. Add the marketplace. Skip this if you already did for another ctxline plugin.
+
+   ```text
+   /plugin marketplace add MithunWijayasiri/ctxline-claude
+   ```
+
+2. Install the plugin:
+
+   ```text
+   /plugin install ctxline-desktop-themes@ctxline
+   ```
+
+3. Start a new Code session. Themes don't show in Chat.
+
+</Steps>
+
+## Switch
+
+| Command | What it does |
+|---|---|
+| `/ctxtheme` | Lists the themes |
+| `/ctxtheme <style>` | Switches to `dusk` (default), `ember`, `contour`, `phoenix`, `mosaic` or `keys` |
+| `/ctxtheme off` | Goes back to the app's own look |
+
+Your pick carries over to new sessions.
+
+## Good to know
+
+- `/clear` removes the background for that session. A new session brings it back.
+- Only one theme plugin can be on at a time.
+- Permission prompts, the terminal pane and the Changes panel keep the app's look.
+
+## Update
+
+```sh
+claude plugin update ctxline-desktop-themes@ctxline
+```
+
+## Uninstall
+
+<Aside type="caution">
+  Turn the theme off first, or the app keeps its colors after the plugin is gone.
+</Aside>
+
+<Steps>
+
+1. In a desktop app Code session, not the terminal, run `/ctxtheme off`.
+
+2. Remove the plugin:
+
+   ```sh
+   claude plugin uninstall ctxline-desktop-themes@ctxline
+   ```
+
+</Steps>
