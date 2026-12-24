@@ -6,7 +6,6 @@ import { logoBar, slab, SLABS, VIEW_BOX } from '../../lib/tower'
 
 const START = 45
 const slabs = Array.from({ length: SLABS }, (_, i) => slab(i))
-const segments = heroSegments.slice(0, 6) // the task has its own place in "Nine signals"
 const litSlabs = Math.round((START / 100) * SLABS)
 ---
 
@@ -56,7 +55,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
       <i></i>
     </label>
     <p class="line" aria-label="Example statusline">
-      {segments.map((runs, i) => (
+      {heroSegments.map((runs, i) => (
         <Fragment>{i > 0 && <span class:list={['sep', { fold: i === 3 }]}> │ </span>}<span class:list={['segment', { context: i === 2 }]} set:html={runsToHtml(runs)} /></Fragment>
       ))}
     </p>
