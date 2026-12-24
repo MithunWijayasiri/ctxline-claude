@@ -1,0 +1,40 @@
+---
+// A plain pattern in the site's own browns, filling its container. Theme art (SceneArt) is only for showing the themes.
+interface Props {
+  pattern: 'arcs' | 'dots'
+}
+
+const { pattern } = Astro.props
+const ARCS = 26
+const arcs = Array.from({ length: ARCS }, (_, i) => {
+  const r = 40 + i * 34
+  return `M${400 - r} 640a${r} ${r} 0 0 1 ${2 * r} 0`
+})
+---
+
+<div class:list={['art', pattern]} aria-hidden="true">
+  {pattern === 'arcs' && (
+    <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMax slice">
+      {arcs.map((d, i) => <path class:list={{ major: i % 4 === 0 }} d={d} />)}
+    </svg>
+  )}
+</div>
+
+<style>
+  .art {
+    --line: color-mix(in srgb, var(--brand) 42%, var(--sl-color-gray-4));
+    --glow: radial-gradient(120% 90% at 80% 0%, color-mix(in srgb, var(--line) 12%, var(--sl-color-black)), var(--sl-color-black) 70%);
+    position: absolute; inset: 0; z-index: -1; background: var(--glow);
+  }
+  svg { display: block; width: 100%; height: 100%; }
+  path { fill: none; stroke: var(--line); stroke-opacity: 0.2; vector-effect: non-scaling-stroke; }
+  .major { stroke-opacity: 0.45; }
+  /* Every fourth dot is larger. Both grids are centered, so the large dots land on small ones. */
+  .dots {
+    --step: 1.5rem;
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--line) 75%, transparent) 1.75px, transparent 2.25px) center / calc(4 * var(--step)) calc(4 * var(--step)),
+      radial-gradient(circle, color-mix(in srgb, var(--line) 40%, transparent) 1px, transparent 1.5px) center / var(--step) var(--step),
+      var(--glow);
+  }
+</style>

@@ -10,7 +10,7 @@ import SessionDemo from '../components/landing/SessionDemo.astro'
 import Signals from '../components/landing/Signals.astro'
 import SiteFooter from '../components/landing/SiteFooter.astro'
 import ThemesDemo from '../components/landing/ThemesDemo.astro'
-import SceneArt from '../components/SceneArt.astro'
+import PlainArt from '../components/PlainArt.astro'
 
 const products = [
   { id: 'statusline', label: 'Statusline' },
@@ -43,7 +43,7 @@ const products = [
       ]}
       docs="/docs/install/"
       docsLabel="Install the statusline"
-      backdrop="ember"
+      backdrop
     >
       <SessionDemo />
     </Product>
@@ -59,7 +59,7 @@ const products = [
       ]}
       docs="/docs/subagents/"
       plugin={{ name: 'ctxline-agents', label: 'Add subagent rows' }}
-      backdrop="contour"
+      backdrop
     >
       <AgentsDemo />
     </Product>
@@ -75,7 +75,7 @@ const products = [
       ]}
       docs="/docs/desktop/"
       plugin={{ name: 'ctxline-desktop', label: 'Add it to the desktop app' }}
-      backdrop="mosaic"
+      backdrop
     >
       <DesktopDemo />
     </Product>
@@ -103,7 +103,7 @@ const products = [
     </section>
 
     <section class="closing">
-      <SceneArt id="dusk" />
+      <PlainArt pattern="arcs" />
       <h2>Put it under your prompt</h2>
       <div class="install"><Code code="npx ctxline-claude" lang="text" frame="none" /></div>
     </section>
@@ -138,7 +138,8 @@ const products = [
   .landing .facts h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
   .facts p { margin-top: 0.6rem; max-width: 34ch; }
   .closing { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; gap: 2rem; min-height: 28rem; padding: 4rem var(--gutter); text-align: center; border-bottom: 1px solid var(--rule); overflow: hidden; }
-  .closing :global(img) { object-position: bottom; }
+  /* Keeps the arcs out from behind the heading and the command. */
+  .closing :global(.arcs svg) { mask-image: radial-gradient(22rem 9rem, transparent 55%, #000); }
   .install { width: min(100%, 22rem); text-align: start; }
 
   @media (max-width: 60rem) {

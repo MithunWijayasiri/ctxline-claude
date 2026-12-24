@@ -1,7 +1,8 @@
 ---
-import { DEFAULT_STYLE, LOOKS, STYLE_IDS } from '../../../../desktop-themes/hooks/looks'
+import { LOOKS, STYLE_IDS, type StyleId } from '../../../../desktop-themes/hooks/looks'
 import SceneArt from '../SceneArt.astro'
 
+const FIRST_SHOWN: StyleId = 'contour'
 const looks = STYLE_IDS.map((id) => {
   const { dark, light } = LOOKS[id].colors.inputs as Record<'dark' | 'light', Record<string, string>>
   const accents = Object.entries({ dark, light })
@@ -13,7 +14,7 @@ const looks = STYLE_IDS.map((id) => {
 
 <div class="themes">
   {looks.map(({ id, name, accents }) => (
-    <div class="scene" role="tabpanel" id={`theme-${id}`} aria-labelledby={`theme-tab-${id}`} hidden={id !== DEFAULT_STYLE} style={accents}>
+    <div class="scene" role="tabpanel" id={`theme-${id}`} aria-labelledby={`theme-tab-${id}`} hidden={id !== FIRST_SHOWN} style={accents}>
       <SceneArt id={id} alt={`${name} background`} />
       <div class="chat" aria-hidden="true">
         <span class="message">Make the context bar turn red at 90%</span>
@@ -24,7 +25,7 @@ const looks = STYLE_IDS.map((id) => {
   ))}
   <div class="tabs" role="tablist" aria-label="Themes">
     {looks.map(({ id, name, accents }) => (
-      <button role="tab" id={`theme-tab-${id}`} aria-controls={`theme-${id}`} aria-selected={id === DEFAULT_STYLE ? 'true' : 'false'} tabindex={id === DEFAULT_STYLE ? 0 : -1} style={accents}>{name}</button>
+      <button role="tab" id={`theme-tab-${id}`} aria-controls={`theme-${id}`} aria-selected={id === FIRST_SHOWN ? 'true' : 'false'} tabindex={id === FIRST_SHOWN ? 0 : -1} style={accents}>{name}</button>
     ))}
   </div>
 </div>

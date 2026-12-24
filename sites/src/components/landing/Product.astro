@@ -1,6 +1,6 @@
 ---
 import { LinkButton } from '@astrojs/starlight/components'
-import SceneArt from '../SceneArt.astro'
+import PlainArt from '../PlainArt.astro'
 
 interface Props {
   id: string
@@ -11,7 +11,7 @@ interface Props {
   docsLabel?: string
   /** Plugin to install, with the label of its button. */
   plugin?: { name: string; label: string }
-  backdrop?: string
+  backdrop?: boolean
 }
 
 const { id, title, summary, points, docs, docsLabel = 'Read the docs', plugin, backdrop } = Astro.props
@@ -31,7 +31,7 @@ const install = plugin && `claude://code/new?q=${encodeURIComponent(`/plugin ins
     {plugin && <p class="hint">Opens the Claude desktop app with the install command typed in. Press Enter to run it.</p>}
   </div>
   <div class="visual">
-    {backdrop && <SceneArt id={backdrop} />}
+    {backdrop && <PlainArt pattern="dots" />}
     <slot />
   </div>
 </section>
