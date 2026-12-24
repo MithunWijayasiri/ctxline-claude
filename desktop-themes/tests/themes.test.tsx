@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
-import { LOOKS, STYLE_IDS } from '../hooks/looks'
-import { SCENE_ALT, SCENES } from '../hooks/scenes'
+import { ACCENTS, COLOR_IDS, LOOKS } from '../hooks/looks'
+import { BACKGROUND_IDS, scene, sceneId } from '../hooks/scenes'
 
 // Run with: claude plugin test ./desktop-themes
 // Nothing sits beneath the plugin in a test: each hook here stands for the
@@ -61,14 +61,25 @@ function engine(on: any, opts: { store?: boolean; notDrawn?: string; throws?: st
   return { commands, sets, clears: () => clears, store }
 }
 
-test('a first session sets Dusk, palette and its scene', async ($, on) => {
+const SCENES = COLOR_IDS.flatMap(color => BACKGROUND_IDS.map(background => ({ color, background })))
+
+// The engine stamps origin and presentation on a typed command; a test's call skips them.
+const runner = ($: any, command: string) => (args: string) => $.command.run({ command, args } as any)
+
+test('a first session sets Orange on Dots', async ($, on) => {
   const { sets } = engine(on)
 
   await $.session.start(START)
 
   expect(sets.length).toBe(1)
-  expect(sets[0].backdrop.scene).toBe('dusk')
-  expect(sets[0].colors.label).toBe('ctxline Dusk')
+  expect(sets[0].backdrop.scene).toBe('orange-dots')
+  expect(sets[0].colors.label).toBe('ctxline Orange')
+})
+
+test('no accent is used twice', async () => {
+  for (const mode of ['dark', 'light'] as const) {
+    expect(new Set(COLOR_IDS.map(id => ACCENTS[id][mode])).size).toBe(COLOR_IDS.length)
+  }
 })
 
 test('every palette is one Desktop paints', async () => {
@@ -90,25 +101,35 @@ const UNSAFE =
   /<script|javascript:|href=|<use\b|<image|<foreignObject|<iframe|<object|<embed|<a\b|@import|data:|\son\w+=|<!ENTITY|<!DOCTYPE|url\((?!#)/i
 
 test('every scene is self-contained and has no motion', async () => {
-  for (const id of STYLE_IDS) {
-    const svg = SCENES[id]
+  for (const { color, background } of SCENES) {
+    const svg = scene(color, background)
 
     expect(svg.match(UNSAFE)?.[0]).toBeUndefined()
-    expect(SCENE_ALT[id].length).toBeGreaterThan(20)
-
     expect(svg).not.toMatch(/animation|@keyframes|<animate|<set\b/)
   }
 })
 
-test('an unreadable store still sets Dusk', async ($, on) => {
+test('an unreadable store still sets the default', async ($, on) => {
   const { sets } = engine(on, { store: false })
 
   await $.session.start(START)
 
-  expect(sets[0]?.backdrop.scene).toBe('dusk')
+  expect(sets[0]?.backdrop.scene).toBe('orange-dots')
 })
 
-test('/ctxtheme is hidden from the menu in the terminal only', async ($, on) => {
+test('picks saved before 0.3: an old style becomes the default, off stays off', async ($, on) => {
+  const { sets, store } = engine(on)
+
+  store.set('style', 'dusk')
+  await $.session.start(START)
+  expect(sets.at(-1).backdrop.scene).toBe('orange-dots')
+
+  store.set('style', 'off')
+  await $.session.start(START)
+  expect(sets.length).toBe(1)
+})
+
+test('both commands are hidden from the menu in the terminal only', async ($, on) => {
   const { commands } = engine(on)
 
   await $.session.start({ ...START, surface: 'terminal' })
@@ -116,31 +137,31 @@ test('/ctxtheme is hidden from the menu in the terminal only', async ($, on) => 
   // Null: a session that draws nowhere yet, as under the SDK.
   await $.session.start({ ...START, surface: null })
 
-  expect(commands.map(c => c.isHidden)).toEqual([true, undefined, undefined])
+  for (const name of ['ctxtheme-accent', 'ctxtheme-bg']) {
+    expect(commands.filter(c => c.name === name).map(c => c.isHidden)).toEqual([true, undefined, undefined])
+  }
 })
 
-test('/ctxtheme switches, remembers, lists and turns off', async ($, on) => {
+test('/ctxtheme-accent switches the color, remembers, lists and turns off', async ($, on) => {
   const { sets, clears, store } = engine(on)
-
-  // The engine stamps origin and presentation on a typed command; a test's call skips them.
-  const run = (args: string) => $.command.run({ command: 'ctxtheme', args } as any)
+  const run = runner($, 'ctxtheme-accent')
 
   await $.session.start(START)
 
-  const ran = await run(' Ember ')
-  expect(ran.text).toContain('Switched to Ember')
-  expect(sets.at(-1).backdrop.scene).toBe('ember')
-  expect(store.get('style')).toBe('ember')
+  const ran = await run(' Blue ')
+  expect(ran.text).toContain('Switched to Blue')
+  expect(sets.at(-1).backdrop.scene).toBe('blue-dots')
+  expect(store.get('style')).toBe('blue')
 
   await $.session.start(START)
-  expect(sets.at(-1).backdrop.scene).toBe('ember')
+  expect(sets.at(-1).backdrop.scene).toBe('blue-dots')
 
   const list = await run('')
-  expect(list.text).toContain('Current theme: **Ember**')
-  expect(list.text).toContain('- `ember` (current): ')
+  expect(list.text).toContain('Current theme: **Blue** on Dots')
+  expect(list.text).toContain('- `blue` (current)')
 
   const bad = await run('neon')
-  expect(bad.text).toContain('No style called')
+  expect(bad.text).toContain('No color called')
 
   const off = await run('off')
   expect(off.text).toContain('off')
@@ -151,84 +172,115 @@ test('/ctxtheme switches, remembers, lists and turns off', async ($, on) => {
   expect(sets.length).toBe(before)
 })
 
-test('/ctxtheme lists the style on screen when it could not be saved', async ($, on) => {
+test('/ctxtheme-bg switches the background and keeps the color', async ($, on) => {
+  const { sets, store } = engine(on)
+  const run = runner($, 'ctxtheme-bg')
+
+  await $.session.start(START)
+  await runner($, 'ctxtheme-accent')('teal')
+
+  const ran = await run(' Contour ')
+  expect(ran.text).toContain('Switched to Contour')
+  expect(sets.at(-1).backdrop.scene).toBe('teal-contour')
+  expect(store.get('background')).toBe('contour')
+
+  await runner($, 'ctxtheme-accent')('pink')
+  expect(sets.at(-1).backdrop.scene).toBe('pink-contour')
+
+  await $.session.start(START)
+  expect(sets.at(-1).backdrop.scene).toBe('pink-contour')
+
+  const list = await run('')
+  expect(list.text).toContain('Current background: **Contour**')
+  expect(list.text).toContain('- `contour` (current): ')
+
+  expect((await run('stars')).text).toContain('No background called')
+})
+
+test('/ctxtheme-bg while themes are off is kept for the next color', async ($, on) => {
+  const { sets } = engine(on)
+
+  await $.session.start(START)
+  await runner($, 'ctxtheme-accent')('off')
+  const before = sets.length
+
+  const ran = await runner($, 'ctxtheme-bg')('ember')
+  expect(ran.text).toContain('Themes are off')
+  expect(sets.length).toBe(before)
+
+  await runner($, 'ctxtheme-accent')('green')
+  expect(sets.at(-1).backdrop.scene).toBe('green-ember')
+})
+
+test('the lists show what is on screen when it could not be saved', async ($, on) => {
   const { clears } = engine(on, { store: false })
-  const run = (args: string) => $.command.run({ command: 'ctxtheme', args } as any)
+  const run = runner($, 'ctxtheme-accent')
 
   await $.session.start(START)
 
-  const ran = await run('ember')
-  expect(ran.text).toContain('It couldn’t be saved')
+  expect((await run('purple')).text).toContain('It couldn’t be saved')
+  expect((await runner($, 'ctxtheme-bg')('contour')).text).toContain('It couldn’t be saved')
+  expect((await run('')).text).toContain('Current theme: **Purple** on Contour')
 
-  const list = await run('')
-  expect(list.text).toContain('Current theme: **Ember**')
-
-  const off = await run('off')
-  expect(off.text).toContain('It couldn’t be saved')
+  expect((await run('off')).text).toContain('It couldn’t be saved')
   expect(clears()).toBe(1)
   expect((await run('')).text).toContain('Current theme: **off**')
 })
 
-test('/ctxtheme says why when nothing draws the theme yet', async ($, on) => {
+test('both commands say why when nothing draws the theme yet', async ($, on) => {
   // No client that draws themes is attached, as in a terminal-only session.
   const { store } = engine(on, { notDrawn: 'no desktop client attached' })
-  const run = (args: string) => $.command.run({ command: 'ctxtheme', args } as any)
 
   await $.session.start(START)
 
-  const ran = await run('phoenix')
-  expect(ran.text).toContain('Switched to Phoenix, but nothing shows it here yet')
-  expect(ran.text).toContain('no desktop client attached')
-  expect(store.get('style')).toBe('phoenix')
+  const color = await runner($, 'ctxtheme-accent')('yellow')
+  expect(color.text).toContain('Switched to Yellow, but nothing shows it here yet: no desktop client attached')
+  expect(store.get('style')).toBe('yellow')
+
+  const background = await runner($, 'ctxtheme-bg')('contour')
+  expect(background.text).toContain('Switched to Contour, but nothing shows it here yet: no desktop client attached')
+  expect(store.get('background')).toBe('contour')
 })
 
-test('/ctxtheme keeps the pick where the theme call throws', async ($, on) => {
+test('/ctxtheme-accent keeps the pick where the theme call throws', async ($, on) => {
   const { store } = engine(on, { throws: 'no themes in this window' })
-  const run = (args: string) => $.command.run({ command: 'ctxtheme', args } as any)
+  const run = runner($, 'ctxtheme-accent')
 
   await $.session.start(START)
 
-  const ran = await run('contour')
-  expect(ran.text).toContain('Switched to Contour, but nothing shows it here yet')
-  expect(store.get('style')).toBe('contour')
-  expect((await run('')).text).toContain('Current theme: **Contour**')
+  const ran = await run('blue')
+  expect(ran.text).toContain('Switched to Blue, but nothing shows it here yet')
+  expect(store.get('style')).toBe('blue')
+  expect((await run('')).text).toContain('Current theme: **Blue**')
 
   const off = await run('off')
   expect(off.text).toContain('ctxline themes off')
   expect(store.get('style')).toBe('off')
 })
 
-test('the backdrop draws each scene and leaves other plugins alone', async ($, on) => {
+test('the backdrop draws each scene and leaves others alone', async ($, on) => {
   on('ui.render', ($: any, e: any) => {
     const { Text } = $.ui.resolve(e)
 
     return <Text>engine</Text>
   })
+  const mount = (props: { scene: string; plugin: string }) =>
+    $.ui.mount({ plugin: PLUGIN, surface: 'desktop', component: 'Backdrop', requestId: 'r1', props: { ...props, glass: false } } as any)
 
-  for (const scene of STYLE_IDS) {
-    const ui = await $.ui.mount({
-      plugin: PLUGIN,
-      surface: 'desktop',
-      component: 'Backdrop',
-      requestId: 'r1',
-      props: { scene, plugin: PLUGIN, glass: false },
-    } as any)
+  for (const { color, background } of SCENES) {
+    const ui = await mount({ scene: sceneId(color, background), plugin: PLUGIN })
     const svg: any = await ui.find({ type: 'Svg' } as any)
 
-    expect(svg?.props.source.startsWith('<svg')).toBe(true)
+    expect(svg?.props.source).toBe(scene(color, background))
     expect(svg?.props.source.length).toBeLessThan(131072)
-    expect(svg?.props.alt).toBe(SCENE_ALT[scene])
+    expect(svg?.props.alt).toContain(color)
     await ui.unmount()
   }
 
-  const other = await $.ui.mount({
-    plugin: PLUGIN,
-    surface: 'desktop',
-    component: 'Backdrop',
-    requestId: 'r2',
-    props: { scene: 'dusk', plugin: 'someone-else', glass: false },
-  } as any)
+  for (const props of [{ scene: 'orange-dots', plugin: 'someone-else' }, { scene: 'dusk', plugin: PLUGIN }]) {
+    const other = await mount(props)
 
-  expect((await other.find({ type: 'Text', text: /engine/ } as any))?.text).toBe('engine')
-  await other.unmount()
+    expect((await other.find({ type: 'Text', text: /engine/ } as any))?.text).toBe('engine')
+    await other.unmount()
+  }
 })
