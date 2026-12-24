@@ -36,18 +36,25 @@ const litSlabs = Math.round((START / 100) * SLABS)
       </defs>
       {slabs.map(({ top, side, label }, i) => (
         <g class:list={['slab', { lit: i < litSlabs }]} style={`--i:${i}`}>
-          <path class="side" d={side} />
-          <path class="sheen" d={side} fill="url(#face)" />
-          <path class="top" d={top} />
-          <text transform={label}>{i === litSlabs - 1 ? `C${START}` : ''}</text>
-          {i === SLABS - 1 && <><path class="bar-on" d={logoBar(0.28)} /><path class="bar-off" d={logoBar(0.55)} /></>}
+          <g class="float">
+            <path class="side" d={side} />
+            <path class="sheen" d={side} fill="url(#face)" />
+            <path class="pulse" d={side} />
+            <path class="top" d={top} />
+            <text transform={label}>{i === litSlabs - 1 ? `C${START}` : ''}</text>
+            {i === SLABS - 1 && <><path class="bar-on" d={logoBar(0.28)} /><path class="bar-off" d={logoBar(0.55)} /></>}
+          </g>
         </g>
       ))}
     </svg>
   </div>
 
   <div class="session">
-    <div class="prompt" aria-hidden="true"><span>&gt;</span><i></i></div>
+    <label class="prompt">
+      <span aria-hidden="true">&gt;</span>
+      <input type="text" maxlength="60" placeholder="Type something" aria-label="Example prompt" autocomplete="off" spellcheck="false" />
+      <i></i>
+    </label>
     <p class="line" aria-label="Example statusline">
       {segments.map((runs, i) => (
         <Fragment>{i > 0 && <span class:list={['sep', { fold: i === 3 }]}> │ </span>}<span class:list={['segment', { context: i === 2 }]} set:html={runsToHtml(runs)} /></Fragment>
@@ -55,7 +62,11 @@ const litSlabs = Math.round((START / 100) * SLABS)
     </p>
     <label class="control">
       <span>Drag to fill the context window</span>
-      <input type="range" min="0" max="100" value={START} />
+      <span class="slider" style={`--used:${START}%`}>
+        <input type="range" min="0" max="100" value={START} />
+        <span class="zones" aria-hidden="true"><i class="a-green reached"></i><i class="a-yellow"></i><i class="a-orange"></i><i class="a-red"></i></span>
+        <b aria-hidden="true">{START}%</b>
+      </span>
       <output>Green: plenty of room</output>
     </label>
   </div>
@@ -64,8 +75,11 @@ const litSlabs = Math.round((START / 100) * SLABS)
 <script>
   const hero = document.querySelector<HTMLElement>('.hero')!
   const frames: { text: string; class: string }[] = JSON.parse(hero.dataset.frames!)
-  const input = hero.querySelector('input')!
+  const input = hero.querySelector<HTMLInputElement>('.control input')!
   const output = hero.querySelector('output')!
+  const slider = hero.querySelector<HTMLElement>('.slider')!
+  const readout = slider.querySelector('b')!
+  const zones = [...slider.querySelectorAll('.zones i')]
   const context = hero.querySelector('.context')!
   const tower = hero.querySelector('.tower')!
   const slabs = [...hero.querySelectorAll('.slab')]
@@ -90,13 +104,22 @@ const litSlabs = Math.round((START / 100) * SLABS)
       slab.querySelector('text')!.textContent = i === lit - 1 ? `C${used}` : ''
     })
     output.textContent = MEANING[frame.class]
+    slider.style.setProperty('--used', `${used}%`)
+    readout.textContent = `${used}%`
+    const zone = Object.keys(MEANING).indexOf(frame.class)
+    zones.forEach((element, i) => element.classList.toggle('reached', i <= zone))
   }
 
   let intro = 0
-  input.addEventListener('input', () => {
+  function fill(used: number) {
     cancelAnimationFrame(intro)
-    show(input.valueAsNumber)
-  })
+    input.valueAsNumber = used
+    show(used)
+  }
+  input.addEventListener('input', () => fill(input.valueAsNumber))
+  slabs.forEach((slab, i) => slab.addEventListener('click', () => fill(Math.round(((i + 1) / slabs.length) * 100))))
+  const prompt = hero.querySelector<HTMLInputElement>('.prompt input')!
+  prompt.addEventListener('input', () => fill(Math.round((prompt.value.length / prompt.maxLength) * 100)))
 
   // One fill on load, from an empty window to where a real session might be.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -126,6 +149,14 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .tower { display: grid; place-items: center; padding: 2rem var(--gutter); }
   svg { width: min(100%, 23rem); max-height: 52svh; overflow: visible; }
   .slab { animation: drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 90ms) backwards; }
+  .slab { cursor: pointer; }
+  .float { animation: float 3.2s ease-in-out calc(1.2s + var(--i) * 0.22s) infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .pulse { fill: #fff; opacity: 0; }
+  .lit .pulse { animation: climb 2.4s linear calc(var(--i) * 0.2s) infinite; }
+  @keyframes climb { 0%, 30%, 100% { opacity: 0; } 12% { opacity: 0.55; } }
+  .a-red svg { animation: tremble 0.28s linear infinite; }
+  @keyframes tremble { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
   @keyframes drop { from { opacity: 0; transform: translateY(-60px); } }
   .side { fill: var(--slab-side); stroke: var(--slab-edge); transition: fill 0.35s, stroke 0.35s; }
   .top { fill: var(--slab-top); stroke: var(--slab-edge); transition: stroke 0.35s; }
@@ -134,18 +165,42 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .lit .top { stroke: currentColor; }
   .lit .sheen { opacity: 1; }
   text { font: 700 23px var(--sl-font-mono); fill: #171412; }
+  /* The logo's bars trade colors, one lit at a time. */
+  .bar-on, .bar-off { fill: var(--slab-mark); animation: light 2.4s infinite; }
   .bar-on { fill: var(--brand); }
-  .bar-off { fill: var(--slab-mark); }
+  .bar-off { animation-delay: -1.2s; }
+  @keyframes light {
+    0%, 44% { fill: var(--brand); }
+    50%, 94% { fill: var(--slab-mark); }
+    100% { fill: var(--brand); }
+  }
 
   .session { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--rule); padding: 1.25rem var(--gutter) 1.5rem; background: var(--terminal); font-family: var(--sl-font-mono); }
-  .prompt { display: flex; gap: 0.75rem; align-items: center; padding: 0.8rem 0; border-block: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); }
-  .prompt i { width: 0.55rem; height: 1.15rem; background: var(--sl-color-gray-2); animation: blink 1.1s steps(2, jump-none) infinite; }
+  .prompt { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; align-items: center; padding: 0.8rem 0; border-block: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); cursor: text; transition: border-color 0.2s; }
+  .prompt:focus-within { border-color: var(--sl-color-gray-3); }
+  .prompt input { min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--sl-color-white); caret-color: var(--sl-color-gray-2); caret-shape: block; grid-area: 1 / 2; }
+  .prompt input::placeholder { color: var(--sl-color-gray-4); opacity: 1; }
+  /* Stands in for the caret until the field has focus or text. */
+  .prompt i { grid-area: 1 / 2; width: 0.55rem; height: 1.15rem; background: var(--sl-color-gray-2); animation: blink 1.1s steps(2, jump-none) infinite; pointer-events: none; }
+  .prompt input:not(:focus):placeholder-shown { text-indent: 1.1rem; }
+  .prompt input:is(:focus, :not(:placeholder-shown)) + i { display: none; }
   @keyframes blink { to { opacity: 0; } }
   .line { margin-top: 0.9rem; font-size: clamp(0.68rem, 1.28vw, 1.05rem); color: var(--sl-color-gray-1); }
   .segment { white-space: pre; }
   .sep { color: var(--sl-color-gray-4); white-space: pre-wrap; }
   .control { display: grid; grid-template-columns: auto minmax(8rem, 22rem) 1fr; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.25rem; font-family: var(--__sl-font); font-size: 0.875rem; color: var(--sl-color-gray-2); }
-  input { accent-color: var(--sl-color-accent); width: 100%; cursor: grab; }
+  /* The real range input sits invisible on top; its thumb is as wide as the readout, so the two line up. */
+  .slider { --thumb: 3rem; position: relative; display: grid; align-items: center; height: 1.75rem; }
+  .slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; appearance: none; }
+  .slider input:active { cursor: grabbing; }
+  .slider input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 1.75rem; }
+  .slider input::-moz-range-thumb { width: var(--thumb); height: 1.75rem; border: 0; }
+  .zones { display: grid; grid-template-columns: 50fr 15fr 15fr 20fr; gap: 3px; margin-inline: calc(var(--thumb) / 2); pointer-events: none; }
+  .zones i { height: 4px; border-radius: 2px; background: currentColor; opacity: 0.25; transition: opacity 0.3s; }
+  .zones .reached { opacity: 1; }
+  .slider b { position: absolute; left: var(--used); translate: calc(-1 * var(--used)); width: var(--thumb); padding: 0.2rem 0; border-radius: 1rem; background: var(--sl-color-white); color: var(--sl-color-black); font: 600 0.75rem / 1.3 var(--sl-font-mono); text-align: center; pointer-events: none; transition: scale 0.15s; }
+  .slider:hover b { scale: 1.08; }
+  .slider input:focus-visible ~ b { outline: 2px solid var(--brand); outline-offset: 2px; }
   output { color: var(--sl-color-gray-3); }
 
   @media (max-width: 60rem) {
