@@ -11,20 +11,39 @@ const scenes = [
   { name: 'Fresh start', scene: { used: 6, hours: [3, '4h52m'], week: [31, '2d13h'], cost: 0.42 } },
   { name: 'Halfway', scene: { used: 52, hours: [38, '3h05m'], week: [36, '2d11h'], cost: 9.8 } },
   { name: 'Nearly full', scene: { used: 86, hours: [92, '1h12m'], week: [44, '2d9h'], cost: 31.07 } },
-  { name: 'Just updated', scene: { used: 12, hours: [8, '4h31m'], week: [45, '2d8h'], cost: 1.15, updated: { from: '1.7.7', to: version } } },
+  {
+    name: 'Just updated',
+    scene: { used: 12, hours: [8, '4h31m'], week: [45, '2d8h'], cost: 1.15, updated: { from: '1.7.7', to: version } },
+  },
 ] satisfies { name: string; scene: Parameters<typeof renderScene>[0] }[]
 ---
 
 <div class="demo">
   <div class="tabs" role="tablist" aria-label="Moments in a session">
     {scenes.map(({ name }, i) => (
-      <button role="tab" id={`scene-tab-${i}`} aria-controls={`scene-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{name}</button>
+      <button
+        role="tab"
+        id={`scene-tab-${i}`}
+        aria-controls={`scene-${i}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+      >
+        {name}
+      </button>
     ))}
   </div>
   <div class="screen">
-    <div class="prompt" aria-hidden="true">&gt;</div>
+    <div class="prompt" aria-hidden="true">
+      &gt;
+    </div>
     {scenes.map(({ scene }, i) => (
-      <pre role="tabpanel" id={`scene-${i}`} aria-labelledby={`scene-tab-${i}`} hidden={i !== 0} set:html={ansiToHtml(renderScene({ ...scene, columns }))} />
+      <pre
+        role="tabpanel"
+        id={`scene-${i}`}
+        aria-labelledby={`scene-tab-${i}`}
+        hidden={i !== 0}
+        set:html={ansiToHtml(renderScene({ ...scene, columns }))}
+      />
     ))}
   </div>
 </div>
@@ -36,7 +55,12 @@ const scenes = [
   const tabs = [...demo.querySelectorAll<HTMLElement>('[role=tab]')]
   let isVisible = false
   setUpTabs(demo.querySelector('.tabs')!)
-  new IntersectionObserver(([entry]) => { isVisible = entry.isIntersecting }, { threshold: 0.5 }).observe(demo)
+  new IntersectionObserver(
+    ([entry]) => {
+      isVisible = entry.isIntersecting
+    },
+    { threshold: 0.5 },
+  ).observe(demo)
 
   // Steps through the session by itself until the visitor picks a moment.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -45,22 +69,78 @@ const scenes = [
       const current = tabs.findIndex((tab) => tab.ariaSelected === 'true')
       tabs[(current + 1) % tabs.length].click()
     }, 3200)
-    const stop = (event: Event) => { if (event.isTrusted) clearInterval(timer) }
+    const stop = (event: Event) => {
+      if (event.isTrusted) clearInterval(timer)
+    }
     for (const type of ['pointerdown', 'keydown', 'focusin']) demo.addEventListener(type, stop)
   }
 </script>
 
 <style>
-  .demo { min-width: 0; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; overflow: hidden; background: var(--terminal); box-shadow: 0 2rem 4rem -1rem var(--shadow); }
-  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--sl-color-gray-5); }
-  button { flex: 1; padding: 0.7rem 0.9rem; border: 0; background: none; color: var(--sl-color-gray-3); font: 500 0.8125rem var(--__sl-font); white-space: nowrap; cursor: pointer; }
-  button:hover { color: var(--sl-color-white); }
-  button[aria-selected='true'] { color: var(--sl-color-white); box-shadow: inset 0 -2px var(--brand); }
-  button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-  .screen { padding: 1.25rem; font-family: var(--sl-font-mono); }
-  .prompt { padding: 0.7rem 0; border-block: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); }
-  pre { height: 6em; margin: 0.9rem 0 0; font: 400 clamp(0.62rem, 1vw, 0.85rem) / 1.8 var(--sl-font-mono); color: var(--sl-color-gray-1); overflow-x: auto; scrollbar-width: none; animation: settle 0.4s; }
-  pre[hidden] { display: none; }
-  @keyframes settle { from { opacity: 0; } }
-  @media (max-width: 60rem) { pre { font-size: clamp(0.6rem, 2.6vw, 0.85rem); } }
+  .demo {
+    min-width: 0;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: var(--terminal);
+    box-shadow: 0 2rem 4rem -1rem var(--shadow);
+  }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  button {
+    flex: 1;
+    padding: 0.7rem 0.9rem;
+    border: 0;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font: 500 0.8125rem var(--__sl-font);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--sl-color-white);
+  }
+  button[aria-selected='true'] {
+    color: var(--sl-color-white);
+    box-shadow: inset 0 -2px var(--brand);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
+  .screen {
+    padding: 1.25rem;
+    font-family: var(--sl-font-mono);
+  }
+  .prompt {
+    padding: 0.7rem 0;
+    border-block: 1px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-3);
+  }
+  pre {
+    height: 6em;
+    margin: 0.9rem 0 0;
+    font: 400 clamp(0.62rem, 1vw, 0.85rem) / 1.8 var(--sl-font-mono);
+    color: var(--sl-color-gray-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+    animation: settle 0.4s;
+  }
+  pre[hidden] {
+    display: none;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (max-width: 60rem) {
+    pre {
+      font-size: clamp(0.6rem, 2.6vw, 0.85rem);
+    }
+  }
 </style>

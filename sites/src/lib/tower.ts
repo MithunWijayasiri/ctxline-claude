@@ -55,6 +55,11 @@ export function slab(index: number) {
 
 /** The logo's two bars, lying on the top face. */
 export function logoBar(x: number): string {
-  const corners: Point[] = [[x, 0.3], [x + 0.17, 0.3], [x + 0.17, 0.7], [x, 0.7]]
+  const corners: Point[] = [
+    [x, 0.3],
+    [x + 0.17, 0.3],
+    [x + 0.17, 0.7],
+    [x, 0.7],
+  ]
   return toPath(corners.map((point) => project(point)))
 }

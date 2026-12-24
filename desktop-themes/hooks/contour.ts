@@ -69,7 +69,7 @@ function trace(level: number): Point[][] {
 
   return starts.flatMap(start => {
     const line: Point[] = []
-    for (let edge: string | undefined = start; edge !== undefined && next.has(edge); ) {
+    for (let edge: string | undefined = start; edge !== undefined && next.has(edge);) {
       const to: string = next.get(edge)!
       next.delete(edge)
       line.push(points.get(edge)!)
@@ -110,19 +110,28 @@ function toPath(line: Point[]): string {
   if (isRing) {
     middles.push(middles[0]!)
   }
-  const curve = controls.map((control, i) =>
-    i === 0 ? `q${move(middles[0]!, control)} ${move(middles[0]!, middles[1]!)}` : `t${move(middles[i]!, middles[i + 1]!)}`,
-  ).join('')
+  const curve = controls
+    .map((control, i) =>
+      i === 0
+        ? `q${move(middles[0]!, control)} ${move(middles[0]!, middles[1]!)}`
+        : `t${move(middles[i]!, middles[i + 1]!)}`,
+    )
+    .join('')
 
-  return isRing ? `M${middles[0]!.join(' ')}${curve}` : `M${first.join(' ')}L${middles[0]!.join(' ')}${curve}L${last.join(' ')}`
+  return isRing
+    ? `M${middles[0]!.join(' ')}${curve}`
+    : `M${first.join(' ')}L${middles[0]!.join(' ')}${curve}L${last.join(' ')}`
 }
 
 const levels = Array.from({ length: LEVELS }, (_, i) =>
-  trace(LOWEST + i * LEVEL_GAP).flatMap(line => {
-    const thinned = thin(line)
+  trace(LOWEST + i * LEVEL_GAP)
+    .flatMap(line => {
+      const thinned = thin(line)
 
-    return thinned === undefined ? [] : [toPath(thinned)]
-  }).join(''))
+      return thinned === undefined ? [] : [toPath(thinned)]
+    })
+    .join(''),
+)
 
 /** SVG path data: every fourth height is a bright line. */
 export const CONTOUR = {

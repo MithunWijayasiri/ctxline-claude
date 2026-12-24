@@ -29,83 +29,95 @@ const products = [
       <h2>One line in the terminal, and three plugins if you want more</h2>
       <p>Each part installs on its own. Start with the statusline.</p>
     </header>
-    <div>{/* Keeps the sticky nav within the products. */}
-    <ProductNav items={products} />
+    <div>
+      {/* Keeps the sticky nav within the products. */}
+      <ProductNav items={products} />
 
-    <Product
-      id="statusline"
-      title="Statusline"
-      summary="One command sets it up. After that it changes color as you get close to a limit, so you notice in time."
-      points={[
-        'Wraps to two lines when the terminal is narrow',
-        'Updates itself, and tells you when it did',
-        'Hide any extra with <code>CTXLINE_DISABLE</code>',
-      ]}
-      docs="/docs/install/"
-      docsLabel="Install the statusline"
-      backdrop
-    >
-      <SessionDemo />
-    </Product>
+      <Product
+        id="statusline"
+        title="Statusline"
+        summary="One command sets it up. After that it changes color as you get close to a limit, so you notice in time."
+        points={[
+          'Wraps to two lines when the terminal is narrow',
+          'Updates itself, and tells you when it did',
+          'Hide any extra with <code>CTXLINE_DISABLE</code>',
+        ]}
+        docs="/docs/install/"
+        docsLabel="Install the statusline"
+        backdrop
+      >
+        <SessionDemo />
+      </Product>
 
-    <Product
-      id="subagents"
-      title="Subagent rows"
-      summary="When Claude hands work to subagents, each one gets its own row, so you can see which is busy and which is running out of room."
-      points={[
-        'Name, model, context bar and elapsed time',
-        'Effort shows when a subagent sets its own',
-        'Needs Claude Code v2.1.326 or later',
-      ]}
-      docs="/docs/subagents/"
-      plugin={{ name: 'ctxline-agents', label: 'Add subagent rows' }}
-      backdrop
-    >
-      <AgentsDemo />
-    </Product>
+      <Product
+        id="subagents"
+        title="Subagent rows"
+        summary="When Claude hands work to subagents, each one gets its own row, so you can see which is busy and which is running out of room."
+        points={[
+          'Name, model, context bar and elapsed time',
+          'Effort shows when a subagent sets its own',
+          'Needs Claude Code v2.1.326 or later',
+        ]}
+        docs="/docs/subagents/"
+        plugin={{ name: 'ctxline-agents', label: 'Add subagent rows' }}
+        backdrop
+      >
+        <AgentsDemo />
+      </Product>
 
-    <Product
-      id="desktop"
-      title="Claude desktop app"
-      summary="The Code tab can't run statusline scripts, so this plugin draws the same numbers above the prompt. A small pet acts out what Claude is doing."
-      points={[
-        'The tool Claude is running, and for how long',
-        'Cache hit rate, context tokens and usage limits',
-        'A thin line that fills up with the context',
-      ]}
-      docs="/docs/desktop/"
-      plugin={{ name: 'ctxline-desktop', label: 'Add it to the desktop app' }}
-      backdrop
-    >
-      <DesktopDemo />
-    </Product>
+      <Product
+        id="desktop"
+        title="Claude desktop app"
+        summary="The Code tab can't run statusline scripts, so this plugin draws the same numbers above the prompt. A small pet acts out what Claude is doing."
+        points={[
+          'The tool Claude is running, and for how long',
+          'Cache hit rate, context tokens and usage limits',
+          'A thin line that fills up with the context',
+        ]}
+        docs="/docs/desktop/"
+        plugin={{ name: 'ctxline-desktop', label: 'Add it to the desktop app' }}
+        backdrop
+      >
+        <DesktopDemo />
+      </Product>
 
-    <Product
-      id="themes"
-      title="Desktop themes"
-      summary="Seven accent colors and three quiet backgrounds for the desktop app, in any mix. Pick one of each here to try them."
-      points={[
-        'Switch any time with <code>/ctxtheme-accent</code> and <code>/ctxtheme-bg</code>',
-        'Light and dark versions follow the app',
-        'No motion, so it stays easy on your laptop',
-      ]}
-      docs="/docs/themes/"
-      plugin={{ name: 'ctxline-desktop-themes', label: 'Install the themes' }}
-    >
-      <ThemesDemo />
-    </Product>
+      <Product
+        id="themes"
+        title="Desktop themes"
+        summary="Seven accent colors and three quiet backgrounds for the desktop app, in any mix. Pick one of each here to try them."
+        points={[
+          'Switch any time with <code>/ctxtheme-accent</code> and <code>/ctxtheme-bg</code>',
+          'Light and dark versions follow the app',
+          'No motion, so it stays easy on your laptop',
+        ]}
+        docs="/docs/themes/"
+        plugin={{ name: 'ctxline-desktop-themes', label: 'Install the themes' }}
+      >
+        <ThemesDemo />
+      </Product>
     </div>
 
     <section class="facts">
-      <div><h3>Uses no tokens</h3><p>Claude Code draws the line on your machine. The model never sees it.</p></div>
-      <div><h3>Always prints something</h3><p>If a source is slow or missing, you get cached or partial output, never a blank line or an error.</p></div>
-      <div><h3>One small script</h3><p>A single Node file with no dependencies. You can read all of it on GitHub.</p></div>
+      <div>
+        <h3>Uses no tokens</h3>
+        <p>Claude Code draws the line on your machine. The model never sees it.</p>
+      </div>
+      <div>
+        <h3>Always prints something</h3>
+        <p>If a source is slow or missing, you get cached or partial output, never a blank line or an error.</p>
+      </div>
+      <div>
+        <h3>One small script</h3>
+        <p>A single Node file with no dependencies. You can read all of it on GitHub.</p>
+      </div>
     </section>
 
     <section class="closing">
       <PlainArt pattern="arcs" />
       <h2>Put it under your prompt</h2>
-      <div class="install"><Code code="npx ctxline-claude" lang="text" frame="none" /></div>
+      <div class="install">
+        <Code code="npx ctxline-claude" lang="text" frame="none" />
+      </div>
     </section>
 
     <SiteFooter />
@@ -122,32 +134,105 @@ const products = [
     color: var(--sl-color-gray-2);
     line-height: 1.6;
   }
-  .landing :global(:is(h2, h3)) { color: var(--sl-color-white); font-weight: 500; line-height: 1.12; text-wrap: balance; }
-  .landing :global(h3) { font-size: clamp(1.5rem, 2.4vw, 2rem); letter-spacing: -0.03em; }
-  .landing :global(:is(.signals header, .lead, .closing) h2) { font-size: clamp(2rem, 3.8vw, 3.25rem); letter-spacing: -0.04em; max-width: 20ch; }
-  .landing :global(:is(.signals header, .lead) p) { margin-top: 1rem; max-width: 50ch; font-size: 1.0625rem; }
-  .landing :global(.sl-link-button) { margin: 0; border-radius: 0.375rem; padding: 0.7rem 1.1rem; font-weight: 500; }
-  .landing :global(.sl-link-button.primary) { background: var(--brand); border-color: var(--brand); color: #171412; }
-  .landing :global(.sl-link-button.secondary) { border-color: var(--sl-color-gray-4); }
-  .landing :global(.sl-link-button.secondary:hover) { border-color: var(--brand); }
+  .landing :global(:is(h2, h3)) {
+    color: var(--sl-color-white);
+    font-weight: 500;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .landing :global(h3) {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+  .landing :global(:is(.signals header, .lead, .closing) h2) {
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    letter-spacing: -0.04em;
+    max-width: 20ch;
+  }
+  .landing :global(:is(.signals header, .lead) p) {
+    margin-top: 1rem;
+    max-width: 50ch;
+    font-size: 1.0625rem;
+  }
+  .landing :global(.sl-link-button) {
+    margin: 0;
+    border-radius: 0.375rem;
+    padding: 0.7rem 1.1rem;
+    font-weight: 500;
+  }
+  .landing :global(.sl-link-button.primary) {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #171412;
+  }
+  .landing :global(.sl-link-button.secondary) {
+    border-color: var(--sl-color-gray-4);
+  }
+  .landing :global(.sl-link-button.secondary:hover) {
+    border-color: var(--brand);
+  }
 
-  .lead { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 3.5rem; border-top: 1px solid var(--rule); }
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--rule); }
-  .facts div { padding: 3rem var(--gutter); }
-  .facts div + div { border-inline-start: 1px solid var(--rule); }
-  .landing .facts h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
-  .facts p { margin-top: 0.6rem; max-width: 34ch; }
-  .closing { position: relative; isolation: isolate; display: grid; justify-items: center; align-content: center; gap: 2rem; min-height: 28rem; padding: 4rem var(--gutter); text-align: center; border-bottom: 1px solid var(--rule); overflow: hidden; }
+  .lead {
+    padding: clamp(4rem, 8vw, 7rem) var(--gutter) 3.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--rule);
+  }
+  .facts div {
+    padding: 3rem var(--gutter);
+  }
+  .facts div + div {
+    border-inline-start: 1px solid var(--rule);
+  }
+  .landing .facts h3 {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .facts p {
+    margin-top: 0.6rem;
+    max-width: 34ch;
+  }
+  .closing {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2rem;
+    min-height: 28rem;
+    padding: 4rem var(--gutter);
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+  }
   /* Keeps the arcs out from behind the heading and the command. */
-  .closing :global(.arcs svg) { mask-image: radial-gradient(22rem 9rem, transparent 55%, #000); }
-  .install { width: min(100%, 22rem); text-align: start; }
+  .closing :global(.arcs svg) {
+    mask-image: radial-gradient(22rem 9rem, transparent 55%, #000);
+  }
+  .install {
+    width: min(100%, 22rem);
+    text-align: start;
+  }
 
   @media (max-width: 60rem) {
-    .facts { grid-template-columns: 1fr; }
-    .facts div { padding-block: 2rem; }
-    .facts div + div { border-inline-start: 0; border-top: 1px solid var(--rule); }
+    .facts {
+      grid-template-columns: 1fr;
+    }
+    .facts div {
+      padding-block: 2rem;
+    }
+    .facts div + div {
+      border-inline-start: 0;
+      border-top: 1px solid var(--rule);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .landing :global(*) { animation: none !important; transition: none !important; }
+    .landing :global(*) {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 </style>

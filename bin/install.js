@@ -39,7 +39,10 @@ function fail(message, hint) {
 }
 
 if (!fs.existsSync(claudeDir)) {
-  fail('Claude Code not found (~/.claude missing)', 'Install Claude Code first: https://github.com/anthropics/claude-code');
+  fail(
+    'Claude Code not found (~/.claude missing)',
+    'Install Claude Code first: https://github.com/anthropics/claude-code',
+  );
 }
 
 // null = fresh install; '' = hook predates the VERSION constant
@@ -96,11 +99,14 @@ const commandPath = scriptDest.replace(/\\/g, '/');
 
 settings.statusLine = {
   type: 'command',
-  command: `node "${commandPath}"`
+  command: `node "${commandPath}"`,
 };
 
 // Claude Code warns while the deprecated subagentStatusLine is set. Remove ours, keep anyone else's.
-const subagentCommand = String((settings.subagentStatusLine && settings.subagentStatusLine.command) || '').replace(/\\/g, '/');
+const subagentCommand = String((settings.subagentStatusLine && settings.subagentStatusLine.command) || '').replace(
+  /\\/g,
+  '/',
+);
 const removedSubagent = subagentCommand.includes('/.claude/hooks/statusline.js');
 if (removedSubagent) delete settings.subagentStatusLine;
 
@@ -137,7 +143,10 @@ function runUninstall() {
     try {
       const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
       const command = ((settings.statusLine && settings.statusLine.command) || '').replace(/\\/g, '/');
-      const subagentCommand = ((settings.subagentStatusLine && settings.subagentStatusLine.command) || '').replace(/\\/g, '/');
+      const subagentCommand = ((settings.subagentStatusLine && settings.subagentStatusLine.command) || '').replace(
+        /\\/g,
+        '/',
+      );
       // Match our hook path only (covers absolute + manual `~` installs), not any statusline.js.
       const isOurs = command.includes('/.claude/hooks/statusline.js');
       const isSubagentOurs = subagentCommand.includes('/.claude/hooks/statusline.js');
@@ -160,10 +169,14 @@ function runUninstall() {
         const backup = `${settingsFile}.backup.${Date.now()}`;
         fs.copyFileSync(settingsFile, backup);
         fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2));
-        console.log(`${green}✓ Removed statusLine/subagentStatusLine from settings.json (backup: ${path.basename(backup)})${reset}`);
+        console.log(
+          `${green}✓ Removed statusLine/subagentStatusLine from settings.json (backup: ${path.basename(backup)})${reset}`,
+        );
       }
     } catch {
-      console.log(`${red}✗ Could not parse settings.json — remove the "statusLine"/"subagentStatusLine" blocks manually.${reset}`);
+      console.log(
+        `${red}✗ Could not parse settings.json — remove the "statusLine"/"subagentStatusLine" blocks manually.${reset}`,
+      );
     }
   }
 

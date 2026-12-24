@@ -19,8 +19,8 @@ const IS_API_KEY = !!process.env.ANTHROPIC_API_KEY;
 const DISABLED = new Set(
   (process.env.CTXLINE_DISABLE || '')
     .split(',')
-    .map(s => s.trim().toLowerCase())
-    .filter(Boolean)
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean),
 );
 
 // Context bar width in cells.
@@ -37,20 +37,20 @@ const WIDTH_MARGIN = 0;
 // Cache configuration
 const CACHE_DIR = path.join(os.homedir(), '.claude', 'cache');
 const USAGE_CACHE_FILE = path.join(CACHE_DIR, 'usage-cache.json');
-const FRESH_TTL_MS = 30000;            // fresh: render cache, skip API
+const FRESH_TTL_MS = 30000; // fresh: render cache, skip API
 
 // Single-entry ahead/behind cache: throttles the one git subprocess to once per render burst.
 const GIT_CACHE_FILE = path.join(CACHE_DIR, 'git-cache.json');
-const GIT_FRESH_TTL_MS = 5000;          // 5s: reuse counts within a render burst
-const GIT_STALE_TTL_MS = 60000;         // 60s: fall back to last counts if git fails
-const GIT_TIMEOUT_MS = 500;             // hard cap on the rev-list subprocess (warm ~130ms)
+const GIT_FRESH_TTL_MS = 5000; // 5s: reuse counts within a render burst
+const GIT_STALE_TTL_MS = 60000; // 60s: fall back to last counts if git fails
+const GIT_TIMEOUT_MS = 500; // hard cap on the rev-list subprocess (warm ~130ms)
 
 // Update check: render only reads this cache; the registry fetch runs in a detached child.
 const UPDATE_CACHE_FILE = path.join(CACHE_DIR, 'update-cache.json');
-const UPDATE_TTL_MS = 3 * 24 * 60 * 60 * 1000;  // 3 days between successful checks
-const UPDATE_RETRY_MS = 60 * 60 * 1000;         // 1h backoff after a failed/killed check or install
-const UPDATE_TIMEOUT_MS = 2000;                 // socket idle AND whole-request deadline
-const UPDATED_NOTICE_MS = 5000;                 // "updated" row lifetime, from its first render
+const UPDATE_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 days between successful checks
+const UPDATE_RETRY_MS = 60 * 60 * 1000; // 1h backoff after a failed/killed check or install
+const UPDATE_TIMEOUT_MS = 2000; // socket idle AND whole-request deadline
+const UPDATED_NOTICE_MS = 5000; // "updated" row lifetime, from its first render
 const REGISTRY_HOST = 'registry.npmjs.org';
 const RELEASE_HOST = 'raw.githubusercontent.com';
 const RELEASE_REPO = 'MithunWijayasiri/ctxline-claude';
@@ -58,8 +58,7 @@ const PACKAGE_NAME = 'ctxline-claude';
 // Self-install only over the installed hook — never a working-tree copy under local testing.
 const HOOK_FILE = path.join(os.homedir(), '.claude', 'hooks', 'statusline.js');
 const SETTINGS_FILE = path.join(os.homedir(), '.claude', 'settings.json');
-const SEMVER_RE = /^\d+\.\d+\.\d+$/;       // releases only: a prerelease never nudges
-
+const SEMVER_RE = /^\d+\.\d+\.\d+$/; // releases only: a prerelease never nudges
 
 // ANSI color codes
 const colors = {
@@ -70,7 +69,7 @@ const colors = {
   yellow: '\x1b[33m',
   orange: '\x1b[38;5;208m',
   red: '\x1b[31m',
-  purple: '\x1b[38;5;135m'
+  purple: '\x1b[38;5;135m',
 };
 
 // Levels rank low<medium<high<xhigh<max<ultracode; only max (red) and ultracode (purple) stand out.
@@ -109,9 +108,12 @@ function resolveGitDir(dir) {
   let gitPath = '';
   for (let i = 0; i < 50 && cur; i++) {
     const candidate = path.join(cur, '.git');
-    if (fs.existsSync(candidate)) { gitPath = candidate; break; }
+    if (fs.existsSync(candidate)) {
+      gitPath = candidate;
+      break;
+    }
     const parent = path.dirname(cur);
-    if (parent === cur) break;          // reached filesystem root
+    if (parent === cur) break; // reached filesystem root
     cur = parent;
   }
   if (!gitPath) return '';
@@ -134,7 +136,7 @@ function getGitBranch(dir) {
     const ref = head.match(/^ref:\s*refs\/heads\/(.+)$/);
     // HEAD is read raw, not git-validated: strip control chars (escape-sequence injection).
     if (ref) return truncateBranch(ref[1].replace(/[\x00-\x1f\x7f]/g, ''));
-    if (/^[0-9a-f]{7,40}$/i.test(head)) return head.slice(0, 7);  // detached HEAD -> short sha
+    if (/^[0-9a-f]{7,40}$/i.test(head)) return head.slice(0, 7); // detached HEAD -> short sha
     return '';
   } catch {
     return '';
@@ -174,7 +176,10 @@ function getGitAheadBehind(dir) {
   try {
     // No shell (faster cold spawn, @{u} literal); --left-right --count prints "<behind>\t<ahead>".
     const out = execFileSync('git', ['rev-list', '--left-right', '--count', '@{u}...HEAD'], {
-      cwd: dir, encoding: 'utf8', timeout: GIT_TIMEOUT_MS, stdio: ['ignore', 'pipe', 'ignore']
+      cwd: dir,
+      encoding: 'utf8',
+      timeout: GIT_TIMEOUT_MS,
+      stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
     const parts = out.split(/\s+/);
     const behind = parseInt(parts[0], 10);
@@ -252,20 +257,21 @@ function buildUsageBar(label, percentage, resetsAt, color) {
 // kept as fallback. Only ever in the API payload — stdin rate_limits never carries them.
 const LEGACY_MODEL_WEEKLY_KEYS = [
   { key: 'seven_day_opus', label: 'O' },
-  { key: 'seven_day_sonnet', label: 'S' }
+  { key: 'seven_day_sonnet', label: 'S' },
 ];
 
 // Raw { fiveHour, weekly, models } -> rendered segments; scoped bars use getScopedColor.
 // An `unavailable` entry (no fresh reading) renders dim.
 function buildUsageBars(raw) {
   const { fiveHour, weekly, models } = raw || {};
-  const bar = (label, e, color) => e.unavailable
-    ? buildUsageBar(label, '00', null, colors.dim)
-    : buildUsageBar(label, e.percentage, e.resetsAt, color);
+  const bar = (label, e, color) =>
+    e.unavailable
+      ? buildUsageBar(label, '00', null, colors.dim)
+      : buildUsageBar(label, e.percentage, e.resetsAt, color);
   return {
     current: fiveHour ? bar('H', fiveHour) : null,
     weekly: weekly ? bar('W', weekly) : null,
-    models: (models || []).map(m => bar(m.label, m, getScopedColor(m.percentage)))
+    models: (models || []).map((m) => bar(m.label, m, getScopedColor(m.percentage))),
   };
 }
 
@@ -275,7 +281,7 @@ function unavailableUsage(cached) {
   return {
     fiveHour: cached?.data.fiveHour ? off : null,
     weekly: cached?.data.weekly ? off : null,
-    models: (cached?.data.models || []).map(m => ({ ...off, label: m.label }))
+    models: (cached?.data.models || []).map((m) => ({ ...off, label: m.label })),
   };
 }
 
@@ -304,7 +310,7 @@ function parseScopedLimits(usage) {
       scoped.push({
         label: name.trim().charAt(0).toUpperCase(),
         percentage: pct,
-        resetsAt: entry.resets_at || null
+        resetsAt: entry.resets_at || null,
       });
     }
     if (scoped.length) return scoped;
@@ -340,7 +346,7 @@ function buildUsageFromStdin(data) {
 
   const fiveHour = toEntry(rl.five_hour);
   const weekly = toEntry(rl.seven_day);
-  if (!fiveHour && !weekly) return null;  // weekly-only plans (e.g. Ultra) have no five_hour
+  if (!fiveHour && !weekly) return null; // weekly-only plans (e.g. Ultra) have no five_hour
   return { fiveHour, weekly, models: [] };
 }
 
@@ -385,7 +391,7 @@ function readCachedUsage() {
     if (data.weekly != null && !isValidUsageEntry(data.weekly)) return null;
     if (data.models != null) {
       if (!Array.isArray(data.models)) return null;
-      if (!data.models.every(m => typeof m?.label === 'string' && isValidUsageEntry(m))) return null;
+      if (!data.models.every((m) => typeof m?.label === 'string' && isValidUsageEntry(m))) return null;
     }
 
     return { age: Date.now() - cache.timestamp, data };
@@ -447,7 +453,7 @@ function recordUsageAttempt() {
 
 // Strict "x.y.z" -> -1|0|1, null otherwise (prerelease never nudges — a nicety, not a guess).
 function compareVersions(a, b) {
-  const parse = (v) => SEMVER_RE.test(String(v ?? '')) ? String(v).split('.').map(Number) : null;
+  const parse = (v) => (SEMVER_RE.test(String(v ?? '')) ? String(v).split('.').map(Number) : null);
   const x = parse(a);
   const y = parse(b);
   if (!x || !y) return null;
@@ -528,7 +534,9 @@ function refreshUpdateCheck() {
     writeUpdateCache({ ...cached, lastAttempt: now });
     // windowsHide: no console flash on Windows; detached + unref: child outlives the render's exit.
     spawn(process.execPath, [__filename, 'update-check'], {
-      detached: true, stdio: 'ignore', windowsHide: true
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
     }).unref();
   } catch {}
 }
@@ -555,7 +563,7 @@ function httpsGet(hostname, urlPath, cb) {
       }
       let body = '';
       res.setEncoding('utf8');
-      res.on('data', chunk => body += chunk);
+      res.on('data', (chunk) => (body += chunk));
       res.on('end', () => done(body));
       res.on('error', () => done(null));
     });
@@ -589,7 +597,9 @@ function installRelease(body) {
     fs.renameSync(tmp, __filename);
     return true;
   } catch {
-    try { fs.unlinkSync(tmp); } catch {}
+    try {
+      fs.unlinkSync(tmp);
+    } catch {}
     return false;
   }
 }
@@ -612,9 +622,7 @@ function runUpdateCheck() {
     }
     httpsGet(RELEASE_HOST, `/${RELEASE_REPO}/v${latest}/statusline.js`, (body) => {
       const installed = isReleaseBody(body, latest) && installRelease(body);
-      stamp(installed
-        ? { checkedAt: Date.now(), updatedFrom: VERSION, updatedTo: latest, updatedShownAt: null }
-        : {});
+      stamp(installed ? { checkedAt: Date.now(), updatedFrom: VERSION, updatedTo: latest, updatedShownAt: null } : {});
     });
   });
 }
@@ -630,7 +638,10 @@ function getCredentials() {
   // macOS keychain fallback
   if (os.platform() === 'darwin') {
     try {
-      const raw = execSync('security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null', { encoding: 'utf8', timeout: 1000 });
+      const raw = execSync('security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null', {
+        encoding: 'utf8',
+        timeout: 1000,
+      });
       return JSON.parse(raw.trim());
     } catch {}
   }
@@ -655,26 +666,29 @@ function getApiUsage(callback) {
     const hasCache = fs.existsSync(USAGE_CACHE_FILE);
     const timeout = hasCache ? 1200 : 1500;
 
-    const req = https.request({
-      hostname: 'api.anthropic.com',
-      path: '/api/oauth/usage',
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-        'anthropic-beta': 'oauth-2025-04-20'
+    const req = https.request(
+      {
+        hostname: 'api.anthropic.com',
+        path: '/api/oauth/usage',
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+          'anthropic-beta': 'oauth-2025-04-20',
+        },
+        timeout: timeout,
       },
-      timeout: timeout
-    }, (res) => {
-      let data = '';
+      (res) => {
+        let data = '';
 
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        const resolved = parseUsagePayload(data);
-        if (resolved) setCachedUsage(resolved);
-        callback(resolved);
-      });
-    });
+        res.on('data', (chunk) => (data += chunk));
+        res.on('end', () => {
+          const resolved = parseUsagePayload(data);
+          if (resolved) setCachedUsage(resolved);
+          callback(resolved);
+        });
+      },
+    );
 
     req.on('error', () => callback(null));
     req.on('timeout', () => {
@@ -697,7 +711,7 @@ function getRawUsage(callback) {
   }
 
   // No fresh reading: dim 00 placeholders, but only once usage has worked before (a cache exists).
-  const unavailable = () => cached ? unavailableUsage(cached) : null;
+  const unavailable = () => (cached ? unavailableUsage(cached) : null);
 
   // Refresh attempted (even failed) within FRESH_TTL_MS -> cooldown.
   const attemptAge = getLastAttemptAge();
@@ -754,27 +768,33 @@ function collectFacts(data) {
 // Own stdout row, not a segment: the copy-pasteable command is too wide to inline without
 // forcing a wrap. Appended after layout() so it never joins the wrap decision.
 function renderUpdateLine(latest) {
-  return `${colors.green}⬆ ${latest}${colors.reset} `
-    + `${colors.dim}available ·${colors.reset} `
-    + `${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset}`;
+  return (
+    `${colors.green}⬆ ${latest}${colors.reset} ` +
+    `${colors.dim}available ·${colors.reset} ` +
+    `${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset}`
+  );
 }
 
 function renderUpdatedLine({ from, to }) {
-  return `${colors.green}⬆ ctxline updated${colors.reset} `
-    + `${colors.dim}${from} →${colors.reset} `
-    + `${colors.bold}${to}${colors.reset}`;
+  return (
+    `${colors.green}⬆ ctxline updated${colors.reset} ` +
+    `${colors.dim}${from} →${colors.reset} ` +
+    `${colors.bold}${to}${colors.reset}`
+  );
 }
 
 function renderLegacySubagentLine() {
-  return `${colors.green}⬆${colors.reset} ${colors.dim}run${colors.reset} `
-    + `${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset} `
-    + `${colors.dim}to remove the deprecated subagentStatusLine${colors.reset}`;
+  return (
+    `${colors.green}⬆${colors.reset} ${colors.dim}run${colors.reset} ` +
+    `${colors.bold}npx ${PACKAGE_NAME}@latest${colors.reset} ` +
+    `${colors.dim}to remove the deprecated subagentStatusLine${colors.reset}`
+  );
 }
 
 // Pure: data + facts (see collectFacts) + usage bars -> rendered line(s); callable directly in tests.
 function renderStatusLine(data, facts, usage) {
   const model = shortenModel(data?.model?.display_name || 'Claude');
-  const effort = DISABLED.has('effort') ? '' : (data?.effort?.level || '');
+  const effort = DISABLED.has('effort') ? '' : data?.effort?.level || '';
   const remaining = data?.context_window?.remaining_percentage;
 
   const contextBar = getContextBar(remaining);
@@ -782,9 +802,11 @@ function renderStatusLine(data, facts, usage) {
 
   // line1 = identity + context (always); line2 = usage/cost (wrap target).
   const line1 = [];
-  line1.push(facts.branch
-    ? `${facts.dirname} ${colors.dim}⎇ ${facts.branch}${colors.reset}${facts.sync ? ' ' + facts.sync : ''}`
-    : facts.dirname);
+  line1.push(
+    facts.branch
+      ? `${facts.dirname} ${colors.dim}⎇ ${facts.branch}${colors.reset}${facts.sync ? ' ' + facts.sync : ''}`
+      : facts.dirname,
+  );
   line1.push(renderModelEffort(model, effort));
   line1.push(contextBar);
 
@@ -809,7 +831,15 @@ function outputStatus(data, facts, usage) {
 }
 
 function outputFallback(usage) {
-  const facts = { dirname: '~', branch: '', sync: '', update: '', updated: null, legacySubagent: false, cols: undefined };
+  const facts = {
+    dirname: '~',
+    branch: '',
+    sync: '',
+    update: '',
+    updated: null,
+    legacySubagent: false,
+    cols: undefined,
+  };
   process.stdout.write(renderStatusLine(null, facts, usage));
 }
 
@@ -855,7 +885,7 @@ function readStdinThen(timeoutMs, fn) {
   const timeout = setTimeout(finish, timeoutMs);
 
   process.stdin.setEncoding('utf8');
-  process.stdin.on('data', chunk => input += chunk);
+  process.stdin.on('data', (chunk) => (input += chunk));
   process.stdin.on('end', finish);
   process.stdin.on('error', finish);
 }
@@ -885,10 +915,21 @@ if (require.main === module) {
     if (process.stdin.isTTY) {
       emit(null);
     } else {
-      const timeoutMs = IS_API_KEY ? 500 : (fs.existsSync(USAGE_CACHE_FILE) ? 1300 : 1600);
+      const timeoutMs = IS_API_KEY ? 500 : fs.existsSync(USAGE_CACHE_FILE) ? 1300 : 1600;
       readStdinThen(timeoutMs, (input) => emit(parseInput(input)));
     }
   }
 } else {
-  module.exports = { parseScopedLimits, parseUsagePayload, serializeUsageCache, normalizePercentage, readStdinThen, renderStatusLine, compareVersions, parseRegistryVersion, isReleaseBody, VERSION };
+  module.exports = {
+    parseScopedLimits,
+    parseUsagePayload,
+    serializeUsageCache,
+    normalizePercentage,
+    readStdinThen,
+    renderStatusLine,
+    compareVersions,
+    parseRegistryVersion,
+    isReleaseBody,
+    VERSION,
+  };
 }

@@ -29,13 +29,35 @@ function svg(body: string): string {
 }
 
 // Claude Code's logo (▐▛███▜▌ / ▝▜█████▛▘ / ▘▘ ▝▝) as quarter-block pixels, each 1 wide and 2 tall.
-const SHELL = pixels([[3, 0, 12, 4], [1, 4, 16, 2], [3, 6, 12, 2]], ORANGE)
-const OPEN_EYES: Px[] = [[5, 2, 1, 2], [12, 2, 1, 2]]
-const SHUT_EYES: Px[] = [[4, 3, 2, 1], [12, 3, 2, 1]]
-const DOWN_EYES: Px[] = [[5, 3, 1, 1], [12, 3, 1, 1]]
-const UP_EYES: Px[] = [[5, 2, 1, 1], [12, 2, 1, 1]]
+const SHELL = pixels(
+  [
+    [3, 0, 12, 4],
+    [1, 4, 16, 2],
+    [3, 6, 12, 2],
+  ],
+  ORANGE,
+)
+const OPEN_EYES: Px[] = [
+  [5, 2, 1, 2],
+  [12, 2, 1, 2],
+]
+const SHUT_EYES: Px[] = [
+  [4, 3, 2, 1],
+  [12, 3, 2, 1],
+]
+const DOWN_EYES: Px[] = [
+  [5, 3, 1, 1],
+  [12, 3, 1, 1],
+]
+const UP_EYES: Px[] = [
+  [5, 2, 1, 1],
+  [12, 2, 1, 1],
+]
 const LEG_X = [4, 6, 11, 13]
-const LEGS = pixels(LEG_X.map(x => [x, 8, 1, 2]), ORANGE)
+const LEGS = pixels(
+  LEG_X.map(x => [x, 8, 1, 2]),
+  ORANGE,
+)
 
 function shifted(eyes: Px[], dx: number): Px[] {
   return eyes.map(([x, y, w, h]) => [x + dx, y, w, h])
@@ -78,7 +100,16 @@ function z(k: number): string {
   if (k >= Z_CYCLE - 2) return ''
   const x = 18 + Math.floor(k / 4)
   const y = 1 - Math.floor(k / 4)
-  return pixels([[x, y, 5, 1], [x + 3, y + 1, 1, 1], [x + 2, y + 2, 1, 1], [x + 1, y + 3, 1, 1], [x, y + 4, 5, 1]], ZZZ)
+  return pixels(
+    [
+      [x, y, 5, 1],
+      [x + 3, y + 1, 1, 1],
+      [x + 2, y + 2, 1, 1],
+      [x + 1, y + 3, 1, 1],
+      [x, y + 4, 5, 1],
+    ],
+    ZZZ,
+  )
 }
 
 // Breathes a pixel up and down, a z drifts away.

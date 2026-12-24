@@ -63,4 +63,7 @@ const HERO: Scene = {
 export const heroSegments: Run[][] = renderScene(HERO).split(' │ ').map(ansiToRuns)
 
 /** The context segment at 0-100% used: `C45 ███░░░`. */
-export const contextFrames: Run[] = Array.from({ length: 101 }, (_, used) => ansiToRuns(renderScene({ used }).split(' │ ')[2])[0])
+export const contextFrames: Run[] = Array.from(
+  { length: 101 },
+  (_, used) => ansiToRuns(renderScene({ used }).split(' │ ')[2])[0],
+)

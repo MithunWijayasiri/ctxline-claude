@@ -14,23 +14,47 @@ const looks = COLOR_IDS.map((id) => {
 
 <div class="themes" data-shown={DEFAULT_BACKGROUND}>
   {looks.map(({ id, accents }) => (
-    <div class="scene" role="tabpanel" id={`theme-${id}`} aria-labelledby={`theme-tab-${id}`} hidden={id !== DEFAULT_COLOR} style={accents}>
-      {BACKGROUND_IDS.map((background) => <SceneArt color={id} background={background} />)}
+    <div
+      class="scene"
+      role="tabpanel"
+      id={`theme-${id}`}
+      aria-labelledby={`theme-tab-${id}`}
+      hidden={id !== DEFAULT_COLOR}
+      style={accents}
+    >
+      {BACKGROUND_IDS.map((background) => (
+        <SceneArt color={id} background={background} />
+      ))}
       <div class="chat" aria-hidden="true">
         <span class="message">Make the context bar turn red at 90%</span>
-        <span>I'll change the red band in <code>contextColor</code>.</span>
-        <span class="reply">Reply to Claude…<i>↑</i></span>
+        <span>
+          I'll change the red band in <code>contextColor</code>.
+        </span>
+        <span class="reply">
+          Reply to Claude…<i>↑</i>
+        </span>
       </div>
     </div>
   ))}
   <div class="backgrounds" role="group" aria-label="Background">
     {BACKGROUND_IDS.map((id) => (
-      <button type="button" data-pick={id} aria-pressed={id === DEFAULT_BACKGROUND ? 'true' : 'false'}>{BACKGROUNDS[id].name}</button>
+      <button type="button" data-pick={id} aria-pressed={id === DEFAULT_BACKGROUND ? 'true' : 'false'}>
+        {BACKGROUNDS[id].name}
+      </button>
     ))}
   </div>
   <div class="tabs" role="tablist" aria-label="Accent color">
     {looks.map(({ id, name, accents }) => (
-      <button role="tab" id={`theme-tab-${id}`} aria-controls={`theme-${id}`} aria-selected={id === DEFAULT_COLOR ? 'true' : 'false'} tabindex={id === DEFAULT_COLOR ? 0 : -1} style={accents}>{name}</button>
+      <button
+        role="tab"
+        id={`theme-tab-${id}`}
+        aria-controls={`theme-${id}`}
+        aria-selected={id === DEFAULT_COLOR ? 'true' : 'false'}
+        tabindex={id === DEFAULT_COLOR ? 0 : -1}
+        style={accents}
+      >
+        {name}
+      </button>
     ))}
   </div>
 </div>
@@ -50,27 +74,125 @@ const looks = COLOR_IDS.map((id) => {
 </script>
 
 <style>
-  .themes { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; }
-  .scene, button { --accent: var(--dark); --on-accent: var(--on-dark); }
-  :global([data-theme='light']) :is(.scene, button) { --accent: var(--light); --on-accent: var(--on-light); }
-  .scene { position: relative; isolation: isolate; display: grid; align-items: end; padding: clamp(1.25rem, 3vw, 3rem); background: var(--terminal); overflow: hidden; }
-  .scene[hidden] { display: none; }
+  .themes {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+  .scene,
+  button {
+    --accent: var(--dark);
+    --on-accent: var(--on-dark);
+  }
+  :global([data-theme='light']) :is(.scene, button) {
+    --accent: var(--light);
+    --on-accent: var(--on-light);
+  }
+  .scene {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    padding: clamp(1.25rem, 3vw, 3rem);
+    background: var(--terminal);
+    overflow: hidden;
+  }
+  .scene[hidden] {
+    display: none;
+  }
   .themes:not([data-shown='dots']) :global([data-background='dots']),
   .themes:not([data-shown='contour']) :global([data-background='contour']),
-  .themes:not([data-shown='ember']) :global([data-background='ember']) { display: none; }
-  .backgrounds { position: absolute; top: 1rem; left: 1rem; display: flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--sl-color-hairline); border-radius: 0.6rem; background: var(--sl-color-black); }
-  .backgrounds button { padding: 0.3rem 0.7rem; border-radius: 0.4rem; }
-  .backgrounds button[aria-pressed='true'] { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
-  .chat { position: relative; display: grid; gap: 0.75rem; font-size: 0.9rem; color: var(--sl-color-gray-1); }
-  .message, .reply { border: 1px solid color-mix(in srgb, var(--sl-color-white) 10%, transparent); border-radius: 0.75rem; background: color-mix(in srgb, var(--app) 90%, transparent); }
-  .message { justify-self: end; padding: 0.5rem 0.9rem; }
-  code { font-family: var(--sl-font-mono); font-size: 0.9em; color: var(--accent); }
-  :global([data-theme='light']) code { color: color-mix(in srgb, var(--accent) 75%, #000); }
-  .reply { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.5rem 0.5rem 0.9rem; color: var(--sl-color-gray-3); }
-  .reply i { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 0.5rem; background: var(--accent); color: var(--on-accent); font-style: normal; font-weight: 700; }
-  .tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--sl-color-hairline); background: var(--sl-color-black); }
-  button { flex: 1; padding: 0.9rem 0.8rem; border: 0; background: none; color: var(--sl-color-gray-3); font: 500 0.875rem var(--__sl-font); cursor: pointer; }
-  button:hover { color: var(--sl-color-white); }
-  button[aria-selected='true'] { color: var(--sl-color-white); box-shadow: inset 0 2px var(--accent); }
-  button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  .themes:not([data-shown='ember']) :global([data-background='ember']) {
+    display: none;
+  }
+  .backgrounds {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 0.6rem;
+    background: var(--sl-color-black);
+  }
+  .backgrounds button {
+    padding: 0.3rem 0.7rem;
+    border-radius: 0.4rem;
+  }
+  .backgrounds button[aria-pressed='true'] {
+    color: var(--sl-color-white);
+    background: var(--sl-color-gray-6);
+  }
+  .chat {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-1);
+  }
+  .message,
+  .reply {
+    border: 1px solid color-mix(in srgb, var(--sl-color-white) 10%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--app) 90%, transparent);
+  }
+  .message {
+    justify-self: end;
+    padding: 0.5rem 0.9rem;
+  }
+  code {
+    font-family: var(--sl-font-mono);
+    font-size: 0.9em;
+    color: var(--accent);
+  }
+  :global([data-theme='light']) code {
+    color: color-mix(in srgb, var(--accent) 75%, #000);
+  }
+  .reply {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+    color: var(--sl-color-gray-3);
+  }
+  .reply i {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-style: normal;
+    font-weight: 700;
+  }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-top: 1px solid var(--sl-color-hairline);
+    background: var(--sl-color-black);
+  }
+  button {
+    flex: 1;
+    padding: 0.9rem 0.8rem;
+    border: 0;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font: 500 0.875rem var(--__sl-font);
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--sl-color-white);
+  }
+  button[aria-selected='true'] {
+    color: var(--sl-color-white);
+    box-shadow: inset 0 2px var(--accent);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+  }
 </style>

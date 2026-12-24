@@ -13,8 +13,17 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const {
-  makeHome, seedCredentials, seedUsageCache, seedUpdateCache, seedFakeRepo,
-  git, hasGit, gitCommit, seedDivergedRepo: buildDivergedRepo, spawnMain, spawnSubagent
+  makeHome,
+  seedCredentials,
+  seedUsageCache,
+  seedUpdateCache,
+  seedFakeRepo,
+  git,
+  hasGit,
+  gitCommit,
+  seedDivergedRepo: buildDivergedRepo,
+  spawnMain,
+  spawnSubagent,
 } = require('./fixture.js');
 
 // Empty fake HOME so the credentials lookup finds nothing -> deterministic.
@@ -59,11 +68,16 @@ function seedHome({ cacheAgeMs, percentage = 42, weeklyPercentage = 31 } = {}) {
   const home = makeHome();
   seedCredentials(home); // no accessToken -> API skipped
   if (cacheAgeMs != null) {
-    seedUsageCache(home, {
-      fiveHour: percentage == null ? null : { percentage, resetsAt: new Date(Date.now() + 2 * 3600 * 1000).toISOString() },
-      // 62h out -> exercises the day-aware countdown (2d14h)
-      weekly: { percentage: weeklyPercentage, resetsAt: new Date(Date.now() + 62 * 3600 * 1000).toISOString() }
-    }, Date.now() - cacheAgeMs);
+    seedUsageCache(
+      home,
+      {
+        fiveHour:
+          percentage == null ? null : { percentage, resetsAt: new Date(Date.now() + 2 * 3600 * 1000).toISOString() },
+        // 62h out -> exercises the day-aware countdown (2d14h)
+        weekly: { percentage: weeklyPercentage, resetsAt: new Date(Date.now() + 62 * 3600 * 1000).toISOString() },
+      },
+      Date.now() - cacheAgeMs,
+    );
   }
   return home;
 }
@@ -73,7 +87,7 @@ function fixture(remaining, dir = '/tmp/myproject', model = 'Opus 5.5', effort, 
     model: { display_name: model },
     workspace: { current_dir: dir },
     session_id: 'test-session',
-    context_window: { remaining_percentage: remaining }
+    context_window: { remaining_percentage: remaining },
   };
   if (effort) obj.effort = { level: effort };
   if (cost != null) obj.cost = { total_cost_usd: cost };
@@ -92,8 +106,8 @@ function fixtureWithRateLimits(remaining, { five = 23.5, seven = 41.2 } = {}) {
     context_window: { remaining_percentage: remaining },
     rate_limits: {
       ...(five != null && { five_hour: { used_percentage: five, resets_at: nowSec + 2 * 3600 } }),
-      seven_day: { used_percentage: seven, resets_at: nowSec + 62 * 3600 }
-    }
+      seven_day: { used_percentage: seven, resets_at: nowSec + 62 * 3600 },
+    },
   });
 }
 
@@ -102,9 +116,9 @@ function fixtureWithRateLimits(remaining, { five = 23.5, seven = 41.2 } = {}) {
 function seedScopedCache(home, models) {
   const cacheFile = path.join(home, '.claude', 'cache', 'usage-cache.json');
   const cache = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-  cache.data.models = models.map(m => ({
+  cache.data.models = models.map((m) => ({
     ...m,
-    resetsAt: new Date(Date.now() + 62 * 3600 * 1000).toISOString()
+    resetsAt: new Date(Date.now() + 62 * 3600 * 1000).toISOString(),
   }));
   seedUsageCache(home, cache.data, cache.timestamp);
 }
@@ -147,7 +161,16 @@ const BOLD = '\x1b[1m';
 // child process. What's left spawned: git-branch/ahead-behind detection (real .git dir +
 // subprocess), the usage cache/API pipeline, CTXLINE_DISABLE env-parsing (module-load-time
 // state, needs a fresh process per value), and the execution-contract tests below.
-const { parseScopedLimits, parseUsagePayload, readStdinThen, renderStatusLine, compareVersions, parseRegistryVersion, isReleaseBody, VERSION } = require('../statusline.js');
+const {
+  parseScopedLimits,
+  parseUsagePayload,
+  readStdinThen,
+  renderStatusLine,
+  compareVersions,
+  parseRegistryVersion,
+  isReleaseBody,
+  VERSION,
+} = require('../statusline.js');
 
 // Same shape as fixture()'s stdin JSON, but as a plain object (no JSON round-trip needed
 // for a direct call).
@@ -169,9 +192,9 @@ function render(data, facts, usage) {
 test('line assembly: dir basename | model | context, separated by │', () => {
   const { clean } = render(dataObj(40, '/home/me/cool-project', 'Sonnet 4.6'), plainFacts({ dirname: 'cool-project' }));
   const parts = clean.split(' │ ');
-  assert.strictEqual(parts[0], 'cool-project');        // basename only
-  assert.strictEqual(parts[1], 'Sonnet 4.6');          // model passes through
-  assert.match(parts[2], /^C\d+ /);                    // compact context label "C60 ███░░░"
+  assert.strictEqual(parts[0], 'cool-project'); // basename only
+  assert.strictEqual(parts[1], 'Sonnet 4.6'); // model passes through
+  assert.match(parts[2], /^C\d+ /); // compact context label "C60 ███░░░"
 });
 
 test('model name drops the context suffix: "Opus 5.5 (1M context)" -> "Opus 5.5"', () => {
@@ -184,14 +207,14 @@ test('git branch renders next to the dir (⎇ <branch>)', () => {
   const repo = seedRepo('feature/x');
   const { clean } = run(fixture(40, repo));
   const parts = clean.split(' │ ');
-  assert.match(parts[0], /⎇ feature\/x$/);              // branch glued to dir segment
-  assert.ok(parts[0].startsWith(path.basename(repo)));  // dir basename still first
+  assert.match(parts[0], /⎇ feature\/x$/); // branch glued to dir segment
+  assert.ok(parts[0].startsWith(path.basename(repo))); // dir basename still first
 });
 
 test('short ticket branch is not truncated (TAMA5-32796 stays whole)', () => {
   const repo = seedRepo('TAMA5-32796');
   const { clean } = run(fixture(40, repo));
-  assert.match(clean, /⎇ TAMA5-32796 /);                 // intact, no ellipsis
+  assert.match(clean, /⎇ TAMA5-32796 /); // intact, no ellipsis
 });
 
 test('over-long branch is tail-truncated to 24 chars with …', () => {
@@ -200,9 +223,9 @@ test('over-long branch is tail-truncated to 24 chars with …', () => {
   const parts = clean.split(' │ ');
   const m = parts[0].match(/⎇ (.+)$/);
   assert.ok(m, 'branch segment present');
-  assert.strictEqual(m[1].length, 24);                   // 23 chars + …
+  assert.strictEqual(m[1].length, 24); // 23 chars + …
   assert.ok(m[1].endsWith('…'));
-  assert.ok(m[1].startsWith('TAMA5-32796'));             // ticket ID preserved
+  assert.ok(m[1].startsWith('TAMA5-32796')); // ticket ID preserved
 });
 
 test('no .git -> no branch glyph in dir segment', () => {
@@ -217,7 +240,7 @@ test('detached HEAD -> short 7-char SHA', () => {
   fs.writeFileSync(path.join(dir, '.git', 'HEAD'), 'abc1234567890abcdef1234567890abcdef12345\n'); // 40-char SHA
   after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const { clean } = run(fixture(40, dir));
-  assert.match(clean.split(' │ ')[0], /⎇ abc1234$/);   // first 7 chars of the SHA
+  assert.match(clean.split(' │ ')[0], /⎇ abc1234$/); // first 7 chars of the SHA
 });
 
 test('worktree (.git is a file with gitdir:) -> branch still renders', () => {
@@ -234,10 +257,10 @@ test('worktree (.git is a file with gitdir:) -> branch still renders', () => {
 });
 
 test('control chars in a hand-crafted HEAD are stripped from the branch', () => {
-  const repo = seedRepo('bad\x1b[31mname\x07');   // injected ANSI escape + BEL
+  const repo = seedRepo('bad\x1b[31mname\x07'); // injected ANSI escape + BEL
   const { raw, clean } = run(fixture(40, repo));
   assert.ok(!raw.includes('\x1b[31mname'), 'injected escape sequence must not reach output');
-  assert.match(clean.split(' │ ')[0], /⎇ bad\[31mname$/);  // printable remainder kept, controls gone
+  assert.match(clean.split(' │ ')[0], /⎇ bad\[31mname$/); // printable remainder kept, controls gone
 });
 
 test('thinking effort renders next to the model (· <level>)', () => {
@@ -273,7 +296,7 @@ test('effort = xhigh is dim (not highlighted red/purple)', () => {
 
 test('session cost renders as $X.XX (two decimals)', () => {
   const { clean } = render(dataObj(40, '/no/such/repo', 'Opus 5.5', undefined, 0.4), plainFacts());
-  assert.match(clean, /\$0\.40\b/);                    // 0.4 -> "$0.40"
+  assert.match(clean, /\$0\.40\b/); // 0.4 -> "$0.40"
 });
 
 test('session cost is dim', () => {
@@ -290,34 +313,34 @@ test('cost renders last, after usage', () => {
   const usage = { current: 'H42', weekly: 'W31' };
   const { clean } = render(dataObj(40, '/no/such/repo', 'Opus 5.5', undefined, 0.42), plainFacts(), usage);
   const parts = clean.split(' │ ');
-  const costIdx = parts.findIndex(p => p.includes('$0.42'));
-  const weeklyIdx = parts.findIndex(p => p === 'W31');
+  const costIdx = parts.findIndex((p) => p.includes('$0.42'));
+  const weeklyIdx = parts.findIndex((p) => p === 'W31');
   assert.ok(costIdx > weeklyIdx, 'cost should come after the weekly usage segment');
   assert.strictEqual(costIdx, parts.length - 1, 'cost is the last segment');
 });
 
 test('context bar shows used% = 100 - remaining', () => {
   const { clean } = render(dataObj(65), plainFacts());
-  assert.match(clean, /C35 /);                    // remaining 65 -> used 35 -> "C35 <bar>"
+  assert.match(clean, /C35 /); // remaining 65 -> used 35 -> "C35 <bar>"
 });
 
 test('threshold: used < 50 is green', () => {
-  const { raw } = render(dataObj(60), plainFacts());                    // used 40
+  const { raw } = render(dataObj(60), plainFacts()); // used 40
   assert.ok(raw.includes(GREEN), 'expected green color code');
 });
 
 test('threshold: 50 <= used < 65 is yellow', () => {
-  const { raw } = render(dataObj(40), plainFacts());                    // used 60
+  const { raw } = render(dataObj(40), plainFacts()); // used 60
   assert.ok(raw.includes(YELLOW), 'expected yellow color code');
 });
 
 test('threshold: 65 <= used < 80 is orange', () => {
-  const { raw } = render(dataObj(25), plainFacts());                    // used 75
+  const { raw } = render(dataObj(25), plainFacts()); // used 75
   assert.ok(raw.includes(ORANGE), 'expected orange color code');
 });
 
 test('threshold: used >= 80 is red, not blinking, no emoji', () => {
-  const { raw, clean } = render(dataObj(10), plainFacts());             // used 90
+  const { raw, clean } = render(dataObj(10), plainFacts()); // used 90
   assert.ok(raw.includes(`${RED}C90`), 'expected red');
   assert.ok(!raw.includes('\x1b[5m'), 'no blink');
   assert.ok(!clean.includes('\u{1F480}'), 'skull emoji should not be present');
@@ -341,19 +364,21 @@ test('malformed JSON -> fallback line, exit 0', () => {
 test('missing fields -> no crash, exit 0', () => {
   const { code, clean } = run('{}');
   assert.strictEqual(code, 0);
-  assert.ok(clean.includes('Claude'));                 // default model name
+  assert.ok(clean.includes('Claude')); // default model name
   assert.match(clean, /C\d+ /);
 });
 
 test('malformed workspace.current_dir (non-string) -> no crash, exit 0', () => {
   // A non-string current_dir throws from path.basename/resolveGitDir inside collectFacts,
   // which runs outside outputStatus's try/catch (in emit()) -- collectFacts must swallow it.
-  const { code, clean } = run(JSON.stringify({
-    model: { display_name: 'Opus 5.5' },
-    workspace: { current_dir: 12345 },
-    session_id: 'test-session',
-    context_window: { remaining_percentage: 40 }
-  }));
+  const { code, clean } = run(
+    JSON.stringify({
+      model: { display_name: 'Opus 5.5' },
+      workspace: { current_dir: 12345 },
+      session_id: 'test-session',
+      context_window: { remaining_percentage: 40 },
+    }),
+  );
   assert.strictEqual(code, 0);
   assert.match(clean, /C\d+ /);
 });
@@ -366,7 +391,7 @@ test('fresh cache -> current + weekly rendered from cache (no API call)', () => 
   assert.strictEqual(code, 0);
   assert.match(clean, /H42\b/);
   assert.match(clean, /W31\b/);
-  assert.match(clean, /W31 ↺ 2d\d{1,2}h/);                    // day-aware reset countdown (Xd Yh)
+  assert.match(clean, /W31 ↺ 2d\d{1,2}h/); // day-aware reset countdown (Xd Yh)
 });
 
 test('old cache + failing API -> dim H00/W00 placeholders, last reading not shown', () => {
@@ -425,7 +450,11 @@ test('#41: old cache + failing API -> repeated renders make at most one attempt 
   const second = run(fixture(40), { home, usage: true }); // immediately after -> still in cooldown
   assert.match(second.clean, /H00\b/, 'placeholder again during cooldown, no crash');
   const afterSecond = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-  assert.strictEqual(afterSecond.lastAttempt, afterFirst.lastAttempt, 'render within FRESH_TTL_MS should not re-attempt');
+  assert.strictEqual(
+    afterSecond.lastAttempt,
+    afterFirst.lastAttempt,
+    'render within FRESH_TTL_MS should not re-attempt',
+  );
 });
 
 // Usage from stdin `rate_limits`: the network/cache path is bypassed entirely.
@@ -435,9 +464,9 @@ test('stdin rate_limits -> 5h/7d render with no cache and no creds', () => {
   // can render is straight from stdin rate_limits (proves the API/cache path is skipped).
   const { code, clean } = run(fixtureWithRateLimits(40), { usage: true });
   assert.strictEqual(code, 0);
-  assert.match(clean, /H24\b/);                                 // 23.5 -> 24 (fractional, rounded)
-  assert.match(clean, /W41\b/);                                 // 41.2 -> 41
-  assert.match(clean, /W41 ↺ 2d\d{1,2}h/);                      // epoch-seconds -> day-aware countdown
+  assert.match(clean, /H24\b/); // 23.5 -> 24 (fractional, rounded)
+  assert.match(clean, /W41\b/); // 41.2 -> 41
+  assert.match(clean, /W41 ↺ 2d\d{1,2}h/); // epoch-seconds -> day-aware countdown
 });
 
 test('stdin rate_limits with seven_day only (weekly-only plan) -> W renders, no H', () => {
@@ -463,26 +492,28 @@ function usagePayload({ scopedPercent = 86, model = 'Fable' } = {}) {
       { kind: 'session', group: 'session', percent: 43, resets_at: '2026-08-02T17:00:00+00:00', scope: null },
       { kind: 'weekly_all', group: 'weekly', percent: 63, resets_at: '2026-08-05T13:00:00+00:00', scope: null },
       {
-        kind: 'weekly_scoped', group: 'weekly', percent: scopedPercent, severity: 'warning',
-        resets_at: '2026-08-05T13:00:00+00:00', is_active: true,
-        scope: { model: { id: null, display_name: model } }
-      }
-    ]
+        kind: 'weekly_scoped',
+        group: 'weekly',
+        percent: scopedPercent,
+        severity: 'warning',
+        resets_at: '2026-08-05T13:00:00+00:00',
+        is_active: true,
+        scope: { model: { id: null, display_name: model } },
+      },
+    ],
   };
 }
 
 test('parseScopedLimits picks weekly_scoped out of the limits array', () => {
   const scoped = parseScopedLimits(usagePayload());
-  assert.deepStrictEqual(scoped, [
-    { label: 'F', percentage: 86, resetsAt: '2026-08-05T13:00:00+00:00' }
-  ]);
+  assert.deepStrictEqual(scoped, [{ label: 'F', percentage: 86, resetsAt: '2026-08-05T13:00:00+00:00' }]);
 });
 
 test('parseScopedLimits ignores session and weekly_all entries', () => {
   // percent 43 (session) and 63 (weekly_all) must not leak in as scoped bars.
   const scoped = parseScopedLimits(usagePayload());
   assert.strictEqual(scoped.length, 1, 'only the weekly_scoped entry is a model bar');
-  assert.ok(!scoped.some(s => s.percentage === 43 || s.percentage === 63));
+  assert.ok(!scoped.some((s) => s.percentage === 43 || s.percentage === 63));
 });
 
 test('parseScopedLimits labels by model initial, so a new family needs no code change', () => {
@@ -498,17 +529,17 @@ test('parseScopedLimits skips malformed entries instead of rendering NaN', () =>
   payload.limits.push({ kind: 'weekly_scoped', percent: 50, scope: null });
   const scoped = parseScopedLimits(payload);
   assert.strictEqual(scoped.length, 1, 'only the well-formed entry survives');
-  assert.ok(!scoped.some(s => s.label === 'G'));
+  assert.ok(!scoped.some((s) => s.label === 'G'));
 });
 
 test('parseScopedLimits falls back to legacy seven_day_<model> keys when limits is absent', () => {
   const legacy = {
     five_hour: { utilization: 43 },
     seven_day_opus: { utilization: 77, resets_at: '2026-08-05T13:00:00+00:00' },
-    seven_day_sonnet: null
+    seven_day_sonnet: null,
   };
   assert.deepStrictEqual(parseScopedLimits(legacy), [
-    { label: 'O', percentage: 77, resetsAt: '2026-08-05T13:00:00+00:00' }
+    { label: 'O', percentage: 77, resetsAt: '2026-08-05T13:00:00+00:00' },
   ]);
 });
 
@@ -538,7 +569,7 @@ test('parseUsagePayload parses a real /usage response body into { fiveHour, week
   assert.deepStrictEqual(parsed, {
     fiveHour: { percentage: 43, resetsAt: '2026-08-02T17:00:00+00:00' },
     weekly: { percentage: 63, resetsAt: '2026-08-05T13:00:00+00:00' },
-    models: [{ label: 'F', percentage: 86, resetsAt: '2026-08-05T13:00:00+00:00' }]
+    models: [{ label: 'F', percentage: 86, resetsAt: '2026-08-05T13:00:00+00:00' }],
   });
 });
 
@@ -560,7 +591,7 @@ test('parseUsagePayload falls back to legacy seven_day_<model> keys for models',
   const legacy = {
     five_hour: { utilization: 43 },
     seven_day_opus: { utilization: 77, resets_at: '2026-08-05T13:00:00+00:00' },
-    seven_day_sonnet: null
+    seven_day_sonnet: null,
   };
   const parsed = parseUsagePayload(JSON.stringify(legacy));
   assert.deepStrictEqual(parsed.models, [{ label: 'O', percentage: 77, resetsAt: '2026-08-05T13:00:00+00:00' }]);
@@ -582,7 +613,10 @@ test('readStdinThen finishes exactly once on a stdin error, never throws', () =>
     let calls = 0;
     let result;
     assert.doesNotThrow(() => {
-      readStdinThen(1000, (input) => { calls++; result = input; });
+      readStdinThen(1000, (input) => {
+        calls++;
+        result = input;
+      });
       fake.emit('data', '{"partial":true');
       fake.emit('error', new Error('EPIPE'));
       fake.emit('end'); // must not double-fire after 'error' already finished
@@ -628,10 +662,13 @@ test('scoped bar renders alongside the stdin H/W bars', () => {
 
 test('scoped bars render after W, in payload order', () => {
   const home = seedHome({ cacheAgeMs: 5000 });
-  seedScopedCache(home, [{ label: 'O', percentage: 12 }, { label: 'F', percentage: 86 }]);
+  seedScopedCache(home, [
+    { label: 'O', percentage: 12 },
+    { label: 'F', percentage: 86 },
+  ]);
   const { clean } = run(fixtureWithRateLimits(40), { home, usage: true });
-  const parts = clean.split('│').map(s => s.trim());
-  const idx = (re) => parts.findIndex(p => re.test(p));
+  const parts = clean.split('│').map((s) => s.trim());
+  const idx = (re) => parts.findIndex((p) => re.test(p));
   assert.ok(idx(/^W\d+/) < idx(/^O\d+/), 'W precedes the scoped bars');
   assert.ok(idx(/^O\d+/) < idx(/^F\d+/), 'scoped bars keep payload order');
 });
@@ -639,7 +676,7 @@ test('scoped bars render after W, in payload order', () => {
 for (const [h, w, hColor, wColor] of [
   [59, 60, GREEN, YELLOW],
   [79, 80, YELLOW, ORANGE],
-  [89, 90, ORANGE, RED]
+  [89, 90, ORANGE, RED],
 ]) {
   test(`usage thresholds: H${h} / W${w} boundary colors`, () => {
     const home = seedHome({ cacheAgeMs: 5000, percentage: h, weeklyPercentage: w });
@@ -653,7 +690,10 @@ test('scoped bars are orange below 90, not threshold-colored', () => {
   // 12% would be green and 71% yellow on the usage scheme; scoped bars flatten both to
   // orange so H/W keep sole ownership of the full color-as-severity signal.
   const home = seedHome({ cacheAgeMs: 5000 });
-  seedScopedCache(home, [{ label: 'O', percentage: 12 }, { label: 'F', percentage: 71 }]);
+  seedScopedCache(home, [
+    { label: 'O', percentage: 12 },
+    { label: 'F', percentage: 71 },
+  ]);
   const { raw } = run(fixtureWithRateLimits(40), { home, usage: true });
   assert.ok(raw.includes(`${ORANGE}O12`), 'low scoped bar uses the fixed orange');
   assert.ok(raw.includes(`${ORANGE}F71`), 'mid scoped bar uses the same orange');
@@ -662,7 +702,10 @@ test('scoped bars are orange below 90, not threshold-colored', () => {
 
 test('scoped bars turn red at 90+', () => {
   const home = seedHome({ cacheAgeMs: 5000 });
-  seedScopedCache(home, [{ label: 'O', percentage: 89 }, { label: 'F', percentage: 90 }]);
+  seedScopedCache(home, [
+    { label: 'O', percentage: 89 },
+    { label: 'F', percentage: 90 },
+  ]);
   const { raw } = run(fixtureWithRateLimits(40), { home, usage: true });
   assert.ok(raw.includes(`${ORANGE}O89`), '89 stays orange');
   assert.ok(raw.includes(`${RED}F90`), '90 is the red boundary');
@@ -691,7 +734,11 @@ test('#41: stdin path respects the same cooldown for the scoped-models refresh',
   const second = run(fixtureWithRateLimits(40), { home, usage: true }); // immediately after -> still in cooldown
   assert.match(second.clean, /F00\b/, 'dim placeholder again on the next render');
   const afterSecond = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-  assert.strictEqual(afterSecond.lastAttempt, afterFirst.lastAttempt, 'render within FRESH_TTL_MS should not re-attempt');
+  assert.strictEqual(
+    afterSecond.lastAttempt,
+    afterFirst.lastAttempt,
+    'render within FRESH_TTL_MS should not re-attempt',
+  );
 });
 
 test('a cache written before scoped bars existed stays valid', () => {
@@ -803,7 +850,7 @@ test('no upstream -> branch renders, no ahead/behind marker', (t) => {
   git(dir, ['config', 'user.email', 't@t']);
   git(dir, ['config', 'user.name', 'test']);
   git(dir, ['config', 'commit.gpgsign', 'false']);
-  gitCommit(dir, 'base');                                  // committed, but no upstream configured
+  gitCommit(dir, 'base'); // committed, but no upstream configured
   const { clean } = run(fixture(40, dir), { home: freshHome() });
   assert.match(clean, /⎇ \S+/, 'branch renders');
   assert.ok(!clean.includes('↑') && !clean.includes('↓'), 'no marker without an upstream');
@@ -811,12 +858,12 @@ test('no upstream -> branch renders, no ahead/behind marker', (t) => {
 
 test('counts are cached: a commit within the TTL does not change the rendered count', (t) => {
   if (!hasGit()) return t.skip('git not available');
-  const home = freshHome();                                // shared across both renders -> shared cache
+  const home = freshHome(); // shared across both renders -> shared cache
   const dir = seedDivergedRepo({ ahead: 1 });
   const first = run(fixture(40, dir), { home });
   assert.match(first.clean, /↑1/, 'first render shows ↑1 and writes cache');
-  gitCommit(dir, 'extra');                                 // now actually ↑2
-  const second = run(fixture(40, dir), { home });          // within 5s TTL -> cache hit
+  gitCommit(dir, 'extra'); // now actually ↑2
+  const second = run(fixture(40, dir), { home }); // within 5s TTL -> cache hit
   assert.match(second.clean, /↑1/, 'cached ↑1 reused; git not re-run');
   assert.ok(!second.clean.includes('↑2'), 'fresh count must not appear within the TTL');
 });
@@ -873,7 +920,7 @@ test('compareVersions: orders releases, and refuses anything that is not x.y.z',
   assert.strictEqual(compareVersions('1.9.0', '1.6.2'), 1);
   assert.strictEqual(compareVersions('1.6.2', '1.9.0'), -1);
   assert.strictEqual(compareVersions('1.6.2', '1.6.2'), 0);
-  assert.strictEqual(compareVersions('1.10.0', '1.9.0'), 1);   // numeric, not lexical
+  assert.strictEqual(compareVersions('1.10.0', '1.9.0'), 1); // numeric, not lexical
   assert.strictEqual(compareVersions('2.0.0-beta.1', '1.6.2'), null);
   assert.strictEqual(compareVersions('1.6', '1.6.2'), null);
   assert.strictEqual(compareVersions(undefined, '1.6.2'), null);
@@ -890,7 +937,7 @@ test('parseRegistryVersion: pulls version from a manifest, null on anything else
 test('update nudge: own row below the statusline, main line untouched', () => {
   const { raw, clean } = render(
     dataObj(40, '/tmp/myproject', 'Opus 5.5', undefined, 0.42),
-    plainFacts({ update: '1.9.0' })
+    plainFacts({ update: '1.9.0' }),
   );
   const rows = clean.split('\n');
   assert.strictEqual(rows.length, 2, 'exactly one extra row');
@@ -910,7 +957,7 @@ test('update nudge: absent when facts carry no update', () => {
 test('update nudge: rides along with the responsive wrap as a third row', () => {
   const { clean } = render(
     dataObj(40, '/tmp/myproject', 'Opus 5.5', undefined, 0.42),
-    plainFacts({ update: '1.9.0', cols: 40 })
+    plainFacts({ update: '1.9.0', cols: 40 }),
   );
   assert.strictEqual(clean.split('\n').length, 3);
 });
@@ -943,13 +990,16 @@ test('isReleaseBody: accepts only a file declaring exactly the requested version
   assert.strictEqual(isReleaseBody('404: Not Found', '1.9.0'), false);
   assert.strictEqual(isReleaseBody(null, '1.9.0'), false);
   // Installed copies match this exact line; a reformatted one (double quotes) would stop their auto-update.
-  assert.strictEqual(isReleaseBody(fs.readFileSync(path.join(__dirname, '..', 'statusline.js'), 'utf8'), VERSION), true);
+  assert.strictEqual(
+    isReleaseBody(fs.readFileSync(path.join(__dirname, '..', 'statusline.js'), 'utf8'), VERSION),
+    true,
+  );
 });
 
 test('updated row: replaces the nudge, same slot below the statusline', () => {
   const { raw, clean } = render(
     dataObj(40, '/tmp/myproject', 'Opus 5.5', undefined, 0.42),
-    plainFacts({ update: '1.9.0', updated: { from: '1.7.5', to: '1.8.0' } })
+    plainFacts({ update: '1.9.0', updated: { from: '1.7.5', to: '1.8.0' } }),
   );
   const rows = clean.split('\n');
   assert.strictEqual(rows.length, 2, 'exactly one extra row');
@@ -967,7 +1017,12 @@ test('updated row: shows on first render, stamps updatedShownAt, gone after 5s',
   assert.ok(run(fixture(40), { home }).clean.includes('⬆ ctxline updated'), 'still inside the window');
 
   const expired = freshHome();
-  seedUpdateCache(expired, { latest: VERSION, updatedFrom: '0.0.1', updatedTo: VERSION, updatedShownAt: Date.now() - 5000 });
+  seedUpdateCache(expired, {
+    latest: VERSION,
+    updatedFrom: '0.0.1',
+    updatedTo: VERSION,
+    updatedShownAt: Date.now() - 5000,
+  });
   assert.ok(!run(fixture(40), { home: expired }).clean.includes('⬆'));
 });
 
@@ -995,7 +1050,11 @@ test('legacy subagent row: stays while our subagentStatusLine is set, only then'
 
   // One ⬆ row at a time: updated, then nudge, then this.
   const updated = { latest: VERSION, updatedFrom: '0.0.1', updatedTo: VERSION };
-  const rowOf = (cache) => run(fixture(40), { home: homeWith(ours, cache) }).clean.split('\n').slice(1).join('\n');
+  const rowOf = (cache) =>
+    run(fixture(40), { home: homeWith(ours, cache) })
+      .clean.split('\n')
+      .slice(1)
+      .join('\n');
   assert.strictEqual(rowOf({ ...updated, updatedShownAt: null }), `⬆ ctxline updated 0.0.1 → ${VERSION}`);
   assert.strictEqual(rowOf({ ...updated, updatedShownAt: Date.now() - 5000 }), hint.trim());
   assert.strictEqual(rowOf({ latest: '99.0.0' }), '⬆ 99.0.0 available · npx ctxline-claude@latest');
@@ -1019,7 +1078,9 @@ test('install: removes only our subagentStatusLine, a non-string command does no
     const settingsFile = path.join(home, '.claude', 'settings.json');
     fs.writeFileSync(settingsFile, JSON.stringify({ subagentStatusLine: { type: 'command', command } }));
     const res = spawnSync(process.execPath, [path.join(__dirname, '..', 'bin', 'install.js')], {
-      encoding: 'utf8', timeout: 5000, env: { ...process.env, HOME: home, USERPROFILE: home }
+      encoding: 'utf8',
+      timeout: 5000,
+      env: { ...process.env, HOME: home, USERPROFILE: home },
     });
     assert.strictEqual(res.status, 0, res.stderr);
     return JSON.parse(fs.readFileSync(settingsFile, 'utf8'));

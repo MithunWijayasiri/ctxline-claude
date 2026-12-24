@@ -7,7 +7,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {
-  makeHome, seedCredentials, seedUsageCache, seedFakeRepo, seedDivergedRepo, spawnMain
+  makeHome,
+  seedCredentials,
+  seedUsageCache,
+  seedFakeRepo,
+  seedDivergedRepo,
+  spawnMain,
 } = require('../test/fixture.js');
 
 const SVG_PATH = path.join(__dirname, '..', 'docs', 'assets', 'preview.svg');
@@ -16,15 +21,15 @@ const SVG_PATH = path.join(__dirname, '..', 'docs', 'assets', 'preview.svg');
 // never occur in the scenario below but are mapped for completeness so a future
 // scenario tweak (e.g. a yellow-band usage %) doesn't need a code change here too.
 const ANSI_HEX = {
-  '32': '#3fb950',        // green
-  '33': '#e3b341',        // yellow
-  '31': '#f85149',        // red
-  '38;5;208': '#f0883e',  // orange
-  '38;5;135': '#bc8cff',  // purple
-  '2': '#7d8590'          // dim
+  32: '#3fb950', // green
+  33: '#e3b341', // yellow
+  31: '#f85149', // red
+  '38;5;208': '#f0883e', // orange
+  '38;5;135': '#bc8cff', // purple
+  2: '#7d8590', // dim
 };
-const DEFAULT_HEX = '#c9d1d9';   // plain (no escape) text
-const SEP_HEX = '#30363d';       // ' │ ' segment separator, de-emphasized vs. plain text
+const DEFAULT_HEX = '#c9d1d9'; // plain (no escape) text
+const SEP_HEX = '#30363d'; // ' │ ' segment separator, de-emphasized vs. plain text
 const BAR_EMPTY_HEX = '#2d333b'; // unfilled '░' portion of a context/usage bar
 
 function esc(s) {
@@ -71,7 +76,10 @@ function ansiToRuns(line, { firstPlain } = {}) {
       let hex = DEFAULT_HEX;
       let bold = false;
       if (!sawFirstPlain) {
-        if (firstPlain) { hex = firstPlain.hex; bold = !!firstPlain.bold; }
+        if (firstPlain) {
+          hex = firstPlain.hex;
+          bold = !!firstPlain.bold;
+        }
         sawFirstPlain = true;
       }
       runs.push({ text: bit, hex, bold });
@@ -99,10 +107,12 @@ function ansiToRuns(line, { firstPlain } = {}) {
 }
 
 function runsToTspans(runs) {
-  return runs.map(r => {
-    const attrs = `fill="${r.hex}"` + (r.bold ? ' font-weight="700"' : '');
-    return `<tspan ${attrs}>${esc(r.text)}</tspan>`;
-  }).join('');
+  return runs
+    .map((r) => {
+      const attrs = `fill="${r.hex}"` + (r.bold ? ' font-weight="700"' : '');
+      return `<tspan ${attrs}>${esc(r.text)}</tspan>`;
+    })
+    .join('');
 }
 
 // Same scenario docs/assets/preview.svg has always shown -- regenerating from a real render
@@ -112,7 +122,7 @@ function renderPrimaryLine() {
   seedCredentials(home);
   seedUsageCache(home, {
     fiveHour: { percentage: 81, resetsAt: new Date(Date.now() + (2 * 60 + 21) * 60000).toISOString() },
-    weekly: { percentage: 31, resetsAt: new Date(Date.now() + (2 * 24 * 60 + 14 * 60) * 60000).toISOString() }
+    weekly: { percentage: 31, resetsAt: new Date(Date.now() + (2 * 24 * 60 + 14 * 60) * 60000).toISOString() },
   });
   const projectDir = path.join(home, 'my-project');
   fs.mkdirSync(projectDir, { recursive: true });
@@ -125,14 +135,17 @@ function renderPrimaryLine() {
   delete env.ANTHROPIC_API_KEY;
   delete env.COLUMNS;
   delete env.CTXLINE_DISABLE;
-  const res = spawnMain(JSON.stringify({
-    model: { display_name: 'Opus 5.5' },
-    workspace: { current_dir: projectDir },
-    session_id: 'preview-svg',
-    context_window: { remaining_percentage: 55 }, // used 45 -> "C45"
-    effort: { level: 'high' },
-    cost: { total_cost_usd: 44.21 }
-  }), env);
+  const res = spawnMain(
+    JSON.stringify({
+      model: { display_name: 'Opus 5.5' },
+      workspace: { current_dir: projectDir },
+      session_id: 'preview-svg',
+      context_window: { remaining_percentage: 55 }, // used 45 -> "C45"
+      effort: { level: 'high' },
+      cost: { total_cost_usd: 44.21 },
+    }),
+    env,
+  );
   fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   if (res.error) throw res.error;
   if (res.status !== 0) throw new Error(`statusline.js exited with ${res.status}\n${res.stderr || ''}`);
@@ -150,9 +163,7 @@ function replaceTextContent(svg, openTag, tspans) {
 
 let svg = fs.readFileSync(SVG_PATH, 'utf8');
 
-const primaryTspans = runsToTspans(
-  ansiToRuns(renderPrimaryLine(), { firstPlain: { hex: '#d97757', bold: true } })
-);
+const primaryTspans = runsToTspans(ansiToRuns(renderPrimaryLine(), { firstPlain: { hex: '#d97757', bold: true } }));
 svg = replaceTextContent(svg, '<text x="28" y="354" font-size="14">', primaryTspans);
 
 fs.writeFileSync(SVG_PATH, svg);

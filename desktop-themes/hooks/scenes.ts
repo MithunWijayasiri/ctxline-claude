@@ -27,8 +27,10 @@ const BRIGHT_DOT = 5 // second row, second column
 
 function dots(): string {
   // Round caps turn a line of no length into a dot.
-  const paths = Array.from({ length: DOT_BLOCK ** 2 }, (_, i) =>
-    `M${(i % DOT_BLOCK + 0.5) * DOT_STEP} ${(Math.floor(i / DOT_BLOCK) + 0.5) * DOT_STEP}h.01`)
+  const paths = Array.from(
+    { length: DOT_BLOCK ** 2 },
+    (_, i) => `M${((i % DOT_BLOCK) + 0.5) * DOT_STEP} ${(Math.floor(i / DOT_BLOCK) + 0.5) * DOT_STEP}h.01`,
+  )
   const size = DOT_STEP * DOT_BLOCK
 
   return (

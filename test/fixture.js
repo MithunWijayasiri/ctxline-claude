@@ -42,10 +42,7 @@ function seedCredentials(home) {
 // mismatch can't happen. `timestamp` defaults to now; pass an offset to exercise the
 // stale/expired-cache fallback paths.
 function seedUsageCache(home, data, timestamp = Date.now()) {
-  fs.writeFileSync(
-    path.join(home, '.claude', 'cache', 'usage-cache.json'),
-    serializeUsageCache(data, timestamp)
-  );
+  fs.writeFileSync(path.join(home, '.claude', 'cache', 'usage-cache.json'), serializeUsageCache(data, timestamp));
 }
 
 // Fake .git/HEAD pointing at `branch` -- enough for the branch segment, no real git needed.
@@ -63,7 +60,9 @@ function git(dir, args) {
   }
   return res;
 }
-function hasGit() { return spawnSync('git', ['--version'], { encoding: 'utf8' }).status === 0; }
+function hasGit() {
+  return spawnSync('git', ['--version'], { encoding: 'utf8' }).status === 0;
+}
 function gitCommit(dir, tag) {
   fs.writeFileSync(path.join(dir, 'f-' + tag), tag);
   git(dir, ['add', '-A']);
@@ -103,10 +102,25 @@ function spawnMain(input, env) {
 
 // Spawn statusline.js's subagent entry point (`node statusline.js subagent`).
 function spawnSubagent(input, env) {
-  return spawnSync(process.execPath, [SCRIPT, 'subagent'], { input, encoding: 'utf8', timeout: 5000, env: env || process.env });
+  return spawnSync(process.execPath, [SCRIPT, 'subagent'], {
+    input,
+    encoding: 'utf8',
+    timeout: 5000,
+    env: env || process.env,
+  });
 }
 
 module.exports = {
-  SCRIPT, makeHome, seedCredentials, seedUsageCache, seedUpdateCache, seedFakeRepo,
-  git, hasGit, gitCommit, seedDivergedRepo, spawnMain, spawnSubagent
+  SCRIPT,
+  makeHome,
+  seedCredentials,
+  seedUsageCache,
+  seedUpdateCache,
+  seedFakeRepo,
+  git,
+  hasGit,
+  gitCommit,
+  seedDivergedRepo,
+  spawnMain,
+  spawnSubagent,
 };

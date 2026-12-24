@@ -30,7 +30,11 @@ export function mix(a: string, b: string, share: number): string {
   const channel = (hex: string, i: number): number => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
 
   return `#${[0, 1, 2]
-    .map(i => Math.round(channel(a, i) * share + channel(b, i) * (1 - share)).toString(16).padStart(2, '0'))
+    .map(i =>
+      Math.round(channel(a, i) * share + channel(b, i) * (1 - share))
+        .toString(16)
+        .padStart(2, '0'),
+    )
     .join('')}`
 }
 

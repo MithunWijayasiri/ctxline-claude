@@ -54,7 +54,8 @@ function contextColor(used: number): keyof typeof SVG_COLORS {
 
 // The context share used, filled over a dim track; stretched to the slot's width.
 function contextLine(used: number): string {
-  const bar = (width: number, color: string): string => `<rect width="${width}" height="${LINE_HEIGHT}" rx="1.5" fill="${color}"/>`
+  const bar = (width: number, color: string): string =>
+    `<rect width="${width}" height="${LINE_HEIGHT}" rx="1.5" fill="${color}"/>`
   const fill = used > 0 ? bar(used * 10, SVG_COLORS[contextColor(used)]) : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="${LINE_HEIGHT}" viewBox="0 0 1000 ${LINE_HEIGHT}" preserveAspectRatio="none">${bar(1000, TRACK_COLOR)}${fill}</svg>`
 }
@@ -109,7 +110,8 @@ async function refresh($: EngineInterface): Promise<void> {
   }
   // rawMaxTokens: the autoCompactWindow cap /context measures against
   const compactWindow = usage.context.breakdown?.rawMaxTokens
-  const contextWindow = compactWindow && compactWindow > 0 ? Math.min(compactWindow, usage.context.window) : usage.context.window
+  const contextWindow =
+    compactWindow && compactWindow > 0 ? Math.min(compactWindow, usage.context.window) : usage.context.window
   const contextTokens = usage.context.tokens
   const contextPercent =
     contextWindow !== usage.context.window && contextTokens !== undefined
@@ -136,7 +138,14 @@ function scopedLimits(payload: { limits?: unknown }): ModelLimit[] {
   return payload.limits.flatMap(entry => {
     const name: unknown = entry?.scope?.model?.display_name
     const percent: unknown = entry?.percent
-    if (entry?.kind !== 'weekly_scoped' || typeof name !== 'string' || !name.trim() || typeof percent !== 'number' || !Number.isFinite(percent)) return []
+    if (
+      entry?.kind !== 'weekly_scoped' ||
+      typeof name !== 'string' ||
+      !name.trim() ||
+      typeof percent !== 'number' ||
+      !Number.isFinite(percent)
+    )
+      return []
     return [{ letter: name.trim().charAt(0).toUpperCase(), percent: Math.max(0, Math.min(100, Math.round(percent))) }]
   })
 }
@@ -260,7 +269,10 @@ export const register: Register = on => {
         <Text>
           <Text dimColor>last turn </Text>
           <Text>{duration(a.lastSeconds)}</Text>
-          <Text dimColor> · {a.tools} {a.tools === 1 ? 'tool' : 'tools'}</Text>
+          <Text dimColor>
+            {' '}
+            · {a.tools} {a.tools === 1 ? 'tool' : 'tools'}
+          </Text>
         </Text>
       )
     } else {
@@ -274,7 +286,11 @@ export const register: Register = on => {
     if (s.fiveHour) limits.push({ label: 'H', text: `${s.fiveHour.percent}%`, color: usageColor(s.fiveHour.percent) })
     if (s.sevenDay) limits.push({ label: 'W', text: `${s.sevenDay.percent}%`, color: usageColor(s.sevenDay.percent) })
     for (const l of m.limits) {
-      limits.push(m.ok ? { label: l.letter, text: `${l.percent}%`, color: modelColor(l.percent) } : { label: l.letter, text: '00%', color: GREY })
+      limits.push(
+        m.ok
+          ? { label: l.letter, text: `${l.percent}%`, color: modelColor(l.percent) }
+          : { label: l.letter, text: '00%', color: GREY },
+      )
     }
 
     const c = await read($, cache)
