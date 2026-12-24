@@ -15,7 +15,7 @@ ctxline is one Node script with no dependencies. Claude Code runs it on every re
 
 3. **Fill in usage.** If the session has no usage numbers, the script asks Anthropic's usage API, at most once every 30 seconds, and caches the percentages for all your sessions.
 
-4. **Print the line.** If something is slow or fails, you get cached or partial output instead. The script never waits more than 1.6 seconds and always prints.
+4. **Print the line.** If something is slow or fails, you get cached or partial output instead. Every wait has a time limit, and the script always prints.
 
 </Steps>
 

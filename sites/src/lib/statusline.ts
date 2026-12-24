@@ -3,6 +3,9 @@ import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { ansiToRuns, type Run } from './ansi'
 
+// statusline.js reads this on load; a developer's own opt-outs would drop segments the site needs.
+delete process.env.CTXLINE_DISABLE
+
 // Resolved from sites/ (npm scripts run there): a bundled module's own URL points into the build output.
 const { renderStatusLine } = createRequire(resolve('package.json'))('../statusline.js')
 
