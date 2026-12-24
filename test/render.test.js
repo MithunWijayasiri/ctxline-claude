@@ -942,6 +942,8 @@ test('isReleaseBody: accepts only a file declaring exactly the requested version
   assert.strictEqual(isReleaseBody("// const VERSION = '1.9.0';\nconst VERSION = '1.8.0';\n", '1.9.0'), false);
   assert.strictEqual(isReleaseBody('404: Not Found', '1.9.0'), false);
   assert.strictEqual(isReleaseBody(null, '1.9.0'), false);
+  // Installed copies match this exact line; a reformatted one (double quotes) would stop their auto-update.
+  assert.strictEqual(isReleaseBody(fs.readFileSync(path.join(__dirname, '..', 'statusline.js'), 'utf8'), VERSION), true);
 });
 
 test('updated row: replaces the nudge, same slot below the statusline', () => {

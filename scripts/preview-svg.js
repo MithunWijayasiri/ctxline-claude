@@ -118,7 +118,7 @@ function renderPrimaryLine() {
   fs.mkdirSync(projectDir, { recursive: true });
   try {
     seedDivergedRepo(projectDir, { ahead: 2, behind: 1, branch: 'main' });
-  } catch (e) {
+  } catch {
     seedFakeRepo(projectDir, 'main');
   }
   const env = { ...process.env, HOME: home, USERPROFILE: home };

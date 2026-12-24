@@ -29,7 +29,7 @@ function setupDivergedRepo(projectDir, branch) {
     fs.mkdirSync(projectDir, { recursive: true });
     seedDivergedRepo(projectDir, { ahead: 2, behind: 1, branch });
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }

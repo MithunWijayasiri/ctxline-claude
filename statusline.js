@@ -136,7 +136,7 @@ function getGitBranch(dir) {
     if (ref) return truncateBranch(ref[1].replace(/[\x00-\x1f\x7f]/g, ''));
     if (/^[0-9a-f]{7,40}$/i.test(head)) return head.slice(0, 7);  // detached HEAD -> short sha
     return '';
-  } catch (e) {
+  } catch {
     return '';
   }
 }
@@ -148,7 +148,7 @@ function readGitCache(gitDir) {
     if (!c || c.gitDir !== gitDir || !Number.isFinite(c.timestamp)) return null;
     if (!Number.isFinite(c.ahead) || !Number.isFinite(c.behind)) return null;
     return { age: Date.now() - c.timestamp, ahead: c.ahead, behind: c.behind };
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -157,7 +157,7 @@ function writeGitCache(gitDir, ahead, behind) {
   try {
     if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
     fs.writeFileSync(GIT_CACHE_FILE, JSON.stringify({ gitDir, timestamp: Date.now(), ahead, behind }), 'utf8');
-  } catch (e) {}
+  } catch {}
 }
 
 // The only `git` subprocess, cache-fronted. null on no upstream/detached/failed (segment omitted);
@@ -184,7 +184,7 @@ function getGitAheadBehind(dir) {
       return { ahead, behind };
     }
     return null;
-  } catch (e) {
+  } catch {
     if (cached && cached.age < GIT_STALE_TTL_MS) {
       return { ahead: cached.ahead, behind: cached.behind };
     }
@@ -356,7 +356,7 @@ function parseUsagePayload(body) {
     const models = parseScopedLimits(usage);
 
     return { fiveHour, weekly, models };
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -389,7 +389,7 @@ function readCachedUsage() {
     }
 
     return { age: Date.now() - cache.timestamp, data };
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -408,7 +408,7 @@ function setCachedUsage(data) {
     }
 
     fs.writeFileSync(USAGE_CACHE_FILE, serializeUsageCache(data), 'utf8');
-  } catch (e) {
+  } catch {
     // Silently fail
   }
 }
@@ -421,7 +421,7 @@ function getLastAttemptAge() {
     const cache = JSON.parse(fs.readFileSync(USAGE_CACHE_FILE, 'utf8'));
     if (!cache || !Number.isFinite(cache.lastAttempt) || cache.lastAttempt <= 0) return null;
     return Date.now() - cache.lastAttempt;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -436,11 +436,11 @@ function recordUsageAttempt() {
     let existing = null;
     try {
       existing = JSON.parse(fs.readFileSync(USAGE_CACHE_FILE, 'utf8'));
-    } catch (e) {}
+    } catch {}
     const merged = existing && typeof existing === 'object' ? { ...existing } : {};
     merged.lastAttempt = Date.now();
     fs.writeFileSync(USAGE_CACHE_FILE, JSON.stringify(merged), 'utf8');
-  } catch (e) {
+  } catch {
     // Silently fail
   }
 }
@@ -462,7 +462,7 @@ function parseRegistryVersion(body) {
   try {
     const v = JSON.parse(body)?.version;
     return SEMVER_RE.test(String(v ?? '')) ? String(v) : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -471,7 +471,7 @@ function readUpdateCache() {
   try {
     const c = JSON.parse(fs.readFileSync(UPDATE_CACHE_FILE, 'utf8'));
     return c && typeof c === 'object' ? c : null;
-  } catch (e) {
+  } catch {
     return null;
   }
 }
@@ -480,7 +480,7 @@ function writeUpdateCache(obj) {
   try {
     if (!fs.existsSync(CACHE_DIR)) fs.mkdirSync(CACHE_DIR, { recursive: true });
     fs.writeFileSync(UPDATE_CACHE_FILE, JSON.stringify(obj), 'utf8');
-  } catch (e) {}
+  } catch {}
 }
 
 // True while settings.json still runs our hook as the removed subagentStatusLine (installs up to
@@ -489,7 +489,7 @@ function hasLegacySubagentSetting() {
   try {
     const settings = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8').trim());
     return settings.subagentStatusLine.command.replace(/\\/g, '/').includes('/.claude/hooks/statusline.js');
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -525,12 +525,12 @@ function refreshUpdateCheck() {
       if (Number.isFinite(cached.checkedAt) && now - cached.checkedAt < UPDATE_TTL_MS) return;
       if (Number.isFinite(cached.lastAttempt) && now - cached.lastAttempt < UPDATE_RETRY_MS) return;
     }
-    writeUpdateCache({ ...(cached || {}), lastAttempt: now });
+    writeUpdateCache({ ...cached, lastAttempt: now });
     // windowsHide: no console flash on Windows; detached + unref: child outlives the render's exit.
     spawn(process.execPath, [__filename, 'update-check'], {
       detached: true, stdio: 'ignore', windowsHide: true
     }).unref();
-  } catch (e) {}
+  } catch {}
 }
 
 // GET -> cb(body) on HTTP 200, cb(null) otherwise; cb fires exactly once.
@@ -564,7 +564,7 @@ function httpsGet(hostname, urlPath, cb) {
     // The timeout option is socket inactivity, not total — a trickling response needs this hard deadline.
     deadline = setTimeout(() => done(null), UPDATE_TIMEOUT_MS);
     req.end();
-  } catch (e) {
+  } catch {
     done(null);
   }
 }
@@ -588,8 +588,8 @@ function installRelease(body) {
     fs.writeFileSync(tmp, body, { mode: 0o755 });
     fs.renameSync(tmp, __filename);
     return true;
-  } catch (e) {
-    try { fs.unlinkSync(tmp); } catch (e2) {}
+  } catch {
+    try { fs.unlinkSync(tmp); } catch {}
     return false;
   }
 }
@@ -603,7 +603,7 @@ function runUpdateCheck() {
     if (!latest) return process.exit(0);
 
     const stamp = (extra) => {
-      writeUpdateCache({ ...(readUpdateCache() || {}), latest, ...extra });
+      writeUpdateCache({ ...readUpdateCache(), latest, ...extra });
       process.exit(0);
     };
 
@@ -624,7 +624,7 @@ function getCredentials() {
   if (fs.existsSync(credsPath)) {
     try {
       return JSON.parse(fs.readFileSync(credsPath, 'utf8'));
-    } catch (e) {}
+    } catch {}
   }
 
   // macOS keychain fallback
@@ -632,7 +632,7 @@ function getCredentials() {
     try {
       const raw = execSync('security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null', { encoding: 'utf8', timeout: 1000 });
       return JSON.parse(raw.trim());
-    } catch (e) {}
+    } catch {}
   }
 
   return null;
@@ -683,7 +683,7 @@ function getApiUsage(callback) {
     });
 
     req.end();
-  } catch (e) {
+  } catch {
     callback(null);
   }
 }
@@ -746,7 +746,7 @@ function collectFacts(data) {
       : getUpdateFacts();
     const cols = parseInt(process.env.COLUMNS, 10);
     return { dirname, branch, sync, update, updated, legacySubagent, cols };
-  } catch (e) {
+  } catch {
     return { dirname: '~', branch: '', sync: '', update: '', updated: null, legacySubagent: false, cols: undefined };
   }
 }
@@ -803,7 +803,7 @@ function renderStatusLine(data, facts, usage) {
 function outputStatus(data, facts, usage) {
   try {
     process.stdout.write(renderStatusLine(data, facts, usage));
-  } catch (e) {
+  } catch {
     process.stdout.write('Status unavailable');
   }
 }
@@ -834,7 +834,7 @@ function parseInput(input) {
   if (!input || input.length === 0) return null;
   try {
     return JSON.parse(input);
-  } catch (e) {
+  } catch {
     return null;
   }
 }

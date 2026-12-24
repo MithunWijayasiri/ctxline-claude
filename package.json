@@ -9,7 +9,10 @@
     "test": "node --test",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=statusline.js --test-coverage-include=bin/install.js --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info",
     "preview": "node scripts/preview.js",
-    "preview:svg": "node scripts/preview-svg.js"
+    "preview:svg": "node scripts/preview-svg.js",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
   },
   "engines": {
     "node": ">=18"
@@ -37,5 +40,9 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/MithunWijayasiri/ctxline-claude.git"
+  },
+  "devDependencies": {
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0"
   }
 }

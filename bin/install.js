@@ -86,7 +86,7 @@ if (fs.existsSync(settingsFile)) {
     // trim() also drops a BOM; an empty file counts as no settings.
     settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8').trim() || '{}');
     if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('not an object');
-  } catch (e) {
+  } catch {
     fail(`${displayPath(settingsFile)} is not a valid JSON object, left unchanged`, 'Fix it and run again.');
   }
 }
@@ -162,7 +162,7 @@ function runUninstall() {
         fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2));
         console.log(`${green}✓ Removed statusLine/subagentStatusLine from settings.json (backup: ${path.basename(backup)})${reset}`);
       }
-    } catch (e) {
+    } catch {
       console.log(`${red}✗ Could not parse settings.json — remove the "statusLine"/"subagentStatusLine" blocks manually.${reset}`);
     }
   }
@@ -186,7 +186,7 @@ function runUninstall() {
     try {
       fs.unlinkSync(cacheFile);
       console.log(`${green}✓ Cleared usage cache${reset}`);
-    } catch (e) {}
+    } catch {}
   }
 
   console.log(`\n${green}Uninstall complete.${reset} Restart Claude Code or start a new session.\n`);
