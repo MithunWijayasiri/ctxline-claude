@@ -22,7 +22,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     </div>
   </div>
 
-  <div class="tower a-green">
+  <div class="tower on-dark a-green">
     <svg viewBox={VIEW_BOX} aria-hidden="true">
       <defs>
         <linearGradient id="face" x1="0" x2="1">
@@ -46,7 +46,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     </svg>
   </div>
 
-  <div class="session">
+  <div class="session on-dark">
     <div class="prompt" aria-hidden="true"><span>&gt;</span><i></i></div>
     <p class="line" aria-label="Example statusline">
       {segments.map((runs, i) => (
@@ -84,7 +84,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     span.className = frame.class
     span.textContent = frame.text
     context.replaceChildren(span)
-    tower.className = `tower ${frame.class}`
+    tower.className = `tower on-dark ${frame.class}`
     slabs.forEach((slab, i) => {
       slab.classList.toggle('lit', i < lit)
       slab.querySelector('text')!.textContent = i === lit - 1 ? `C${used}` : ''
@@ -117,26 +117,26 @@ const litSlabs = Math.round((START / 100) * SLABS)
 
 <style>
   .hero { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; min-height: min(calc(100svh - var(--sl-nav-height)), 56rem); border-bottom: 1px solid var(--rule); }
-  .intro { padding: 2.5rem var(--gutter); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .intro { padding: 2.5rem var(--gutter); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; border-inline-end: 1px solid var(--rule); }
   h1 { font-size: clamp(2.5rem, 4.6vw, 4.25rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; max-width: 11ch; color: var(--sl-color-white); text-wrap: balance; }
   .intro p { margin-top: 1.25rem; max-width: 46ch; font-size: 1.125rem; line-height: 1.55; }
   .install { width: min(100%, 24rem); margin-top: 1.75rem; font-size: 1rem; }
   .intro .note { margin-top: 0.75rem; max-width: none; font-size: 0.875rem; color: var(--sl-color-gray-3); }
   .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 
-  .tower { display: grid; place-items: center; padding: 2rem var(--gutter); border-inline-start: 1px solid var(--rule); }
+  .tower { display: grid; place-items: center; padding: 2rem var(--gutter); }
   svg { width: min(100%, 23rem); max-height: 52svh; overflow: visible; }
   .slab { animation: drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 90ms) backwards; }
   @keyframes drop { from { opacity: 0; transform: translateY(-60px); } }
-  .side { fill: #0c0b08; stroke: #39342a; transition: fill 0.35s, stroke 0.35s; }
-  .top { fill: #1b1813; stroke: #39342a; transition: stroke 0.35s; }
+  .side { fill: var(--slab-side); stroke: var(--slab-edge); transition: fill 0.35s, stroke 0.35s; }
+  .top { fill: var(--slab-top); stroke: var(--slab-edge); transition: stroke 0.35s; }
   .sheen { opacity: 0; transition: opacity 0.35s; }
   .lit .side { fill: currentColor; stroke: currentColor; }
   .lit .top { stroke: currentColor; }
   .lit .sheen { opacity: 1; }
   text { font: 700 23px var(--sl-font-mono); fill: #171412; }
   .bar-on { fill: var(--brand); }
-  .bar-off { fill: #4a4437; }
+  .bar-off { fill: var(--slab-mark); }
 
   .session { grid-column: 1 / -1; min-width: 0; border-top: 1px solid var(--rule); padding: 1.25rem var(--gutter) 1.5rem; background: #0f0d0b; font-family: var(--sl-font-mono); }
   .prompt { display: flex; gap: 0.75rem; align-items: center; padding: 0.8rem 0; border-block: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3); }
@@ -152,7 +152,8 @@ const litSlabs = Math.round((START / 100) * SLABS)
   @media (max-width: 60rem) {
     .hero { grid-template-columns: 1fr; }
     .hero { grid-template-rows: none; min-height: 0; }
-    .tower { border: 0; padding-top: 0; }
+    .intro { border: 0; }
+    .tower { padding-top: 0; }
     svg { width: min(68%, 16rem); }
     .control { grid-template-columns: 1fr; gap: 0.6rem; }
   }

@@ -72,7 +72,8 @@ Working on a plugin → read its rule first; change makes it wrong → update it
 
 - `docs/` is its `publicDir`: `CNAME` + `assets/`, served at `/assets/...`. README and the npm page link there too → never move or rename.
 - Demos run the shipped code, so they can't drift: statusline = `renderStatusLine()` at build time (`src/lib/statusline.ts`), subagent rows = `agents/` hook, pet = `desktop/hooks/pet.ts`, theme names + accents = `desktop-themes/hooks/looks.ts`. Renaming/moving one of those exports breaks the site build.
-- Landing = `src/pages/index.astro` + `src/components/landing/`, always dark. Docs = `src/content/docs/docs/*.mdx`; they repeat README sections → change both.
+- Landing = `src/pages/index.astro` + `src/components/landing/`. Docs = `src/content/docs/docs/*.mdx`; they repeat README sections → change both.
+- Colors: `src/styles/theme.css`, dark + cream light. Browser theme decides until the header toggle is pressed. Terminals and theme art stay dark in both → class `on-dark`.
 - Deploy: `.github/workflows/site.yml` on push to `main`. Pages source must be "GitHub Actions"; custom domain lives in the Pages settings.
 
 ## Keep in sync when `statusline.js` changes

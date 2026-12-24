@@ -44,9 +44,9 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
   .tabs { display: grid; grid-template-columns: repeat(9, auto); border-block: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
   button { display: grid; gap: 0.5rem; justify-items: start; padding: 1.1rem 1rem; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--sl-color-gray-1); cursor: pointer; text-align: start; white-space: pre; transition: background-color 0.2s, border-color 0.2s; }
   button + button { border-inline-start: 1px solid var(--rule); }
-  button:hover { background: #1e1a17; }
+  button:hover { background: var(--raised); }
   button:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-  button[aria-selected='true'] { border-bottom-color: var(--brand); background: #1e1a17; }
+  button[aria-selected='true'] { border-bottom-color: var(--brand); background: var(--raised); }
   .example { font: 500 0.8125rem var(--sl-font-mono); }
   .name { font-size: 0.8125rem; color: var(--sl-color-gray-3); }
   [aria-selected='true'] .name { color: var(--sl-color-white); }

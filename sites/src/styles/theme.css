@@ -6,17 +6,25 @@
   unicode-range: U+2500-259F;
 }
 
-/* Warm near-blacks from the old site's terminal, one orange, and the statusline's own four usage colors. */
+/* Warm near-blacks, one orange, and the statusline's own four usage colors. */
 :root {
   --sl-font: 'Hanken Grotesk Variable';
   --sl-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Blocks';
+  --brand: #e0734e;
 
+  --slab-side: #0c0b08;
+  --slab-top: #1b1813;
+  --slab-edge: #39342a;
+  --slab-mark: #4a4437;
+}
+
+/* .on-dark: terminals and theme art, which stay dark in light mode. */
+:root, .on-dark {
   --green: #7ec77f;
   --yellow: #e3b341;
   --orange: #f0883e;
   --red: #f85149;
   --purple: #bc8cff;
-  --brand: #e0734e;
 
   --sl-color-white: #fbf7ee;
   --sl-color-gray-1: #ece5d8;
@@ -33,31 +41,39 @@
   --sl-color-bg-sidebar: #171412;
   --sl-color-hairline: #302b26;
   --sl-color-hairline-shade: #302b26;
+  --raised: #1e1a17;
 }
 
+/* The first ctxline site's cream. */
 :root[data-theme='light'] {
-  --green: #2f7d32;
-  --yellow: #8a6100;
-  --orange: #b4530b;
-  --red: #c4281f;
-  --purple: #7a3fd1;
+  --green: #2a7030;
+  --yellow: #805a00;
+  --orange: #a34a08;
+  --red: #b8251c;
+  --purple: #7239c8;
+
+  --slab-side: #cfc7b8;
+  --slab-top: #f7f4ee;
+  --slab-edge: #aea594;
+  --slab-mark: #b8b0a0;
 
   --sl-color-white: #1c1a17;
   --sl-color-gray-1: #2a2721;
-  --sl-color-gray-2: #443f36;
-  --sl-color-gray-3: #6a6457;
+  --sl-color-gray-2: #464137;
+  --sl-color-gray-3: #655f52;
   --sl-color-gray-4: #979080;
-  --sl-color-gray-5: #cfc9bc;
-  --sl-color-gray-6: #ebe7de;
-  --sl-color-gray-7: #f6f4ef;
-  --sl-color-black: #ffffff;
-  --sl-color-accent-low: #f9ddd1;
-  --sl-color-accent: #b4491f;
+  --sl-color-gray-5: #c9c1b2;
+  --sl-color-gray-6: #dfd9cd;
+  --sl-color-gray-7: #f2eee6;
+  --sl-color-black: #ece7de;
+  --sl-color-accent-low: #f3d3c5;
+  --sl-color-accent: #a5421a;
   --sl-color-accent-high: #6f2c12;
-  --sl-color-bg-nav: #ffffff;
-  --sl-color-bg-sidebar: #ffffff;
-  --sl-color-hairline: #e4dfd4;
-  --sl-color-hairline-shade: #e4dfd4;
+  --sl-color-bg-nav: #ece7de;
+  --sl-color-bg-sidebar: #ece7de;
+  --sl-color-hairline: #d3ccbe;
+  --sl-color-hairline-shade: #d3ccbe;
+  --raised: #f2eee6;
 }
 
 .site-title { color: var(--sl-color-white); gap: 0.6rem; }

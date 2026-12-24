@@ -40,6 +40,7 @@ export default defineConfig({
       components: {
         Header: './src/components/overrides/Header.astro',
         Hero: './src/components/overrides/Hero.astro',
+        ThemeSelect: './src/components/overrides/ThemeSelect.astro',
       },
       expressiveCode: {
         styleOverrides: { borderRadius: '0.375rem', codeFontFamily: 'var(--sl-font-mono)' },

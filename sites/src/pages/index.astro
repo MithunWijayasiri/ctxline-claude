@@ -20,7 +20,6 @@ const products = [
 ---
 
 <StarlightPage frontmatter={{ title: 'Claude Code statusline', template: 'splash', hero: {} }}>
-  <script is:inline>document.documentElement.dataset.theme = 'dark'</script>
   <div class="landing not-content">
     <Hero />
     <Signals />
@@ -102,7 +101,7 @@ const products = [
       <div><h3>One small script</h3><p>A single Node file with no dependencies. You can read all of it on GitHub.</p></div>
     </section>
 
-    <section class="closing">
+    <section class="closing on-dark">
       <img src="/assets/themes/dusk.svg" alt="" loading="lazy" />
       <h2>Put it under your prompt</h2>
       <div class="install"><Code code="npx ctxline-claude" lang="text" frame="none" /></div>
@@ -113,8 +112,8 @@ const products = [
 </StarlightPage>
 
 <style>
+  .landing, .landing :global(.on-dark) { --rule: var(--sl-color-hairline); }
   .landing {
-    --rule: var(--sl-color-hairline);
     --gutter: clamp(1.25rem, 4vw, 3.5rem);
     max-width: 90rem;
     margin: 0 auto;

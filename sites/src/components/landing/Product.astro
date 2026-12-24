@@ -21,7 +21,7 @@ const { id, title, summary, points, docs, docsLabel, backdrop } = Astro.props
     <ul>{points.map((point) => <li><span set:html={point} /></li>)}</ul>
     <LinkButton href={docs} variant="secondary">{docsLabel}</LinkButton>
   </div>
-  <div class="visual">
+  <div class="visual on-dark">
     {backdrop && <img src={`/assets/themes/${backdrop}.svg`} alt="" loading="lazy" />}
     <slot />
   </div>
