@@ -7,6 +7,7 @@
   },
   "scripts": {
     "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=statusline.js --test-coverage-include=bin/install.js --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info",
     "preview": "node scripts/preview.js",
     "preview:svg": "node scripts/preview-svg.js"
   },

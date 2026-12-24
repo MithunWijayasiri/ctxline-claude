@@ -34,5 +34,17 @@ jobs:
         run: node -c statusline.js
       - name: Run tests
         run: npm test
+      # One matrix job is enough: every job runs the same tests.
+      - name: Collect coverage
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: npm run test:coverage
+      - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./lcov.info
+          disable_search: true
+          fail_ci_if_error: false
       - name: Render preview
         run: npm run preview
