@@ -9,7 +9,7 @@
 /* Warm near-blacks, one orange, and the statusline's own four usage colors. */
 :root {
   --sl-font: 'Hanken Grotesk Variable';
-  --sl-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Blocks';
+  --sl-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Blocks', ui-monospace, monospace;
   --brand: #e0734e;
 
   --slab-side: #0c0b08;

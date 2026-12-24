@@ -23,6 +23,8 @@ export function setUpTabs(list: Element, onSelect?: (tab: HTMLElement) => void) 
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => select(tab))
     tab.addEventListener('keydown', (event) => {
+      // Leave browser shortcuts such as Alt+Left (back) alone.
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       const target = {
         ArrowRight: tabs[(i + 1) % tabs.length],
         ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
