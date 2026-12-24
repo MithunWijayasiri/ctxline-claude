@@ -83,6 +83,8 @@ const litSlabs = Math.round((START / 100) * SLABS)
   const context = hero.querySelector('.context')!
   const tower = hero.querySelector('.tower')!
   const slabs = [...hero.querySelectorAll('.slab')]
+  const logoBars = [...hero.querySelectorAll<SVGPathElement>('.bar-on, .bar-off')]
+  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const MEANING: Record<string, string> = {
     'a-green': 'Green: plenty of room',
@@ -108,6 +110,42 @@ const litSlabs = Math.round((START / 100) * SLABS)
     readout.textContent = `${used}%`
     const zone = Object.keys(MEANING).indexOf(frame.class)
     zones.forEach((element, i) => element.classList.toggle('reached', i <= zone))
+    if (frame.class !== 'a-red') restore()
+    else if (!powerTimer && !isStill) powerTimer = setTimeout(cutOut, 300)
+  }
+
+  // Power loss: in the red, lit slabs go dark for a moment while the logo's bars stutter. More slabs, and more often, as the window fills.
+  const OUTAGE = 450
+  const STUTTER = 90
+  const STUTTER_STATES = ['on', 'on', 'off', 'gone']
+  const firstRed = frames.findIndex((frame) => frame.class === 'a-red')
+  let powerTimer = 0
+  let stutterTimer = 0
+
+  function stutter() {
+    for (const bar of logoBars) bar.dataset.stutter = STUTTER_STATES[Math.floor(Math.random() * STUTTER_STATES.length)]
+  }
+
+  function restore() {
+    clearTimeout(powerTimer)
+    clearInterval(stutterTimer)
+    powerTimer = 0
+    slabs.forEach((slab) => slab.classList.remove('out'))
+    logoBars.forEach((bar) => delete bar.dataset.stutter)
+  }
+
+  function cutOut() {
+    const heat = (input.valueAsNumber - firstRed) / (100 - firstRed)
+    const lit = slabs.filter((slab) => slab.classList.contains('lit'))
+    for (let left = 1 + Math.round(2 * heat); left > 0; left--) {
+      lit.splice(Math.floor(Math.random() * lit.length), 1)[0].classList.add('out')
+    }
+    stutter()
+    stutterTimer = setInterval(stutter, STUTTER)
+    powerTimer = setTimeout(() => {
+      restore()
+      powerTimer = setTimeout(cutOut, (0.7 + 0.6 * Math.random()) * (2200 - 1500 * heat))
+    }, OUTAGE)
   }
 
   let intro = 0
@@ -122,7 +160,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   prompt.addEventListener('input', () => fill(Math.round((prompt.value.length / prompt.maxLength) * 100)))
 
   // One fill on load, from an empty window to where a real session might be.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!isStill) {
     const target = input.valueAsNumber
     const DELAY = 900
     const DURATION = 1800
@@ -164,11 +202,18 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .lit .side { fill: currentColor; stroke: currentColor; }
   .lit .top { stroke: currentColor; }
   .lit .sheen { opacity: 1; }
+  .out .side { fill: var(--slab-side); stroke: var(--slab-edge); transition: none; }
+  .out .top { stroke: var(--slab-edge); transition: none; }
+  .out :is(.sheen, .pulse, text) { visibility: hidden; }
   text { font: 700 23px var(--sl-font-mono); fill: #171412; }
   /* The logo's bars trade colors, one lit at a time. */
   .bar-on, .bar-off { fill: var(--slab-mark); animation: light 2.4s infinite; }
   .bar-on { fill: var(--brand); }
   .bar-off { animation-delay: -1.2s; }
+  /* !important beats the running animation, so the bars pick up their rhythm where it would have been. */
+  [data-stutter='on'] { fill: var(--brand) !important; }
+  [data-stutter='off'] { fill: var(--slab-mark) !important; }
+  [data-stutter='gone'] { visibility: hidden; }
   @keyframes light {
     0%, 44% { fill: var(--brand); }
     50%, 94% { fill: var(--slab-mark); }
