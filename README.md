@@ -228,14 +228,14 @@ A second plugin, `ctxline-desktop-themes`, adds seven accent colors and three st
 /plugin install ctxline-desktop-themes@ctxline
 ```
 
-Open a new Code session to see it. `/ctxtheme <color>` switches to `orange` (default), `yellow`, `green`, `teal`, `blue`, `purple` or `pink`. `/ctxbg <background>` switches to `dots` (default), `contour` or `ember`. Turn off with `/ctxtheme off`. Your picks carry over to new sessions.
+Open a new Code session to see it. `/ctxtheme-accent <color>` switches to `orange` (default), `yellow`, `green`, `teal`, `blue`, `purple` or `pink`. `/ctxtheme-bg <background>` switches to `dots` (default), `contour` or `ember`. Turn off with `/ctxtheme-accent off`. Your picks carry over to new sessions.
 
 > [!NOTE]
 > - `/clear` removes the background for that session. A new session brings it back.
 > - Only one theme plugin can be on at a time.
 > - Permission prompts, the terminal pane and the Changes panel keep the app's look. The theme API doesn't reach them yet.
 
-Update with `claude plugin update ctxline-desktop-themes@ctxline`. To remove it, run `/ctxtheme off` in a desktop app Code session first (not the terminal), then `claude plugin uninstall ctxline-desktop-themes@ctxline`. Otherwise the app keeps the last theme's colors. Source is in [`desktop-themes/`](desktop-themes/).
+Update with `claude plugin update ctxline-desktop-themes@ctxline`. To remove it, run `/ctxtheme-accent off` in a desktop app Code session first (not the terminal), then `claude plugin uninstall ctxline-desktop-themes@ctxline`. Otherwise the app keeps the last theme's colors. Source is in [`desktop-themes/`](desktop-themes/).
 
 ## FAQ
 

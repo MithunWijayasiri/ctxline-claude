@@ -54,7 +54,7 @@ function ember(): string {
   const glow = (cx: number, rx: number, ry: number, opacity: number): string =>
     `<ellipse cx="${cx}" cy="1000" rx="${rx}" ry="${ry}" fill="url(#heat)" opacity="${opacity}"/>`
 
-  return `<radialGradient id="heat">${fade}</radialGradient>${glow(800, 1300, 640, 0.22)}${EMBERS.map(e => glow(...e)).join('')}`
+  return `<radialGradient id="heat">${fade}</radialGradient>${glow(800, 1300, 640, 0.22)}${EMBERS.map(([cx, rx, ry, opacity]) => glow(cx, rx, ry, opacity)).join('')}`
 }
 
 export const BACKGROUNDS: Record<BackgroundId, Background> = {

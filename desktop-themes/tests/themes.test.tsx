@@ -137,14 +137,14 @@ test('both commands are hidden from the menu in the terminal only', async ($, on
   // Null: a session that draws nowhere yet, as under the SDK.
   await $.session.start({ ...START, surface: null })
 
-  for (const name of ['ctxtheme', 'ctxbg']) {
+  for (const name of ['ctxtheme-accent', 'ctxtheme-bg']) {
     expect(commands.filter(c => c.name === name).map(c => c.isHidden)).toEqual([true, undefined, undefined])
   }
 })
 
-test('/ctxtheme switches the color, remembers, lists and turns off', async ($, on) => {
+test('/ctxtheme-accent switches the color, remembers, lists and turns off', async ($, on) => {
   const { sets, clears, store } = engine(on)
-  const run = runner($, 'ctxtheme')
+  const run = runner($, 'ctxtheme-accent')
 
   await $.session.start(START)
 
@@ -172,19 +172,19 @@ test('/ctxtheme switches the color, remembers, lists and turns off', async ($, o
   expect(sets.length).toBe(before)
 })
 
-test('/ctxbg switches the background and keeps the color', async ($, on) => {
+test('/ctxtheme-bg switches the background and keeps the color', async ($, on) => {
   const { sets, store } = engine(on)
-  const run = runner($, 'ctxbg')
+  const run = runner($, 'ctxtheme-bg')
 
   await $.session.start(START)
-  await runner($, 'ctxtheme')('teal')
+  await runner($, 'ctxtheme-accent')('teal')
 
   const ran = await run(' Contour ')
   expect(ran.text).toContain('Switched to Contour')
   expect(sets.at(-1).backdrop.scene).toBe('teal-contour')
   expect(store.get('background')).toBe('contour')
 
-  await runner($, 'ctxtheme')('pink')
+  await runner($, 'ctxtheme-accent')('pink')
   expect(sets.at(-1).backdrop.scene).toBe('pink-contour')
 
   await $.session.start(START)
@@ -197,29 +197,29 @@ test('/ctxbg switches the background and keeps the color', async ($, on) => {
   expect((await run('stars')).text).toContain('No background called')
 })
 
-test('/ctxbg while themes are off is kept for the next color', async ($, on) => {
+test('/ctxtheme-bg while themes are off is kept for the next color', async ($, on) => {
   const { sets } = engine(on)
 
   await $.session.start(START)
-  await runner($, 'ctxtheme')('off')
+  await runner($, 'ctxtheme-accent')('off')
   const before = sets.length
 
-  const ran = await runner($, 'ctxbg')('ember')
+  const ran = await runner($, 'ctxtheme-bg')('ember')
   expect(ran.text).toContain('Themes are off')
   expect(sets.length).toBe(before)
 
-  await runner($, 'ctxtheme')('green')
+  await runner($, 'ctxtheme-accent')('green')
   expect(sets.at(-1).backdrop.scene).toBe('green-ember')
 })
 
 test('the lists show what is on screen when it could not be saved', async ($, on) => {
   const { clears } = engine(on, { store: false })
-  const run = runner($, 'ctxtheme')
+  const run = runner($, 'ctxtheme-accent')
 
   await $.session.start(START)
 
   expect((await run('purple')).text).toContain('It couldn’t be saved')
-  expect((await runner($, 'ctxbg')('contour')).text).toContain('It couldn’t be saved')
+  expect((await runner($, 'ctxtheme-bg')('contour')).text).toContain('It couldn’t be saved')
   expect((await run('')).text).toContain('Current theme: **Purple** on Contour')
 
   expect((await run('off')).text).toContain('It couldn’t be saved')
@@ -233,18 +233,18 @@ test('both commands say why when nothing draws the theme yet', async ($, on) => 
 
   await $.session.start(START)
 
-  const color = await runner($, 'ctxtheme')('yellow')
+  const color = await runner($, 'ctxtheme-accent')('yellow')
   expect(color.text).toContain('Switched to Yellow, but nothing shows it here yet: no desktop client attached')
   expect(store.get('style')).toBe('yellow')
 
-  const background = await runner($, 'ctxbg')('contour')
+  const background = await runner($, 'ctxtheme-bg')('contour')
   expect(background.text).toContain('Switched to Contour, but nothing shows it here yet: no desktop client attached')
   expect(store.get('background')).toBe('contour')
 })
 
-test('/ctxtheme keeps the pick where the theme call throws', async ($, on) => {
+test('/ctxtheme-accent keeps the pick where the theme call throws', async ($, on) => {
   const { store } = engine(on, { throws: 'no themes in this window' })
-  const run = runner($, 'ctxtheme')
+  const run = runner($, 'ctxtheme-accent')
 
   await $.session.start(START)
 

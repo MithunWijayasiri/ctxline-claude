@@ -2,7 +2,7 @@ import type { ThemeBackdropGlass, ThemeColors } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 
-// The accent colors, in the order /ctxtheme lists them. Each is a palette for both modes
+// The accent colors, in the order /ctxtheme-accent lists them. Each is a palette for both modes
 // (makeColors turns a few anchors and role seeds into the app's ~100 colors).
 // Backgrounds are picked apart from the color (scenes.ts).
 

@@ -34,11 +34,11 @@ import ThemesDemo from '../../../components/landing/ThemesDemo.astro'
 
 | Command | What it does |
 |---|---|
-| `/ctxtheme` | Lists the colors |
-| `/ctxtheme <color>` | Switches to `orange` (default), `yellow`, `green`, `teal`, `blue`, `purple` or `pink` |
-| `/ctxtheme off` | Goes back to the app's own look |
-| `/ctxbg` | Lists the backgrounds |
-| `/ctxbg <background>` | Switches to `dots` (default), `contour` or `ember` |
+| `/ctxtheme-accent` | Lists the colors |
+| `/ctxtheme-accent <color>` | Switches to `orange` (default), `yellow`, `green`, `teal`, `blue`, `purple` or `pink` |
+| `/ctxtheme-accent off` | Goes back to the app's own look |
+| `/ctxtheme-bg` | Lists the backgrounds |
+| `/ctxtheme-bg <background>` | Switches to `dots` (default), `contour` or `ember` |
 
 Your picks carry over to new sessions.
 
@@ -62,7 +62,7 @@ claude plugin update ctxline-desktop-themes@ctxline
 
 <Steps>
 
-1. In a desktop app Code session, not the terminal, run `/ctxtheme off`.
+1. In a desktop app Code session, not the terminal, run `/ctxtheme-accent off`.
 
 2. Remove the plugin:
 

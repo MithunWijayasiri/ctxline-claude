@@ -14,13 +14,13 @@ The theme is set at `session.start` → sessions already open before the restart
 ## 2. Test
 
 Commands:
-- `/ctxtheme` → `Current theme: <Color> on <Background>` (or `off (the app’s own look)`), then every color in `COLOR_IDS`; `(current)` on the pick, `(default)` on orange. Markdown drawn, no raw `**` or backticks.
-- `/ctxbg` → `Current background: <Name>`, then every background in `BACKGROUND_IDS`; `(default)` on dots.
+- `/ctxtheme-accent` → `Current theme: <Color> on <Background>` (or `off (the app’s own look)`), then every color in `COLOR_IDS`; `(current)` on the pick, `(default)` on orange. Markdown drawn, no raw `**` or backticks.
+- `/ctxtheme-bg` → `Current background: <Name>`, then every background in `BACKGROUND_IDS`; `(default)` on dots.
 - No saved pick → Orange on Dots at session start.
-- `/ctxtheme <color>` for each → palette + background color change at once; `Switched to <Name>. It stays on for new sessions.`
-- `/ctxbg <background>` for each → background changes, color stays.
+- `/ctxtheme-accent <color>` for each → palette + background color change at once; `Switched to <Name>. It stays on for new sessions.`
+- `/ctxtheme-bg <background>` for each → background changes, color stays.
 - ` Blue ` (case, spaces) → works. Unknown name → `No color called “<x>”. Pick one of: …` / `No background called “<x>”. …`.
-- `/ctxtheme off` → app's own look; new session stays off. `/ctxbg contour` while off → `Themes are off…`; next color shows it.
+- `/ctxtheme-accent off` → app's own look; new session stays off. `/ctxtheme-bg contour` while off → `Themes are off…`; next color shows it.
 - New Code session or `/resume` → picks re-applied. `/clear` → background gone for that session (known limit).
 
 Look:
@@ -34,7 +34,7 @@ Saving a file in `hooks/` → hot reload re-applies the saved pick with the new 
 
 ## 3. Errors
 
-- `/ctxtheme` missing from the slash menu → plugin not loaded: check the generated files' timestamps, path escaping, and app version (step 1).
+- `/ctxtheme-accent` missing from the slash menu → plugin not loaded: check the generated files' timestamps, path escaping, and app version (step 1).
 - Theme set but not drawn → reply `…nothing shows it here yet: <reason>`; debug log `<color>-<background>: not drawn: <reason>`.
 - Command threw → `ctxline themes could not switch the color. Try again.` (or `the background`)
 - Not saved → `It couldn’t be saved, so new sessions won’t keep it.`
@@ -43,6 +43,6 @@ Saving a file in `hooks/` → hot reload re-applies the saved pick with the new 
 
 ## 4. Revert
 
-First, in a Code session: `/ctxtheme off`. Skipped → app keeps the theme's colors after the plugin is gone (issue #75).
+First, in a Code session: `/ctxtheme-accent off`. Skipped → app keeps the theme's colors after the plugin is gone (issue #75).
 
 Then step 3 of `.claude/skills/local-claudedesktop-test/SKILL.md`, same `<dir>` and `<plugin>`.

@@ -2,7 +2,7 @@
   "name": "ctxline-desktop-themes",
   "displayName": "ctxline themes",
   "version": "0.3.0",
-  "description": "Themes for the Claude desktop app. Pick a color with /ctxtheme and a background with /ctxbg. Run /ctxtheme off before uninstalling. Learn more at ctxline.js.org",
+  "description": "Themes for the Claude desktop app. Pick a color with /ctxtheme-accent and a background with /ctxtheme-bg. Run /ctxtheme-accent off before uninstalling. Learn more at ctxline.js.org",
   "author": { "name": "Mithun Wijayasiri" },
   "homepage": "https://ctxline.js.org",
   "repository": "https://github.com/MithunWijayasiri/ctxline-claude",

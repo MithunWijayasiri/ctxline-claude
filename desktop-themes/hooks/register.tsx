@@ -6,12 +6,12 @@ import { BACKGROUND_IDS, BACKGROUNDS, DEFAULT_BACKGROUND, isBackgroundId, parseS
 import type { BackgroundId } from './scenes'
 
 // ctxline-desktop-themes: accent colors and still backgrounds for the Claude desktop app, light and dark.
-// `/ctxtheme <color>` and `/ctxbg <background>` switch them; both picks are kept in $.store and set again
+// `/ctxtheme-accent <color>` and `/ctxtheme-bg <background>` switch them; both picks are kept in $.store and set again
 // at every session start (a theme is display-only: --resume brings none back).
 
 const PLUGIN = 'ctxline-desktop-themes'
-const COLOR_COMMAND = 'ctxtheme'
-const BACKGROUND_COMMAND = 'ctxbg'
+const COLOR_COMMAND = 'ctxtheme-accent'
+const BACKGROUND_COMMAND = 'ctxtheme-bg'
 const COLOR_KEY = 'style' // a ColorId, or 'off'. Named before 0.3, when it held a style: a saved 'off' must still count.
 const BACKGROUND_KEY = 'background'
 const OFF = 'off'

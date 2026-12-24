@@ -10,7 +10,7 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 - `hooks/looks.ts` — color ids, default, `ACCENTS` (dark + light hex per color), shared palette via `makeColors`, `codeTheme` (Shiki names; untested, Desktop ignores names it doesn't offer).
 - `hooks/scenes.ts` — background ids, default, `scene(color, background)` SVG. Scene id = `<color>-<background>`.
 - `hooks/contour.ts` — traces Contour's map lines at load (~0.1 s, once); no generated data file.
-- `hooks/register.tsx` — `/ctxtheme`, `/ctxbg`, store, apply.
+- `hooks/register.tsx` — `/ctxtheme-accent`, `/ctxtheme-bg`, store, apply.
 - `types/index.d.ts` — repeats both id lists (validate refuses imports).
 - `hooks/make-colors.js` + `.d.ts` — verbatim copy from the plugin-authoring skill; never edit, re-copy when the build updates.
 
@@ -31,20 +31,20 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 - No script or motion (CPU, laptop heat); no `animation`/`@keyframes`, each under 131,072 chars — both test-enforced. CSS only in the scene's own `<style>`.
 - Dark first, light in `@media (prefers-color-scheme: light)`. Backdrop follows the app's light/dark switch; app vs OS mode mismatch untested.
 
-## `/ctxtheme [<color>|off]`, `/ctxbg [<background>]`
+## `/ctxtheme-accent [<color>|off]`, `/ctxtheme-bg [<background>]`
 
 - Not `/theme` (built-in, refused).
 - `session.start` `surface` = `terminal` → both registered `isHidden`: not in the CLI menu, run when typed in full. Any other surface, `null` included → listed.
 - Picks in `$.store` keys `style` (color or `off`; key name predates 0.3, kept so a saved `off` still counts) and `background`, re-applied every `session.start` (theme is display-only; `--resume` brings none back). Unreadable store or unknown value, old style names included → default.
 - Throwing `$.theme.set`/`clear` (window can't take themes, e.g. terminal) → not drawn; pick still saved.
 - Lists read what's shown from `$.state` `applied`, so a failed save still lists what's on screen.
-- `/ctxbg` while off → saved, not drawn; shows with the next color.
+- `/ctxtheme-bg` while off → saved, not drawn; shows with the next color.
 - `off` → `$.theme.clear()` clears any plugin's theme → only on the person's ask.
 
 ## Known limits (found by testing, README says so)
 
 - Desktop `/clear` removes the background for that session: it claims a pre-started spare session, no `session.start`. Neither works: `command.run` hook on `clear` (never runs), re-setting theme on `session.attach`. New Code session or `/resume` brings it back.
-- Theme outlives the plugin: removed without `/ctxtheme off` → app keeps its colors, even after restart.
+- Theme outlives the plugin: removed without `/ctxtheme-accent off` → app keeps its colors, even after restart.
 
 ## Mirrors — update when a color or background changes
 
