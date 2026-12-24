@@ -32,6 +32,7 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 ## `/ctxtheme [<style>|off]`
 
 - Not `/theme` (built-in, refused).
+- `session.start` `surface` = `terminal` → registered `isHidden`: not in the CLI menu, runs when typed in full. Any other surface, `null` included → listed.
 - Pick in `$.store` key `style`, re-applied every `session.start` (theme is display-only; `--resume` brings none back). Unreadable store → default style.
 - Throwing `$.theme.set`/`clear` (window can't take themes, e.g. terminal) → not drawn; pick still saved.
 - List reads the shown style from `$.state` `applied`, so a failed save still lists what's on screen.
