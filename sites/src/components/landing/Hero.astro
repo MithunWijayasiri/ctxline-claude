@@ -135,7 +135,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     const zone = Object.keys(MEANING).indexOf(frame.class)
     zones.forEach((element, i) => element.classList.toggle('reached', i <= zone))
     if (frame.class !== 'a-red' || reducedMotion.matches) restore()
-    else if (!powerTimer) powerTimer = setTimeout(cutOut, 300)
+    else if (!powerTimer) powerTimer = window.setTimeout(cutOut, 300)
   }
 
   // Power loss: in the red, lit slabs go dark for a moment while the logo's bars stutter. More slabs, and more often, as the window fills.
@@ -165,10 +165,10 @@ const litSlabs = Math.round((START / 100) * SLABS)
       lit.splice(Math.floor(Math.random() * lit.length), 1)[0].classList.add('out')
     }
     stutter()
-    stutterTimer = setInterval(stutter, STUTTER)
-    powerTimer = setTimeout(() => {
+    stutterTimer = window.setInterval(stutter, STUTTER)
+    powerTimer = window.setTimeout(() => {
       restore()
-      powerTimer = setTimeout(cutOut, (0.7 + 0.6 * Math.random()) * (2200 - 1500 * heat))
+      powerTimer = window.setTimeout(cutOut, (0.7 + 0.6 * Math.random()) * (2200 - 1500 * heat))
     }, OUTAGE)
   }
 

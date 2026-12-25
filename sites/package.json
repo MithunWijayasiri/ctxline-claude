@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "check": "astro check",
     "build": "astro build",
     "preview": "astro preview"
   },
@@ -15,5 +16,9 @@
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "astro": "^7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }

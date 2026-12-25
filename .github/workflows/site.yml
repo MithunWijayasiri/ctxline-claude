@@ -4,8 +4,11 @@ name: Site
 # Needs Settings → Pages → Source set to "GitHub Actions". The custom domain is stored there too.
 
 on:
+  # No path filter: a required check that never starts blocks the merge.
   pull_request:
-    paths: &paths
+  push:
+    branches: [main]
+    paths:
       - 'sites/**'
       - 'docs/**'
       - 'statusline.js'
@@ -14,9 +17,6 @@ on:
       - 'desktop/hooks/**'
       - 'desktop-themes/hooks/**'
       - '.github/workflows/site.yml'
-  push:
-    branches: [main]
-    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,7 @@ jobs:
           cache: npm
           cache-dependency-path: sites/package-lock.json
       - run: npm ci
+      - run: npm run check
       - run: npm run build
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
