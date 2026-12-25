@@ -21,7 +21,7 @@ fs.writeFileSync(path.join(fakeBin, 'curl'), '#!/bin/sh\ncp "$FAKE_DOWNLOAD" "$4
 
 const PS_COMMAND = [
   'function Invoke-WebRequest { param($Uri, $OutFile, [switch]$UseBasicParsing) Copy-Item $env:FAKE_DOWNLOAD $OutFile }',
-  `& '${path.join(ROOT, 'install.ps1')}'`,
+  `& '${path.join(ROOT, 'install.ps1').replaceAll("'", "''")}'`,
   'exit $LASTEXITCODE',
 ].join('; ');
 
