@@ -6,7 +6,7 @@ import { agents } from '../../data/agents'
 const rows = await Promise.all(agents.map((agent) => agentRow({ ...agent, startTime: -agent.age }, 0)))
 
 function bandClass(tokenCount: number, contextWindowSize: number) {
-  const pct = (tokenCount / contextWindowSize) * 100
+  const pct = Math.round((tokenCount / contextWindowSize) * 100)
   if (pct >= 80) return 'a-red'
   if (pct >= 65) return 'a-orange'
   if (pct >= 50) return 'a-yellow'
@@ -41,7 +41,7 @@ function bandClass(tokenCount: number, contextWindowSize: number) {
   let ticks = 0
 
   function bandClass(tokenCount: number, contextWindowSize: number) {
-    const pct = (tokenCount / contextWindowSize) * 100
+    const pct = Math.round((tokenCount / contextWindowSize) * 100)
     if (pct >= 80) return 'a-red'
     if (pct >= 65) return 'a-orange'
     if (pct >= 50) return 'a-yellow'

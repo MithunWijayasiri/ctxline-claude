@@ -12,15 +12,25 @@ import { Icon } from '@astrojs/starlight/components'
   const STORAGE_KEY = 'starlight-theme' // the one ThemeProvider reads before first paint
   const root = document.documentElement
 
+  // The theme-color tags follow the browser's mode; the toggle can differ from it.
+  function syncBrowserTint() {
+    const color = getComputedStyle(root).getPropertyValue('--sl-color-black')
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) meta.content = color
+  }
+  syncBrowserTint()
+
   for (const button of document.querySelectorAll('.theme-toggle')) {
     button.addEventListener('click', () => {
       root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'
       localStorage.setItem(STORAGE_KEY, root.dataset.theme)
+      syncBrowserTint()
     })
   }
 
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', ({ matches }) => {
-    if (!localStorage.getItem(STORAGE_KEY)) root.dataset.theme = matches ? 'light' : 'dark'
+    if (localStorage.getItem(STORAGE_KEY)) return
+    root.dataset.theme = matches ? 'light' : 'dark'
+    syncBrowserTint()
   })
 </script>
 

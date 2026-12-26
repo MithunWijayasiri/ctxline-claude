@@ -68,7 +68,7 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
   const turnSeconds = TURN.reduce((sum, step) => sum + step.seconds, 0)
   let tick = 0
   let isVisible = false
-  let prevStepIdx = 0
+  let prevStepIdx = -1 // idle, which the static markup shows
 
   const dim = (text: string) => {
     const span = document.createElement('span')

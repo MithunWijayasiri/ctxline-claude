@@ -516,7 +516,8 @@ const litSlabs = Math.round((START / 100) * SLABS)
     }
   })
   prompt.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter') return
+    // Enter also confirms an IME composition.
+    if (event.key !== 'Enter' || event.isComposing) return
     event.preventDefault()
     if (!reducedMotion.matches) {
       line.classList.remove('sweep')
