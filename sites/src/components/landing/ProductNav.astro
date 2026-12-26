@@ -8,19 +8,62 @@ interface Props {
   {Astro.props.items.map(({ id, label }) => (
     <a href={`#${id}`}>{label}</a>
   ))}
+  <span class="rail" aria-hidden="true">
+    <i></i>
+  </span>
 </nav>
 
 <script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.products a')]
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        links.find((link) => link.hash === `#${target.id}`)!.toggleAttribute('data-current', isIntersecting)
+  const nav = document.querySelector<HTMLElement>('.products')!
+  const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')]
+  const rail = nav.querySelector<HTMLElement>('.rail')!
+  const fill = rail.querySelector<HTMLElement>('i')!
+  const sections = links.map((link) => document.querySelector<HTMLElement>(link.hash)!)
+
+  let raf = 0
+  let initialized = false
+
+  function update() {
+    raf = 0
+    const anchor = nav.getBoundingClientRect().bottom + 24
+    let activeIdx = -1
+    let progress = 0
+
+    for (let i = 0; i < sections.length; i++) {
+      const rect = sections[i].getBoundingClientRect()
+      if (rect.top <= anchor && rect.bottom > anchor) {
+        activeIdx = i
+        progress = Math.min(1, Math.max(0.08, (anchor - rect.top) / Math.max(1, rect.height)))
+        break
       }
-    },
-    { rootMargin: '-45% 0px -55% 0px' },
-  )
-  for (const link of links) observer.observe(document.querySelector(link.hash)!)
+    }
+
+    links.forEach((link, i) => link.toggleAttribute('data-current', i === activeIdx))
+
+    if (activeIdx === -1) {
+      rail.style.opacity = '0'
+      return
+    }
+
+    const active = links[activeIdx]
+    rail.style.opacity = '1'
+    rail.style.width = `${active.offsetWidth}px`
+    rail.style.transform = `translateX(${active.offsetLeft}px)`
+    fill.style.transform = `scaleX(${progress.toFixed(3)})`
+
+    if (!initialized) {
+      initialized = true
+      requestAnimationFrame(() => rail.setAttribute('data-ready', ''))
+    }
+  }
+
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(update)
+  }
+
+  update()
+  addEventListener('scroll', schedule, { passive: true })
+  addEventListener('resize', schedule)
 </script>
 
 <style>
@@ -34,6 +77,30 @@ interface Props {
     border-block: 1px solid var(--rule);
     background: var(--sl-color-black);
   }
+  .rail {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: color-mix(in srgb, var(--brand) 30%, transparent);
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .rail[data-ready] {
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s;
+  }
+  .rail i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--brand);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
   a {
     padding: 0.9rem 0.5rem;
     text-align: center;
@@ -41,10 +108,7 @@ interface Props {
     font-weight: 500;
     color: var(--sl-color-gray-3);
     text-decoration: none;
-    box-shadow: inset 0 -2px transparent;
-    transition:
-      color 0.2s,
-      box-shadow 0.2s;
+    transition: color 0.2s;
     white-space: nowrap;
   }
   a + a {
@@ -53,9 +117,6 @@ interface Props {
   a:hover,
   a[data-current] {
     color: var(--sl-color-white);
-  }
-  a[data-current] {
-    box-shadow: inset 0 -2px var(--brand);
   }
   a:focus-visible {
     outline: 2px solid var(--brand);

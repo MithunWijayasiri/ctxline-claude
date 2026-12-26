@@ -1,9 +1,9 @@
 ---
-import { Code } from '@astrojs/starlight/components'
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
 import AgentsDemo from '../components/landing/AgentsDemo.astro'
 import DesktopDemo from '../components/landing/DesktopDemo.astro'
 import Hero from '../components/landing/Hero.astro'
+import InstallCommand from '../components/landing/InstallCommand.astro'
 import Product from '../components/landing/Product.astro'
 import ProductNav from '../components/landing/ProductNav.astro'
 import SessionDemo from '../components/landing/SessionDemo.astro'
@@ -20,12 +20,22 @@ const products = [
 ]
 ---
 
-<StarlightPage frontmatter={{ title: 'Claude Code statusline', template: 'splash', hero: {} }}>
+<StarlightPage
+  frontmatter={{
+    title: 'ctxline for Claude Code',
+    template: 'splash',
+    hero: {},
+    head: [
+      { tag: 'title', content: 'ctxline for Claude Code' },
+      { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+    ],
+  }}
+>
   <div class="landing not-content">
     <Hero />
     <Signals />
 
-    <header class="lead">
+    <header class="lead" data-reveal>
       <h2>One line in the terminal, and three plugins if you want more</h2>
       <p>Each part installs on its own. Start with the statusline.</p>
     </header>
@@ -98,15 +108,15 @@ const products = [
     </div>
 
     <section class="facts">
-      <div>
+      <div data-reveal style="--reveal-i: 0">
         <h3>Uses no tokens</h3>
         <p>Claude Code draws the line on your machine. The model never sees it.</p>
       </div>
-      <div>
+      <div data-reveal style="--reveal-i: 1">
         <h3>Always prints something</h3>
         <p>If a source is slow or missing, you get cached or partial output, never a blank line or an error.</p>
       </div>
-      <div>
+      <div data-reveal style="--reveal-i: 2">
         <h3>One small script</h3>
         <p>A single Node file with no dependencies. You can read all of it on GitHub.</p>
       </div>
@@ -114,15 +124,40 @@ const products = [
 
     <section class="closing">
       <PlainArt pattern="arcs" />
-      <h2>Put it under your prompt</h2>
+      <h2 data-reveal>Put it under your prompt</h2>
       <div class="install">
-        <Code code="npx ctxline-claude" lang="text" frame="none" />
+        <InstallCommand />
       </div>
     </section>
 
     <SiteFooter />
   </div>
 </StarlightPage>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const targets = [...document.querySelectorAll<HTMLElement>('.landing [data-reveal]')]
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          ;(entry.target as HTMLElement).dataset.reveal = 'in'
+          observer.unobserve(entry.target)
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
+    )
+
+    for (const el of targets) {
+      if (el.getBoundingClientRect().top < innerHeight * 0.92) {
+        el.dataset.reveal = 'in'
+      } else {
+        el.dataset.reveal = 'ready'
+        observer.observe(el)
+      }
+    }
+  }
+</script>
 
 <style>
   .landing {
@@ -215,6 +250,18 @@ const products = [
   .install {
     width: min(100%, 22rem);
     text-align: start;
+  }
+
+  .landing :global([data-reveal='ready']) {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .landing :global([data-reveal='in']) {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-i, 0) * 85ms),
+      transform 0.46s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-i, 0) * 85ms);
   }
 
   @media (max-width: 60rem) {

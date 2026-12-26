@@ -12,35 +12,40 @@ const looks = COLOR_IDS.map((id) => {
   const accents = Object.entries({ dark, light })
     .map(([mode, inputs]) => `--${mode}:${inputs['role-accent-fill']};--on-${mode}:${inputs['role-accent-on']}`)
     .join(';')
-  return { id, name: LOOKS[id].name, accents }
+  return {
+    id,
+    name: LOOKS[id].name,
+    accents,
+    dark: dark['role-accent-fill'],
+    onDark: dark['role-accent-on'],
+    light: light['role-accent-fill'],
+    onLight: light['role-accent-on'],
+  }
 })
+const initial = looks.find((look) => look.id === DEFAULT_COLOR)!
 ---
 
-<div class="themes" data-shown={DEFAULT_BACKGROUND}>
-  {looks.map(({ id, accents }) => (
-    <div
-      class="scene"
-      role="tabpanel"
-      id={`theme-${id}`}
-      aria-labelledby={`theme-tab-${id}`}
-      hidden={id !== DEFAULT_COLOR}
-      style={accents}
-    >
-      {BACKGROUND_IDS.map((background) => (
-        <SceneArt color={id} background={background} />
-      ))}
-      <div class="chat" aria-hidden="true">
-        <span class="message">Make the context bar turn red at 90%</span>
-        <span>
-          I'll change the red band in <code>contextColor</code>.
-        </span>
-        <span class="reply">
-          Reply to Claude…<i>↑</i>
-        </span>
+<div class="themes" data-shown={DEFAULT_BACKGROUND} style={initial.accents}>
+  <div class="scene" role="tabpanel" id="theme-preview" aria-labelledby={`theme-tab-${DEFAULT_COLOR}`}>
+    {looks.map(({ id }) => (
+      <div class="backdrop" data-color={id} data-active={id === DEFAULT_COLOR ? 'true' : undefined}>
+        {BACKGROUND_IDS.map((background) => (
+          <SceneArt color={id} background={background} />
+        ))}
       </div>
+    ))}
+    <div class="chat" aria-hidden="true">
+      <span class="message">Make the context bar turn red at 90%</span>
+      <span>
+        I'll change the red band in <code>contextColor</code>.
+      </span>
+      <span class="reply">
+        Reply to Claude…<i>↑</i>
+      </span>
     </div>
-  ))}
+  </div>
   <div class="backgrounds" role="group" aria-label="Background">
+    <span class="bg-pill" aria-hidden="true"></span>
     {BACKGROUND_IDS.map((id) => (
       <button type="button" data-pick={id} aria-pressed={id === DEFAULT_BACKGROUND ? 'true' : 'false'}>
         {BACKGROUNDS[id].name}
@@ -48,33 +53,113 @@ const looks = COLOR_IDS.map((id) => {
     ))}
   </div>
   <div class="tabs" role="tablist" aria-label="Accent color">
-    {looks.map(({ id, name, accents }) => (
+    {looks.map(({ id, name, accents, dark, onDark, light, onLight }) => (
       <button
         role="tab"
         id={`theme-tab-${id}`}
-        aria-controls={`theme-${id}`}
+        aria-controls="theme-preview"
         aria-selected={id === DEFAULT_COLOR ? 'true' : 'false'}
         tabindex={id === DEFAULT_COLOR ? 0 : -1}
+        data-color={id}
+        data-dark={dark}
+        data-on-dark={onDark}
+        data-light={light}
+        data-on-light={onLight}
         style={accents}
       >
+        <span class="sw" aria-hidden="true"></span>
         {name}
       </button>
     ))}
+    <span class="tab-rail" aria-hidden="true"></span>
   </div>
 </div>
 
 <script>
-  import { setUpTabs } from '../../lib/tabs'
   const themes = document.querySelector<HTMLElement>('.themes')!
-  setUpTabs(themes.querySelector('.tabs')!)
-
+  const preview = themes.querySelector<HTMLElement>('#theme-preview')!
+  const backdrops = [...themes.querySelectorAll<HTMLElement>('.backdrop')]
+  const tabList = themes.querySelector<HTMLElement>('.tabs')!
+  const tabs = [...tabList.querySelectorAll<HTMLElement>('[role=tab]')]
+  const tabRail = tabList.querySelector<HTMLElement>('.tab-rail')!
   const picks = [...themes.querySelectorAll<HTMLElement>('[data-pick]')]
+  const bgPill = themes.querySelector<HTMLElement>('.bg-pill')!
+
+  function moveRail(tab: HTMLElement) {
+    tabRail.style.width = `${tab.offsetWidth}px`
+    tabRail.style.transform = `translateX(${tab.offsetLeft}px)`
+  }
+
+  function movePill(pick: HTMLElement) {
+    bgPill.style.width = `${pick.offsetWidth}px`
+    bgPill.style.transform = `translateX(${pick.offsetLeft}px)`
+  }
+
+  function reveal(tab: HTMLElement, behavior: ScrollBehavior) {
+    const offset = tab.getBoundingClientRect().left - tabList.getBoundingClientRect().left
+    tabList.scrollBy({ left: offset - (tabList.clientWidth - tab.clientWidth) / 2, behavior })
+  }
+
+  function selectTab(tab: HTMLElement, smooth = true) {
+    for (const other of tabs) {
+      const isSelected = other === tab
+      other.setAttribute('aria-selected', String(isSelected))
+      other.tabIndex = isSelected ? 0 : -1
+    }
+    const color = tab.dataset.color!
+    themes.style.setProperty('--dark', tab.dataset.dark!)
+    themes.style.setProperty('--on-dark', tab.dataset.onDark!)
+    themes.style.setProperty('--light', tab.dataset.light!)
+    themes.style.setProperty('--on-light', tab.dataset.onLight!)
+    preview.setAttribute('aria-labelledby', tab.id)
+    for (const backdrop of backdrops) {
+      backdrop.toggleAttribute('data-active', backdrop.dataset.color === color)
+    }
+    moveRail(tab)
+    reveal(tab, smooth ? 'smooth' : 'instant')
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab))
+    tab.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      const target = {
+        ArrowRight: tabs[(i + 1) % tabs.length],
+        ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+      }[event.key]
+      if (!target) return
+      event.preventDefault()
+      selectTab(target)
+      target.focus()
+    })
+  })
+
   for (const pick of picks) {
     pick.addEventListener('click', () => {
       themes.dataset.shown = pick.dataset.pick
       for (const other of picks) other.setAttribute('aria-pressed', String(other === pick))
+      movePill(pick)
     })
   }
+
+  const sync = () => {
+    const activeTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')
+    const activePick = picks.find((pick) => pick.getAttribute('aria-pressed') === 'true')
+    if (activeTab) moveRail(activeTab)
+    if (activePick) movePill(activePick)
+  }
+
+  const initialTab = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')!
+  reveal(initialTab, 'instant')
+  sync()
+  requestAnimationFrame(() => {
+    tabRail.setAttribute('data-ready', '')
+    bgPill.setAttribute('data-ready', '')
+  })
+  document.fonts.ready.then(sync)
+  addEventListener('resize', sync)
 </script>
 
 <style>
@@ -84,12 +169,12 @@ const looks = COLOR_IDS.map((id) => {
     display: grid;
     grid-template-rows: 1fr auto;
   }
-  .scene,
+  .themes,
   button {
     --accent: var(--dark);
     --on-accent: var(--on-dark);
   }
-  :global([data-theme='light']) :is(.scene, button) {
+  :global([data-theme='light']) :is(.themes, button) {
     --accent: var(--light);
     --on-accent: var(--on-light);
   }
@@ -102,13 +187,25 @@ const looks = COLOR_IDS.map((id) => {
     background: var(--terminal);
     overflow: hidden;
   }
-  .scene[hidden] {
-    display: none;
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
   }
-  .themes:not([data-shown='dots']) :global([data-background='dots']),
-  .themes:not([data-shown='contour']) :global([data-background='contour']),
-  .themes:not([data-shown='ember']) :global([data-background='ember']) {
-    display: none;
+  .backdrop[data-active] {
+    opacity: 1;
+  }
+  .backdrop :global([data-background]) {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .themes[data-shown='dots'] .backdrop :global([data-background='dots']),
+  .themes[data-shown='contour'] .backdrop :global([data-background='contour']),
+  .themes[data-shown='ember'] .backdrop :global([data-background='ember']) {
+    opacity: 1;
   }
   .backgrounds {
     position: absolute;
@@ -121,13 +218,29 @@ const looks = COLOR_IDS.map((id) => {
     border-radius: 0.6rem;
     background: var(--sl-color-black);
   }
+  .bg-pill {
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0;
+    border-radius: 0.4rem;
+    background: var(--sl-color-gray-6);
+    pointer-events: none;
+  }
+  .bg-pill[data-ready] {
+    transition:
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .backgrounds button {
+    position: relative;
+    z-index: 1;
     padding: 0.3rem 0.7rem;
     border-radius: 0.4rem;
+    transition: color 0.18s;
   }
   .backgrounds button[aria-pressed='true'] {
     color: var(--sl-color-white);
-    background: var(--sl-color-gray-6);
   }
   .chat {
     position: relative;
@@ -150,6 +263,7 @@ const looks = COLOR_IDS.map((id) => {
     font-family: var(--sl-font-mono);
     font-size: 0.9em;
     color: var(--accent);
+    transition: color 0.26s ease;
   }
   :global([data-theme='light']) code {
     color: color-mix(in srgb, var(--accent) 75%, #000);
@@ -171,29 +285,69 @@ const looks = COLOR_IDS.map((id) => {
     color: var(--on-accent);
     font-style: normal;
     font-weight: 700;
+    transition:
+      background-color 0.26s ease,
+      color 0.26s ease,
+      transform 0.14s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+  .reply:hover i {
+    transform: translateY(-1px);
   }
   .tabs {
+    position: relative;
     display: flex;
     overflow-x: auto;
     scrollbar-width: none;
     border-top: 1px solid var(--sl-color-hairline);
     background: var(--sl-color-black);
   }
+  .tab-rail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--accent);
+    pointer-events: none;
+  }
+  .tab-rail[data-ready] {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.26s ease;
+  }
   button {
     flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
     padding: 0.9rem 0.8rem;
     border: 0;
     background: none;
     color: var(--sl-color-gray-3);
     font: 500 0.875rem var(--__sl-font);
     cursor: pointer;
+    transition: color 0.18s;
   }
-  button:hover {
-    color: var(--sl-color-white);
+  .sw {
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.55;
+    transition:
+      opacity 0.18s,
+      transform 0.18s;
   }
+  button:hover,
   button[aria-selected='true'] {
     color: var(--sl-color-white);
-    box-shadow: inset 0 2px var(--accent);
+  }
+  button:hover .sw,
+  button[aria-selected='true'] .sw {
+    opacity: 1;
+    transform: scale(1.25);
   }
   button:focus-visible {
     outline: 2px solid var(--brand);

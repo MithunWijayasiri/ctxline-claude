@@ -56,7 +56,7 @@ const HERO: Scene = {
   used: 45,
   hours: [14, '4h20m'],
   week: [31, '2d13h'],
-  cost: 44.21,
+  cost: 9.22,
   sync: `${GREEN}↑2${RESET}${RED}↓1${RESET}`,
 }
 

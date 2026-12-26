@@ -4,15 +4,15 @@ type Point = [x: number, y: number]
 const HALF_WIDTH = 150
 const RATIO = 0.577 // 30° isometric
 const CORNER = 0.17
-const SLAB = 34
-const GAP = 12
+export const SLAB = 34
+export const GAP = 12
 const CENTER = 170
 const TOP = 12
 
 export const SLABS = 6
 export const VIEW_BOX = `0 0 ${CENTER * 2} ${TOP + HALF_WIDTH * RATIO * 2 + SLABS * (SLAB + GAP) + 6}`
 
-const project = ([x, y]: Point, offset = 0): Point => [
+export const project = ([x, y]: Point, offset = 0): Point => [
   CENTER + (x - y) * HALF_WIDTH,
   TOP + (x + y) * HALF_WIDTH * RATIO + offset,
 ]
