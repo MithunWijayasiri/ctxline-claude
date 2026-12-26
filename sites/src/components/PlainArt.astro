@@ -16,7 +16,11 @@ const arcs = Array.from({ length: ARCS }, (_, i) => {
   {pattern === 'arcs' && (
     <svg viewBox="0 0 800 640" preserveAspectRatio="xMidYMax slice">
       {arcs.map((d, i) => (
-        <path class:list={{ major: i % 4 === 0 }} d={d} />
+        <path
+          class:list={{ major: i % 4 === 0 }}
+          d={d}
+          style={`--i:${i};--base-op:${i % 4 === 0 ? 0.45 : 0.2};--peak-op:${i % 4 === 0 ? 0.85 : 0.52}`}
+        />
       ))}
     </svg>
   )}
@@ -43,11 +47,24 @@ const arcs = Array.from({ length: ARCS }, (_, i) => {
   path {
     fill: none;
     stroke: var(--line);
-    stroke-opacity: 0.2;
+    stroke-opacity: var(--base-op, 0.2);
     vector-effect: non-scaling-stroke;
   }
   .major {
     stroke-opacity: 0.45;
+  }
+  .arcs path {
+    animation: arc-wave 4.6s ease-in-out calc(var(--i) * 85ms) infinite;
+  }
+  @keyframes arc-wave {
+    0%,
+    28%,
+    100% {
+      stroke-opacity: var(--base-op, 0.2);
+    }
+    12% {
+      stroke-opacity: var(--peak-op, 0.52);
+    }
   }
   /* Every fourth dot is larger. Both grids are centered, so the large dots land on small ones. */
   .dots {

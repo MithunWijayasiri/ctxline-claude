@@ -10,7 +10,7 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
 ---
 
 <section class="signals">
-  <header>
+  <header data-reveal>
     <h2>Seven signals, read left to right</h2>
     <p>Pick one to see what it means. If there is no data for a signal, the line leaves it out.</p>
   </header>
@@ -27,6 +27,7 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
         <span class="name">{title}</span>
       </button>
     ))}
+    <span class="rail" aria-hidden="true"></span>
   </div>
   {items.map(({ id, title, description, source, example }) => (
     <div
@@ -51,7 +52,25 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
 
 <script>
   import { setUpTabs } from '../../lib/tabs'
-  setUpTabs(document.querySelector('.signals .tabs')!)
+
+  const tabs = document.querySelector<HTMLElement>('.signals .tabs')!
+  const rail = tabs.querySelector<HTMLElement>('.rail')!
+
+  function moveRail(tab: HTMLElement) {
+    rail.style.width = `${tab.offsetWidth}px`
+    rail.style.transform = `translateX(${tab.offsetLeft}px)`
+  }
+
+  setUpTabs(tabs, moveRail)
+
+  const sync = () => {
+    const active = tabs.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (active) moveRail(active)
+  }
+  sync()
+  requestAnimationFrame(() => rail.setAttribute('data-ready', ''))
+  document.fonts.ready.then(sync)
+  addEventListener('resize', sync)
 </script>
 
 <style>
@@ -59,11 +78,25 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
     padding: clamp(4rem, 8vw, 7rem) var(--gutter) 3rem;
   }
   .tabs {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(7, auto);
     border-block: 1px solid var(--rule);
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .rail {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--brand);
+    pointer-events: none;
+  }
+  .rail[data-ready] {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   button {
     display: grid;
@@ -72,14 +105,11 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
     padding: 1.1rem 1rem;
     background: none;
     border: 0;
-    border-bottom: 2px solid transparent;
     color: var(--sl-color-gray-1);
     cursor: pointer;
     text-align: start;
     white-space: pre;
-    transition:
-      background-color 0.2s,
-      border-color 0.2s;
+    transition: background-color 0.2s;
   }
   button + button {
     border-inline-start: 1px solid var(--rule);
@@ -92,7 +122,6 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
     outline-offset: -2px;
   }
   button[aria-selected='true'] {
-    border-bottom-color: var(--brand);
     background: var(--raised);
   }
   .example {
@@ -130,12 +159,27 @@ const items = segments.map((segment, i) => ({ ...segment, example: examples[i] }
     font: 500 clamp(1.25rem, 3vw, 2.5rem) var(--sl-font-mono);
     white-space: pre;
     color: var(--sl-color-white);
-    animation: arrive 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: arrive 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .panel > div > * {
+    animation: settle-up 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .panel > div > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .panel > div > :nth-child(3) {
+    animation-delay: 80ms;
   }
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateX(-12px);
+      transform: translateX(-10px);
+    }
+  }
+  @keyframes settle-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
     }
   }
   .panel p {

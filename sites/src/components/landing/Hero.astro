@@ -1,8 +1,9 @@
 ---
-import { Code, LinkButton } from '@astrojs/starlight/components'
+import { LinkButton } from '@astrojs/starlight/components'
 import { runsToHtml } from '../../lib/ansi'
 import { contextFrames, heroSegments } from '../../lib/statusline'
 import { logoBar, slab, SLABS, VIEW_BOX } from '../../lib/tower'
+import InstallCommand from './InstallCommand.astro'
 
 const START = 45
 const slabs = Array.from({ length: SLABS }, (_, i) => slab(i))
@@ -17,7 +18,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
       what the session costs.
     </p>
     <div class="install" id="install">
-      <Code code="npx ctxline-claude" lang="text" frame="none" />
+      <InstallCommand />
     </div>
     <p class="note">Then restart Claude Code. Works on macOS, Linux and Windows.</p>
     <div class="actions">

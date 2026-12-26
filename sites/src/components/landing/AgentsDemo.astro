@@ -4,13 +4,26 @@ import { agentRow } from '../../lib/agent-rows'
 import { agents } from '../../data/agents'
 
 const rows = await Promise.all(agents.map((agent) => agentRow({ ...agent, startTime: -agent.age }, 0)))
+
+function bandClass(tokenCount: number, contextWindowSize: number) {
+  const pct = (tokenCount / contextWindowSize) * 100
+  if (pct >= 80) return 'a-red'
+  if (pct >= 65) return 'a-orange'
+  if (pct >= 50) return 'a-yellow'
+  return 'a-green'
+}
 ---
 
 <div class="agents" role="img" aria-label={`Example subagent rows: ${agents.map((agent) => agent.label).join(', ')}`}>
   <p class="count">{agents.length} agents running</p>
-  {rows.map((row) => (
+  {rows.map((row, i) => (
     <p class="row">
-      <span class="a-dim cell">○ </span>
+      <span class="cell" aria-hidden="true">
+        <span
+          class:list={['ring', bandClass(agents[i].tokenCount, agents[i].contextWindowSize)]}
+          style={`--delay:${i * 0.7}s`}
+        />
+      </span>
       <span class="body" set:html={ansiToHtml(row)} />
     </p>
   ))}
@@ -21,28 +34,46 @@ const rows = await Promise.all(agents.map((agent) => agentRow({ ...agent, startT
   import { agentRow } from '../../lib/agent-rows'
   import { ansiToHtml } from '../../lib/ansi'
 
-  const bodies = [...document.querySelectorAll('.agents .body')]
+  const rows = [...document.querySelectorAll<HTMLElement>('.agents .row')]
+  const rings = rows.map((row) => row.querySelector<HTMLElement>('.ring')!)
+  const bodies = rows.map((row) => row.querySelector<HTMLElement>('.body')!)
   const opened = Date.now()
   let ticks = 0
 
-  function draw() {
+  function bandClass(tokenCount: number, contextWindowSize: number) {
+    const pct = (tokenCount / contextWindowSize) * 100
+    if (pct >= 80) return 'a-red'
+    if (pct >= 65) return 'a-orange'
+    if (pct >= 50) return 'a-yellow'
+    return 'a-green'
+  }
+
+  function draw(flash = false) {
     // Like a terminal's columns: the plugin shortens long names so the numbers stay visible.
-    const row = document.querySelector<HTMLElement>('.agents .row')!
+    const row = rows[0]
     const cell = row.querySelector('.cell')!.getBoundingClientRect().width / 2
     const columns = Math.floor(row.clientWidth / cell) - 3
     agents.forEach(async (agent, i) => {
       const tokenCount = Math.min(agent.tokenCount + ticks * agent.tokensPerTick, agent.contextWindowSize * 0.95)
-      const row = await agentRow({ ...agent, columns, tokenCount, startTime: opened - agent.age }, Date.now())
-      bodies[i].innerHTML = ansiToHtml(row)
+      const rendered = await agentRow({ ...agent, columns, tokenCount, startTime: opened - agent.age }, Date.now())
+      bodies[i].innerHTML = ansiToHtml(rendered)
+      rings[i].className = `ring ${bandClass(tokenCount, agent.contextWindowSize)}`
+      if (flash) {
+        window.setTimeout(() => {
+          rows[i].classList.remove('tick-flash')
+          void rows[i].offsetWidth
+          rows[i].classList.add('tick-flash')
+        }, i * 110)
+      }
     })
   }
 
-  document.fonts.ready.then(draw)
-  addEventListener('resize', draw)
+  document.fonts.ready.then(() => draw(false))
+  addEventListener('resize', () => draw(false))
   // Claude Code redraws a row when its token count changes, every 5 seconds.
   setInterval(() => {
     ticks++
-    draw()
+    draw(true)
   }, 5000)
 </script>
 
@@ -64,9 +95,67 @@ const rows = await Promise.all(agents.map((agent) => agentRow({ ...agent, startT
     color: var(--sl-color-gray-3);
   }
   .row {
+    display: flex;
+    align-items: center;
     white-space: pre;
     overflow: hidden;
-    padding: 0.3rem 0;
+    padding: 0.3rem 0.4rem;
+    margin-inline: -0.4rem;
+    border-radius: 0.25rem;
+    border-left: 2px solid transparent;
+    transition:
+      background-color 0.16s,
+      border-color 0.16s;
+  }
+  .row:hover {
+    background: var(--raised);
+    border-left-color: var(--brand);
+  }
+  .row.tick-flash {
+    animation: row-flash 0.52s ease-out;
+  }
+  @keyframes row-flash {
+    0% {
+      background: color-mix(in srgb, var(--brand) 20%, transparent);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+  .cell {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    width: 2ch;
+  }
+  .ring {
+    position: relative;
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+  }
+  .ring::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    opacity: 0;
+    animation: ring-pulse 2.4s ease-out var(--delay, 0s) infinite;
+  }
+  @keyframes ring-pulse {
+    0% {
+      transform: scale(0.75);
+      opacity: 0.7;
+    }
+    70% {
+      transform: scale(1.75);
+      opacity: 0;
+    }
+    100% {
+      opacity: 0;
+    }
   }
   @media (max-width: 60rem) {
     .agents {
