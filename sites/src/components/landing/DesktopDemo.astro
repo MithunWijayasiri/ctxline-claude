@@ -6,8 +6,8 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
 
 <div
   class="app"
-  role="img"
-  aria-label="The Claude desktop app with ctxline above the prompt: folder, branch and usage limits on the first row, then a pixel pet, the running tool, cache hit rate and context tokens, and a thin line showing how full the context is"
+  role="region"
+  aria-label="The Claude desktop app with ctxline above the prompt: folder, branch and usage limits on the first row, then an interactive pixel pet, the running tool, cache hit rate and context tokens, and a thin line showing how full the context is"
 >
   <div class="status">
     <div class="row">
@@ -23,12 +23,14 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
     </div>
     <div class="row">
       <span class="live">
-        <span class="pet" set:html={source} />
+        <button class="pet" type="button" aria-label="Click the pixel pet">
+          <span class="pet-art" set:html={source} />
+        </button>
         <span class="activity">
           <b>⠋</b> Bash<span class="a-dim"> npm test · 14s</span>
         </span>
       </span>
-      <span>
+      <span class="cache">
         <span class="a-dim">cache </span>94%<span class="a-dim"> · 230k / 1M</span>
       </span>
     </div>
@@ -45,21 +47,28 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
   // The plugin's own pet frames, stepped at its own 250ms tick through one example turn.
   const TICK = 250
   const SPINNER = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏'
-  const TURN: { tool: string | null; detail?: string; seconds: number }[] = [
-    { tool: 'Bash', detail: 'npm test', seconds: 5 },
-    { tool: null, seconds: 4 },
-    { tool: 'Read', detail: 'statusline.js', seconds: 5 },
-    { tool: 'Edit', detail: 'statusline.js', seconds: 5 },
-  ]
+  const TURN: { tool: string | null; detail?: string; seconds: number; pct: number; tokens: string; cache: number }[] =
+    [
+      { tool: 'Bash', detail: 'npm test', seconds: 5, pct: 24, tokens: '240k', cache: 94 },
+      { tool: null, seconds: 4, pct: 33, tokens: '330k', cache: 95 },
+      { tool: 'Read', detail: 'statusline.js', seconds: 5, pct: 46, tokens: '460k', cache: 96 },
+      { tool: 'Edit', detail: 'statusline.js', seconds: 5, pct: 62, tokens: '620k', cache: 95 },
+    ]
+  const IDLE = { pct: 23, tokens: '230k', cache: 94 }
   const IDLE_SECONDS = 4
   const START_SECONDS = 14
 
   const app = document.querySelector('.app')!
-  const petSlot = app.querySelector('.pet')!
-  const activity = app.querySelector('.activity')!
+  const petSlot = app.querySelector<HTMLButtonElement>('.pet')!
+  const petArt = petSlot.querySelector('.pet-art')!
+  const activity = app.querySelector<HTMLElement>('.activity')!
+  const cacheEl = app.querySelector<HTMLElement>('.cache')!
+  const fillBar = app.querySelector<HTMLElement>('.fill i')!
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   const turnSeconds = TURN.reduce((sum, step) => sum + step.seconds, 0)
   let tick = 0
   let isVisible = false
+  let prevStepIdx = 0
 
   const dim = (text: string) => {
     const span = document.createElement('span')
@@ -68,12 +77,34 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
     return span
   }
 
+  activity.addEventListener('animationend', () => activity.classList.remove('flip'))
+  petSlot.addEventListener('animationend', () => petSlot.classList.remove('boing'))
+
+  petSlot.addEventListener('click', () => {
+    if (reducedMotion.matches) return
+    petSlot.classList.remove('boing')
+    void petSlot.offsetWidth
+    petSlot.classList.add('boing')
+    for (let i = 0; i < 5; i++) {
+      const spark = document.createElement('span')
+      spark.className = 'pet-spark'
+      const angle = -Math.PI + (i / 4) * Math.PI
+      spark.style.left = '50%'
+      spark.style.top = '30%'
+      spark.style.setProperty('--dx', `${(Math.cos(angle) * (14 + Math.random() * 10)).toFixed(0)}px`)
+      spark.style.setProperty('--dy', `${(Math.sin(angle) * (12 + Math.random() * 10) - 4).toFixed(0)}px`)
+      petSlot.append(spark)
+      window.setTimeout(() => spark.remove(), 500)
+    }
+  })
+
   function draw() {
     const elapsed = ((tick * TICK) / 1000) % (turnSeconds + IDLE_SECONDS)
     const isBusy = elapsed < turnSeconds
     let end = 0
-    const step = TURN.find(({ seconds }) => elapsed < (end += seconds))
-    petSlot.innerHTML = pet(isBusy, step?.tool ?? null, 0, 0, tick).source
+    const stepIdx = TURN.findIndex(({ seconds }) => elapsed < (end += seconds))
+    const step = stepIdx >= 0 ? TURN[stepIdx] : undefined
+    petArt.innerHTML = pet(isBusy, step?.tool ?? null, 0, 0, tick).source
     if (step) {
       const spinner = document.createElement('b')
       spinner.textContent = SPINNER[tick % SPINNER.length]
@@ -85,9 +116,22 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
     } else {
       activity.replaceChildren(dim('last turn '), `${START_SECONDS + turnSeconds}s`, dim(' · 3 tools'))
     }
+
+    if (stepIdx !== prevStepIdx) {
+      prevStepIdx = stepIdx
+      const meta = step ?? IDLE
+      fillBar.style.width = `${meta.pct}%`
+      fillBar.style.backgroundColor = meta.pct >= 50 ? '#e3b341' : '#22c55e'
+      cacheEl.replaceChildren(dim('cache '), `${meta.cache}%`, dim(` · ${meta.tokens} / 1M`))
+      if (!reducedMotion.matches) {
+        activity.classList.remove('flip')
+        void activity.offsetWidth
+        activity.classList.add('flip')
+      }
+    }
   }
 
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!reducedMotion.matches) {
     new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting
     }).observe(app)
@@ -115,6 +159,7 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
+    font-variant-numeric: tabular-nums;
   }
   .row {
     display: flex;
@@ -133,30 +178,110 @@ const { source } = pet(true, 'Bash', 0, 0, 0)
     gap: 0.4rem;
   }
   .pet {
+    position: relative;
     flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
     width: 2.25rem;
     height: 1.125rem;
+    cursor: pointer;
+    transition: transform 0.16s cubic-bezier(0.22, 1.5, 0.36, 1);
+  }
+  .pet:hover {
+    transform: scale(1.12);
+  }
+  .pet:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 0.2rem;
+  }
+  .pet.boing {
+    animation: pet-boing 0.38s cubic-bezier(0.22, 1.5, 0.36, 1);
+  }
+  @keyframes pet-boing {
+    0% {
+      transform: translateY(0) scale(1);
+    }
+    40% {
+      transform: translateY(-6px) scale(1.15);
+    }
+    100% {
+      transform: translateY(0) scale(1);
+    }
+  }
+  .pet :global(.pet-spark) {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--yellow);
+    pointer-events: none;
+    animation: pet-pop 0.48s ease-out forwards;
+  }
+  @keyframes pet-pop {
+    from {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) scale(0.2);
+    }
   }
   .pet :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
   }
+  .activity {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .activity.flip {
+    animation: tool-flip 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes tool-flip {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
   .activity b {
     color: #d97757;
     font-weight: 400;
   }
   .fill {
+    position: relative;
     height: 3px;
     border-radius: 2px;
     background: #80808033;
+    overflow: hidden;
   }
   .fill i {
+    position: relative;
     display: block;
     width: 23%;
     height: 100%;
     border-radius: inherit;
     background: #22c55e;
+    transition:
+      width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.35s;
+  }
+  .fill i::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 26px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7));
+    opacity: 0.7;
   }
   .prompt {
     padding: 1rem;

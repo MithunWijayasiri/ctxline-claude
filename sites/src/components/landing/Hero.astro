@@ -28,6 +28,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   </div>
 
   <div class="tower a-green">
+    <div class="floor-glow" aria-hidden="true"></div>
     <svg viewBox={VIEW_BOX} aria-hidden="true">
       <defs>
         <linearGradient id="face" x1="0" x2="1">
@@ -39,29 +40,60 @@ const litSlabs = Math.round((START / 100) * SLABS)
           <stop offset="1" stop-color="#000" stop-opacity=".25" />
         </linearGradient>
       </defs>
-      {slabs.map(({ top, side, label }, i) => (
+      {slabs.slice(0, -1).map(({ top, side, label }, i) => (
         <g class:list={['slab', { lit: i < litSlabs }]} style={`--i:${i}`}>
           <g class="float">
-            <path class="side" d={side} />
-            <path class="sheen" d={side} fill="url(#face)" />
-            <path class="pulse" d={side} />
-            <path class="top" d={top} />
-            <text transform={label}>{i === litSlabs - 1 ? `C${START}` : ''}</text>
-            {i === SLABS - 1 && (
-              <>
-                <path class="bar-on" d={logoBar(0.28)} />
-                <path class="bar-off" d={logoBar(0.55)} />
-              </>
-            )}
+            <g class="hover-lift">
+              <g class="ignite-pop">
+                <path class="side" d={side} />
+                <path class="sheen" d={side} fill="url(#face)" />
+                <path class="pulse" d={side} />
+                <path class="top" d={top} />
+                <text class="slab-label" transform={label}>
+                  {i === litSlabs - 1 ? `C${START}` : ''}
+                </text>
+                <text class="ghost-label" transform={label}>{`C${Math.round(((i + 1) / SLABS) * 100)}`}</text>
+              </g>
+            </g>
           </g>
         </g>
       ))}
+      <g class="sparks-gap" aria-hidden="true"></g>
+      {(() => {
+        const i = SLABS - 1
+        const { top, side, label } = slabs[i]
+        return (
+          <g class:list={['slab', { lit: i < litSlabs }]} style={`--i:${i}`}>
+            <g class="float">
+              <g class="hover-lift">
+                <g class="ignite-pop">
+                  <path class="side" d={side} />
+                  <path class="sheen" d={side} fill="url(#face)" />
+                  <path class="pulse" d={side} />
+                  <path class="top" d={top} />
+                  <text class="slab-label" transform={label}>
+                    {i === litSlabs - 1 ? `C${START}` : ''}
+                  </text>
+                  <text class="ghost-label" transform={label}>
+                    C100
+                  </text>
+                  <path class="bar-on" d={logoBar(0.28)} />
+                  <path class="bar-off" d={logoBar(0.55)} />
+                </g>
+              </g>
+            </g>
+          </g>
+        )
+      })()}
+      <g class="sparks-front" aria-hidden="true"></g>
     </svg>
   </div>
 
   <div class="session">
     <label class="prompt">
-      <span aria-hidden="true">&gt;</span>
+      <span class="chev" aria-hidden="true">
+        &gt;
+      </span>
       <input
         type="text"
         maxlength="60"
@@ -71,12 +103,18 @@ const litSlabs = Math.round((START / 100) * SLABS)
         spellcheck="false"
       />
       <i></i>
+      <span class="enter-hint" aria-hidden="true">
+        ↵ run
+      </span>
     </label>
     <p class="line" aria-label="Example statusline">
       {heroSegments.map((runs, i) => (
         <Fragment>
           {i > 0 && <span class:list={['sep', { fold: i === 3 }]}> │ </span>}
-          <span class:list={['segment', { context: i === 2 }]} set:html={runsToHtml(runs)} />
+          <span
+            class:list={['segment', { context: i === 2, cost: i === heroSegments.length - 1 }]}
+            set:html={runsToHtml(runs)}
+          />
         </Fragment>
       ))}
     </p>
@@ -98,6 +136,8 @@ const litSlabs = Math.round((START / 100) * SLABS)
 </section>
 
 <script>
+  import { GAP, project, SLAB } from '../../lib/tower'
+
   const hero = document.querySelector<HTMLElement>('.hero')!
   const frames: { text: string; class: string }[] = JSON.parse(hero.dataset.frames!)
   const input = hero.querySelector<HTMLInputElement>('.control input')!
@@ -106,9 +146,15 @@ const litSlabs = Math.round((START / 100) * SLABS)
   const readout = slider.querySelector('b')!
   const zones = [...slider.querySelectorAll('.zones i')]
   const context = hero.querySelector('.context')!
+  const line = hero.querySelector<HTMLElement>('.line')!
+  const costEl = hero.querySelector<HTMLElement>('.cost')
   const tower = hero.querySelector('.tower')!
   const slabs = [...hero.querySelectorAll('.slab')]
   const logoBars = [...hero.querySelectorAll<SVGPathElement>('.bar-on, .bar-off')]
+  const sparksGap = hero.querySelector<SVGGElement>('.sparks-gap')!
+  const sparksFront = hero.querySelector<SVGGElement>('.sparks-front')!
+  const prompt = hero.querySelector<HTMLInputElement>('.prompt input')!
+  const chev = hero.querySelector<HTMLElement>('.prompt .chev')!
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
   const MEANING: Record<string, string> = {
@@ -117,6 +163,238 @@ const litSlabs = Math.round((START / 100) * SLABS)
     'a-orange': 'Orange from 65%: start wrapping up',
     'a-red': 'Red from 80%: nearly full',
   }
+
+  // One-shot random fire sparks when hitting 100%, spraying from top slab and between the top 2 slabs.
+  const SVG_NS = 'http://www.w3.org/2000/svg'
+  type Spark = {
+    el: SVGRectElement
+    active: boolean
+    delay: number
+    x: number
+    y: number
+    vx: number
+    vy: number
+    life: number
+    maxLife: number
+    size: number
+    streak: boolean
+    hueShift: number
+  }
+
+  const rand = (min: number, max: number) => min + Math.random() * (max - min)
+
+  function makeSparkPool(layer: SVGGElement, count: number): Spark[] {
+    return Array.from({ length: count }, () => {
+      const el = document.createElementNS(SVG_NS, 'rect')
+      el.setAttribute('width', '3')
+      el.setAttribute('height', '3')
+      el.setAttribute('rx', '0.8')
+      el.setAttribute('opacity', '0')
+      layer.append(el)
+      return {
+        el,
+        active: false,
+        delay: 0,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        life: 0,
+        maxLife: 0.7,
+        size: 3,
+        streak: false,
+        hueShift: 0,
+      }
+    })
+  }
+
+  const gapPool = makeSparkPool(sparksGap, 24)
+  const frontPool = makeSparkPool(sparksFront, 48)
+  const allSparks = [...gapPool, ...frontPool]
+  let sparkRaf = 0
+  let sparkLastTs = 0
+
+  function clearSparks() {
+    cancelAnimationFrame(sparkRaf)
+    sparkRaf = 0
+    sparkLastTs = 0
+    for (const s of allSparks) {
+      s.active = false
+      s.el.setAttribute('opacity', '0')
+    }
+  }
+
+  function sparkColor(t: number): string {
+    if (t < 0.18) return '#fff8dc'
+    if (t < 0.44) return '#ffd166'
+    if (t < 0.74) return '#f0883e'
+    return '#f85149'
+  }
+
+  function stepSparks(ts: number) {
+    const dt = Math.min(0.05, sparkLastTs ? (ts - sparkLastTs) / 1000 : 0.016)
+    sparkLastTs = ts
+    let anyAlive = false
+
+    for (const s of allSparks) {
+      if (!s.active) continue
+      if (s.delay > 0) {
+        s.delay -= dt
+        anyAlive = true
+        continue
+      }
+      s.life += dt
+      if (s.life >= s.maxLife) {
+        s.active = false
+        s.el.setAttribute('opacity', '0')
+        continue
+      }
+      anyAlive = true
+      const t = s.life / s.maxLife
+      s.vy += 4.6 * dt
+      s.vx *= 1 - 1.45 * dt
+      s.x += s.vx * (dt * 60)
+      s.y += s.vy * (dt * 60)
+
+      const scale = Math.max(0.18, 1 - t * 0.8)
+      const speed = Math.hypot(s.vx, s.vy)
+      const w = s.streak ? Math.max(2.2, s.size * (0.95 + speed * 0.42) * scale) : s.size * scale
+      const h = s.streak ? Math.max(1.1, s.size * 0.38 * scale) : s.size * scale
+      const rot = (Math.atan2(s.vy, s.vx) * 180) / Math.PI
+      const flicker = 0.85 + 0.15 * Math.sin(s.life * 65)
+      const op = (t < 0.08 ? t / 0.08 : (1 - t) ** 1.45) * flicker
+
+      s.el.setAttribute('x', (-w / 2).toFixed(1))
+      s.el.setAttribute('y', (-h / 2).toFixed(1))
+      s.el.setAttribute('width', w.toFixed(1))
+      s.el.setAttribute('height', h.toFixed(1))
+      s.el.setAttribute('fill', sparkColor(Math.min(1, Math.max(0, t + s.hueShift))))
+      s.el.setAttribute('opacity', Math.max(0, Math.min(1, op)).toFixed(2))
+      s.el.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${rot.toFixed(0)})`)
+    }
+
+    if (anyAlive) {
+      sparkRaf = requestAnimationFrame(stepSparks)
+    } else {
+      sparkRaf = 0
+      sparkLastTs = 0
+    }
+  }
+
+  function spawnSparkBurst() {
+    if (reducedMotion.matches) return
+    const total = Math.round(rand(28, 40))
+    const gapTarget = Math.round(total * rand(0.42, 0.58))
+    const topTarget = total - gapTarget
+
+    // Randomize hot-spot pockets per hit so every 100% burst has a fresh silhouette.
+    const topBiasAngle = rand(-0.42, 0.42)
+    const topPockets: [number, number][] = Array.from({ length: Math.random() < 0.5 ? 2 : 3 }, () => [
+      rand(0.14, 0.86),
+      rand(0.14, 0.86),
+    ])
+    const gapPockets = Array.from({ length: Math.random() < 0.5 ? 2 : 3 }, () => ({
+      left: Math.random() < 0.5,
+      pos: rand(0.12, 0.92),
+    }))
+
+    for (let i = 0; i < topTarget; i++) {
+      const s = frontPool.find((p) => !p.active)
+      if (!s) break
+      let u: number
+      let v: number
+      if (Math.random() < 0.68) {
+        const [pu, pv] = topPockets[Math.floor(Math.random() * topPockets.length)]
+        u = Math.min(0.96, Math.max(0.04, pu + rand(-0.18, 0.18)))
+        v = Math.min(0.96, Math.max(0.04, pv + rand(-0.18, 0.18)))
+      } else {
+        const edge = Math.floor(Math.random() * 4)
+        const t = rand(0.08, 0.92)
+        ;[u, v] = edge === 0 ? [t, 0.06] : edge === 1 ? [0.94, t] : edge === 2 ? [t, 0.94] : [0.06, t]
+      }
+      const [sx, sy] = project([u, v], 0)
+      const angle = -Math.PI / 2 + topBiasAngle * 0.45 + rand(-0.95, 0.95)
+      const spd = rand(1.6, 4.3) * 1.15
+
+      s.active = true
+      s.delay = rand(0, 0.12)
+      s.x = sx
+      s.y = sy - rand(0, 4)
+      s.vx = Math.cos(angle) * spd
+      s.vy = Math.sin(angle) * spd - rand(0.6, 1.8)
+      s.life = 0
+      s.maxLife = rand(0.4, 0.88)
+      s.size = rand(2.1, 4.4) * 1.05
+      s.streak = Math.random() < 0.62
+      s.hueShift = rand(-0.08, 0.08)
+    }
+
+    for (let i = 0; i < gapTarget; i++) {
+      const fromBackEdge = Math.random() < 0.34
+      const s = (fromBackEdge ? gapPool : frontPool).find((p) => !p.active)
+      if (!s) break
+
+      const pocket = gapPockets[Math.floor(Math.random() * gapPockets.length)]
+      const isLeft = Math.random() < 0.7 ? pocket.left : Math.random() < 0.5
+      const t = Math.min(0.96, Math.max(0.06, pocket.pos + rand(-0.24, 0.24)))
+      const seamOffset = rand(SLAB + 2, SLAB + GAP - 1.5)
+
+      let u: number
+      let v: number
+      let angle: number
+      if (fromBackEdge) {
+        if (isLeft) {
+          u = rand(0.02, 0.22)
+          v = rand(0.65, 0.98)
+          angle = rand(Math.PI * 0.72, Math.PI * 1.18)
+        } else {
+          u = rand(0.65, 0.98)
+          v = rand(0.02, 0.22)
+          angle = rand(-Math.PI * 0.18, Math.PI * 0.28)
+        }
+      } else if (isLeft) {
+        u = t
+        v = 0.98
+        angle = rand(Math.PI * 0.68, Math.PI * 1.16)
+      } else {
+        u = 0.98
+        v = t
+        angle = rand(-Math.PI * 0.16, Math.PI * 0.32)
+      }
+
+      const [sx, sy] = project([u, v], seamOffset)
+      const spd = rand(1.9, 4.6) * 1.15
+
+      s.active = true
+      s.delay = rand(0, 0.14)
+      s.x = sx
+      s.y = sy
+      s.vx = Math.cos(angle) * spd
+      s.vy = Math.sin(angle) * spd + rand(-1.3, 0.45)
+      s.life = 0
+      s.maxLife = rand(0.36, 0.78)
+      s.size = rand(2.0, 4.2) * 1.05
+      s.streak = Math.random() < 0.72
+      s.hueShift = rand(-0.08, 0.08)
+    }
+
+    if (!sparkRaf) {
+      sparkLastTs = 0
+      sparkRaf = requestAnimationFrame(stepSparks)
+    }
+  }
+
+  let prevUsed = input.valueAsNumber
+  let prevLit = slabs.filter((s) => s.classList.contains('lit')).length
+  let prevClass = frames[prevUsed].class
+  let animateTransitions = false
+
+  for (const slab of slabs) {
+    slab.querySelector('.pulse')?.addEventListener('animationend', () => slab.classList.remove('just-lit'))
+  }
+  readout.addEventListener('animationend', () => readout.classList.remove('zone-pop'))
+  output.addEventListener('animationend', () => output.classList.remove('swap'))
+  line.addEventListener('animationend', () => line.classList.remove('sweep'))
 
   function show(used: number) {
     const frame = frames[used]
@@ -127,14 +405,40 @@ const litSlabs = Math.round((START / 100) * SLABS)
     context.replaceChildren(span)
     tower.className = `tower ${frame.class}`
     slabs.forEach((slab, i) => {
-      slab.classList.toggle('lit', i < lit)
-      slab.querySelector('text')!.textContent = i === lit - 1 ? `C${used}` : ''
+      const shouldLit = i < lit
+      const newlyLit = animateTransitions && shouldLit && i >= prevLit
+      slab.classList.toggle('lit', shouldLit)
+      slab.querySelector('.slab-label')!.textContent = i === lit - 1 ? `C${used}` : ''
+      if (newlyLit) {
+        slab.classList.remove('just-lit')
+        void (slab as HTMLElement).getBoundingClientRect()
+        slab.classList.add('just-lit')
+      }
     })
-    output.textContent = MEANING[frame.class]
+    prevLit = lit
+
     slider.style.setProperty('--used', `${used}%`)
+    slider.classList.toggle('zone-red', frame.class === 'a-red')
     readout.textContent = `${used}%`
     const zone = Object.keys(MEANING).indexOf(frame.class)
     zones.forEach((element, i) => element.classList.toggle('reached', i <= zone))
+
+    if (animateTransitions && frame.class !== prevClass) {
+      readout.classList.remove('zone-pop')
+      void readout.offsetWidth
+      readout.classList.add('zone-pop')
+      output.classList.remove('swap')
+      void output.offsetWidth
+      output.textContent = MEANING[frame.class]
+      output.classList.add('swap')
+    } else {
+      output.textContent = MEANING[frame.class]
+    }
+    prevClass = frame.class
+
+    if (used === 100 && prevUsed < 100) spawnSparkBurst()
+    prevUsed = used
+
     if (frame.class !== 'a-red' || reducedMotion.matches) restore()
     else if (!powerTimer) powerTimer = window.setTimeout(cutOut, 300)
   }
@@ -173,18 +477,49 @@ const litSlabs = Math.round((START / 100) * SLABS)
     }, OUTAGE)
   }
 
-  reducedMotion.addEventListener('change', () => show(input.valueAsNumber))
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches) clearSparks()
+    show(input.valueAsNumber)
+  })
 
   let intro = 0
   function fill(used: number) {
     cancelAnimationFrame(intro)
+    animateTransitions = true
     input.valueAsNumber = used
     show(used)
   }
   input.addEventListener('input', () => fill(input.valueAsNumber))
   slabs.forEach((slab, i) => slab.addEventListener('click', () => fill(Math.round(((i + 1) / slabs.length) * 100))))
-  const prompt = hero.querySelector<HTMLInputElement>('.prompt input')!
-  prompt.addEventListener('input', () => fill(Math.round((prompt.value.length / prompt.maxLength) * 100)))
+
+  let chevTimer = 0
+  let costFlashTimer = 0
+  let costVal = Number(costEl?.textContent?.replace(/[^0-9.]/g, '')) || 44.21
+  prompt.addEventListener('input', () => {
+    fill(Math.round((prompt.value.length / prompt.maxLength) * 100))
+    if (!reducedMotion.matches) {
+      chev.classList.add('tap')
+      clearTimeout(chevTimer)
+      chevTimer = window.setTimeout(() => chev.classList.remove('tap'), 110)
+    }
+  })
+  prompt.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return
+    event.preventDefault()
+    if (!reducedMotion.matches) {
+      line.classList.remove('sweep')
+      void line.offsetWidth
+      line.classList.add('sweep')
+    }
+    if (costEl) {
+      costVal += 0.17 + Math.random() * 0.24
+      costEl.textContent = `$${costVal.toFixed(2)}`
+      costEl.classList.add('flash')
+      clearTimeout(costFlashTimer)
+      costFlashTimer = window.setTimeout(() => costEl.classList.remove('flash'), 420)
+    }
+    prompt.value = ''
+  })
 
   // One fill on load, from an empty window to where a real session might be.
   if (!reducedMotion.matches) {
@@ -197,8 +532,11 @@ const litSlabs = Math.round((START / 100) * SLABS)
       input.valueAsNumber = Math.round(target * (1 - (1 - t) ** 3))
       show(input.valueAsNumber)
       if (t < 1) intro = requestAnimationFrame(step)
+      else animateTransitions = true
     }
     intro = requestAnimationFrame(step)
+  } else {
+    animateTransitions = true
   }
 </script>
 
@@ -252,19 +590,39 @@ const litSlabs = Math.round((START / 100) * SLABS)
   }
 
   .tower {
+    position: relative;
     display: grid;
     place-items: center;
     padding: 2rem var(--gutter);
   }
+  .floor-glow {
+    position: absolute;
+    width: min(75%, 20rem);
+    height: 6.5rem;
+    bottom: 2.25rem;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, currentColor 0%, transparent 70%);
+    opacity: 0.2;
+    filter: blur(20px);
+    pointer-events: none;
+    transition: color 0.45s;
+    animation: floor-breathe 3.2s ease-in-out infinite;
+  }
+  @keyframes floor-breathe {
+    50% {
+      transform: scale(0.92);
+      opacity: 0.12;
+    }
+  }
   svg {
+    position: relative;
+    z-index: 1;
     width: min(100%, 23rem);
     max-height: 52svh;
     overflow: visible;
   }
   .slab {
     animation: drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--i) * 90ms) backwards;
-  }
-  .slab {
     cursor: pointer;
   }
   .float {
@@ -275,12 +633,39 @@ const litSlabs = Math.round((START / 100) * SLABS)
       transform: translateY(-8px);
     }
   }
+  .hover-lift {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slab:hover .hover-lift {
+    transform: translateY(-5px);
+  }
+  .ignite-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .slab.just-lit .ignite-pop {
+    animation: slab-pop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  @keyframes slab-pop {
+    0% {
+      transform: translateY(0) scale(1);
+    }
+    38% {
+      transform: translateY(-6px) scale(1.02);
+    }
+    100% {
+      transform: translateY(0) scale(1);
+    }
+  }
   .pulse {
     fill: #fff;
     opacity: 0;
   }
   .lit .pulse {
     animation: climb 2.4s linear calc(var(--i) * 0.2s) infinite;
+  }
+  .slab.just-lit .pulse {
+    animation: flash-once 0.38s ease-out;
   }
   @keyframes climb {
     0%,
@@ -290,6 +675,14 @@ const litSlabs = Math.round((START / 100) * SLABS)
     }
     12% {
       opacity: 0.55;
+    }
+  }
+  @keyframes flash-once {
+    0% {
+      opacity: 0.85;
+    }
+    100% {
+      opacity: 0;
     }
   }
   .a-red svg {
@@ -321,6 +714,9 @@ const litSlabs = Math.round((START / 100) * SLABS)
     stroke: var(--slab-edge);
     transition: stroke 0.35s;
   }
+  .slab:not(.lit):hover .top {
+    stroke: color-mix(in srgb, var(--brand) 68%, var(--slab-edge));
+  }
   .sheen {
     opacity: 0;
     transition: opacity 0.35s;
@@ -344,12 +740,23 @@ const litSlabs = Math.round((START / 100) * SLABS)
     stroke: var(--slab-edge);
     transition: none;
   }
-  .out :is(.sheen, .pulse, text) {
+  .out :is(.sheen, .pulse, .slab-label, .ghost-label) {
     visibility: hidden;
   }
-  text {
+  .slab-label {
     font: 700 23px var(--sl-font-mono);
     fill: #171412;
+    pointer-events: none;
+  }
+  .ghost-label {
+    font: 600 20px var(--sl-font-mono);
+    fill: var(--sl-color-gray-3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s;
+  }
+  .slab:not(.lit):hover .ghost-label {
+    opacity: 0.72;
   }
   /* The logo's bars trade colors, one lit at a time. */
   .bar-on,
@@ -397,7 +804,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   }
   .prompt {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 1fr auto;
     gap: 0.75rem;
     align-items: center;
     padding: 0.8rem 0;
@@ -409,6 +816,17 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .prompt:focus-within {
     border-color: var(--sl-color-gray-3);
   }
+  .prompt .chev {
+    transition:
+      color 0.2s,
+      transform 0.11s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .prompt:focus-within .chev {
+    color: var(--brand);
+  }
+  .prompt .chev.tap {
+    transform: translateX(2.5px);
+  }
   .prompt input {
     min-width: 0;
     padding: 0;
@@ -417,7 +835,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     background: none;
     font: inherit;
     color: var(--sl-color-white);
-    caret-color: var(--sl-color-gray-2);
+    caret-color: var(--brand);
     caret-shape: block;
     grid-area: 1 / 2;
   }
@@ -440,18 +858,60 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .prompt input:is(:focus, :not(:placeholder-shown)) + i {
     display: none;
   }
+  .enter-hint {
+    font-size: 0.72rem;
+    color: var(--sl-color-gray-3);
+    border: 1px solid var(--rule);
+    border-radius: 0.25rem;
+    padding: 0.1rem 0.4rem;
+    opacity: 0;
+    transform: translateX(4px);
+    pointer-events: none;
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+  .prompt:focus-within .enter-hint {
+    opacity: 1;
+    transform: translateX(0);
+  }
   @keyframes blink {
     to {
       opacity: 0;
     }
   }
   .line {
+    position: relative;
+    overflow: hidden;
     margin-top: 0.9rem;
     font-size: clamp(0.68rem, 1.28vw, 1.05rem);
+    font-variant-numeric: tabular-nums;
     color: var(--sl-color-gray-1);
+  }
+  .line.sweep::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand) 38%, transparent), transparent);
+    animation: line-sweep 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    pointer-events: none;
+  }
+  @keyframes line-sweep {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
   }
   .segment {
     white-space: pre;
+  }
+  .cost {
+    transition: color 0.25s;
+  }
+  .cost.flash {
+    color: var(--brand);
   }
   .sep {
     color: var(--sl-color-gray-4);
@@ -521,16 +981,39 @@ const litSlabs = Math.round((START / 100) * SLABS)
     translate: calc(-1 * var(--used));
     width: var(--thumb);
     padding: 0.2rem 0;
+    border: 1.5px solid transparent;
     border-radius: 1rem;
     background: var(--sl-color-white);
     color: var(--sl-color-black);
     font: 600 0.75rem / 1.3 var(--sl-font-mono);
+    font-variant-numeric: tabular-nums;
     text-align: center;
     pointer-events: none;
-    transition: scale 0.15s;
+    transition:
+      scale 0.16s cubic-bezier(0.22, 1.3, 0.36, 1),
+      border-color 0.25s,
+      box-shadow 0.25s;
   }
   .slider:hover b {
     scale: 1.08;
+  }
+  .slider b.zone-pop {
+    animation: pill-pop 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+  .slider.zone-red b {
+    border-color: var(--red);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--red) 45%, transparent);
+  }
+  @keyframes pill-pop {
+    0% {
+      scale: 1;
+    }
+    45% {
+      scale: 1.18;
+    }
+    100% {
+      scale: 1;
+    }
   }
   .slider input:focus-visible ~ b {
     outline: 2px solid var(--brand);
@@ -538,6 +1021,19 @@ const litSlabs = Math.round((START / 100) * SLABS)
   }
   output {
     color: var(--sl-color-gray-3);
+  }
+  output.swap {
+    animation: text-slide 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes text-slide {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   @media (max-width: 60rem) {
