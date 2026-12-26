@@ -148,6 +148,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
   const context = hero.querySelector('.context')!
   const line = hero.querySelector<HTMLElement>('.line')!
   const costEl = hero.querySelector<HTMLElement>('.cost')
+  const costText = costEl?.firstElementChild ?? costEl
   const tower = hero.querySelector('.tower')!
   const slabs = [...hero.querySelectorAll('.slab')]
   const logoBars = [...hero.querySelectorAll<SVGPathElement>('.bar-on, .bar-off')]
@@ -384,6 +385,15 @@ const litSlabs = Math.round((START / 100) * SLABS)
     }
   }
 
+  const maxCost = rand(25, 50)
+  const baseCost = (used: number) => maxCost * (used / 100) ** 1.9
+  let extraCost = 0
+
+  function renderCost(used: number) {
+    if (costText) costText.textContent = `$${(baseCost(used) + extraCost).toFixed(2)}`
+  }
+  renderCost(input.valueAsNumber)
+
   let prevUsed = input.valueAsNumber
   let prevLit = slabs.filter((s) => s.classList.contains('lit')).length
   let prevClass = frames[prevUsed].class
@@ -435,6 +445,9 @@ const litSlabs = Math.round((START / 100) * SLABS)
       output.textContent = MEANING[frame.class]
     }
     prevClass = frame.class
+
+    if (used === 0) extraCost = 0
+    renderCost(used)
 
     if (used === 100 && prevUsed < 100) spawnSparkBurst()
     prevUsed = used
@@ -494,7 +507,6 @@ const litSlabs = Math.round((START / 100) * SLABS)
 
   let chevTimer = 0
   let costFlashTimer = 0
-  let costVal = Number(costEl?.textContent?.replace(/[^0-9.]/g, '')) || 44.21
   prompt.addEventListener('input', () => {
     fill(Math.round((prompt.value.length / prompt.maxLength) * 100))
     if (!reducedMotion.matches) {
@@ -512,8 +524,9 @@ const litSlabs = Math.round((START / 100) * SLABS)
       line.classList.add('sweep')
     }
     if (costEl) {
-      costVal += 0.17 + Math.random() * 0.24
-      costEl.textContent = `$${costVal.toFixed(2)}`
+      const used = input.valueAsNumber
+      extraCost += 0.08 + (used / 100) * 0.85 + Math.random() * 0.08
+      renderCost(used)
       costEl.classList.add('flash')
       clearTimeout(costFlashTimer)
       costFlashTimer = window.setTimeout(() => costEl.classList.remove('flash'), 420)
@@ -907,10 +920,12 @@ const litSlabs = Math.round((START / 100) * SLABS)
   .segment {
     white-space: pre;
   }
-  .cost {
+  .cost,
+  .cost :global(.a-dim) {
     transition: color 0.25s;
   }
-  .cost.flash {
+  .cost.flash,
+  .cost.flash :global(.a-dim) {
     color: var(--brand);
   }
   .sep {
