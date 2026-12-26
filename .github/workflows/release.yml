@@ -47,7 +47,7 @@ jobs:
         run: npm test
 
       - name: Use npm readme
-        run: cp npm/README.md README.md
+        run: cp .github/npm-readme.md README.md
 
       - name: Publish to npm
         run: npm publish
@@ -55,19 +55,19 @@ jobs:
       - name: Build zip assets
         run: |
           V="$(node -p "require('./package.json').version")"
-          AV="$(node -p "require('./agents/.claude-plugin/plugin.json').version")"
-          DV="$(node -p "require('./desktop/.claude-plugin/plugin.json').version")"
-          TV="$(node -p "require('./desktop-themes/.claude-plugin/plugin.json').version")"
+          AV="$(node -p "require('./plugins/ctxline-agents/.claude-plugin/plugin.json').version")"
+          DV="$(node -p "require('./plugins/ctxline-desktop/.claude-plugin/plugin.json').version")"
+          TV="$(node -p "require('./plugins/ctxline-desktop-themes/.claude-plugin/plugin.json').version")"
 
           npm pack --silent
           mkdir ctxline-pkg && tar -xzf "ctxline-claude-$V.tgz" -C ctxline-pkg
           (cd ctxline-pkg/package && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-code-v$V.zip" .)
 
-          (cd agents && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-code-agent-v$AV.zip" .)
+          (cd plugins/ctxline-agents && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-code-agent-v$AV.zip" .)
 
-          (cd desktop && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-desktop-v$DV.zip" .)
+          (cd plugins/ctxline-desktop && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-desktop-v$DV.zip" .)
 
-          (cd desktop-themes && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-desktop-themes-v$TV.zip" .)
+          (cd plugins/ctxline-desktop-themes && zip -qr "$GITHUB_WORKSPACE/ctxline-claude-desktop-themes-v$TV.zip" .)
 
           echo "pkg_version=$V" >> "$GITHUB_ENV"
           echo "agent_version=$AV" >> "$GITHUB_ENV"

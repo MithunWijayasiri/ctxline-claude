@@ -6,9 +6,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'agents/**'
-      - 'desktop/**'
-      - 'desktop-themes/**'
+      - 'plugins/**'
       - '.claude-plugin/**'
       - '.github/workflows/plugins.yml'
 
@@ -28,14 +26,14 @@ jobs:
       - name: Validate marketplace
         run: claude plugin validate .
       - name: Validate plugin
-        run: claude plugin validate ./desktop
+        run: claude plugin validate ./plugins/ctxline-desktop
       - name: Test plugin
-        run: claude plugin test ./desktop
+        run: claude plugin test ./plugins/ctxline-desktop
       - name: Validate themes plugin
-        run: claude plugin validate ./desktop-themes
+        run: claude plugin validate ./plugins/ctxline-desktop-themes
       - name: Test themes plugin
-        run: claude plugin test ./desktop-themes
+        run: claude plugin test ./plugins/ctxline-desktop-themes
       - name: Validate agents plugin
-        run: claude plugin validate ./agents
+        run: claude plugin validate ./plugins/ctxline-agents
       - name: Test agents plugin
-        run: claude plugin test ./agents
+        run: claude plugin test ./plugins/ctxline-agents

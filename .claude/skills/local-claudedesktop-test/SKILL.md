@@ -1,11 +1,11 @@
 ---
 name: local-claudedesktop-test
-description: Use when a contributor wants to try working-tree desktop/ changes (ctxline-desktop) live in the Claude desktop app before release. Handles loading the working tree, a test checklist, and reverting. Not for desktop-themes/ → local-themes-test.
+description: Use when a contributor wants to try working-tree plugins/ctxline-desktop/ changes (ctxline-desktop) live in the Claude desktop app before release. Handles loading the working tree, a test checklist, and reverting. Not for plugins/ctxline-desktop-themes/ → local-themes-test.
 ---
 
 # Local desktop plugin test
 
-Edits only the contributor's own `~/.claude/settings.json`. Steps 1 and 3 are shared with `local-themes-test`: `<dir>` = `desktop` or `desktop-themes`, `<plugin>` = `ctxline-desktop` or `ctxline-desktop-themes`.
+Edits only the contributor's own `~/.claude/settings.json`. Steps 1 and 3 are shared with `local-themes-test`: `<plugin>` = `ctxline-desktop` or `ctxline-desktop-themes`, `<dir>` = `plugins/<plugin>`.
 
 ## 1. Load the working tree
 
@@ -22,7 +22,7 @@ Before editing, save for the revert: whether `env`, `env.CLAUDE_CODE_PLUGIN_DIRS
 ```
 
 - `CLAUDE_CODE_PLUGIN_DIRS` already set → append our path (separator `;` on Windows, `:` on Unix); already listed → leave it. Another checkout of the same plugin listed → remove it for the test. Note what this step added or removed.
-- Absolute or `~`-prefixed path; relative ones are skipped. Windows: JSON-escaped backslashes (`C:\\Github\\ctxline\\desktop`); forward slashes untested.
+- Absolute or `~`-prefixed path; relative ones are skipped. Windows: JSON-escaped backslashes (`C:\\Github\\ctxline\\plugins\\ctxline-desktop`); forward slashes untested.
 - Marketplace copy is disabled because it has the same plugin name. Don't use a local marketplace instead: its name clashes with the installed `ctxline` one.
 - Needs Claude Code v2.1.280 (`PLUGIN_DIRS`) / v2.1.287 (`DIR_WATCH`, hot reload). The app runs its own copy, not the CLI's: last `[CCD] session spawn on required_version:<version>` line in `%LOCALAPPDATA%\Claude\Logs\main.log`.
 

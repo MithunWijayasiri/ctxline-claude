@@ -1,5 +1,3 @@
-desktop/tsconfig.json
-desktop-themes/tsconfig.json
-agents/tsconfig.json
+plugins/*/tsconfig.json
 lcov.info
 node_modules/

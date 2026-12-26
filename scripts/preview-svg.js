@@ -1,7 +1,7 @@
 // Regenerates the statusline <tspan> run inside docs/assets/preview.svg from a real
 // render of statusline.js, so the marketing SVG can't silently drift from the code the way a
 // hand-transcribed one did (#32). Hand-authored terminal chrome -- window dots, prompt text,
-// the "Nebulizing…" status, the subagent row (drawn by agents/) -- is left untouched; only
+// the "Nebulizing…" status, the subagent row (drawn by plugins/ctxline-agents/) -- is left untouched; only
 // the tspan run inside the statusline <text> element is replaced.
 
 const fs = require('node:fs');

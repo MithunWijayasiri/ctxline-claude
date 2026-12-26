@@ -1,6 +1,6 @@
 ---
 paths:
-  - "desktop-themes/**"
+  - "plugins/ctxline-desktop-themes/**"
 ---
 
 # Desktop themes plugin (`ctxline-desktop-themes`)
@@ -24,7 +24,7 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 
 ## Backgrounds
 
-- Quiet and abstract: Dots (one bright mark per 4 × 4 block; model = the site's `PlainArt.astro`), Contour (every 4th line bright), both with a faint glow top right; Ember (glow along the bottom edge, `xMidYMax` so a crop keeps it). No scenery, labels or mascots. Old scenic themes → `.archive/desktop-themes/`.
+- Quiet and abstract: Dots (one bright mark per 4 × 4 block; model = the site's `PlainArt.astro`), Contour (every 4th line bright), both with a faint glow top right; Ember (glow along the bottom edge, `xMidYMax` so a crop keeps it). No scenery, labels or mascots. Old scenic themes → git history: `.archive/desktop-themes/` at `0677803`.
 - Every background works with every color; marks use the accent mixed into gray, Ember's glow the accent itself.
 - New background → also its `display: none` rule in `ThemesDemo.astro`. Keep it small: the site inlines each one 14 times per page.
 - Plain `<Svg>` from the `ui.render` `Backdrop` hook, no `isInteractive` (its sandboxed frame blanks on each source change → flash). Desktop/mobile only; another plugin's backdrop → `next`.
@@ -52,5 +52,5 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 
 ## Ship + validate
 
-- Bump `version` in `desktop-themes/.claude-plugin/plugin.json` with every change meant to ship.
-- `claude plugin validate ./desktop-themes`, `claude plugin test ./desktop-themes`; both in CI.
+- Bump `version` in `plugins/ctxline-desktop-themes/.claude-plugin/plugin.json` with every change meant to ship.
+- `claude plugin validate ./plugins/ctxline-desktop-themes`, `claude plugin test ./plugins/ctxline-desktop-themes`; both in CI.

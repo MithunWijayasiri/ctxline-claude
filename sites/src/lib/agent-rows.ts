@@ -1,5 +1,5 @@
 // Draws rows with the ctxline-agents plugin itself, by calling the hook it registers.
-import { register } from '../../../agents/hooks/register'
+import { register } from '../../../plugins/ctxline-agents/hooks/register'
 
 type Agent = {
   label: string

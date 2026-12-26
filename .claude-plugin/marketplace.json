@@ -5,17 +5,17 @@
   "plugins": [
     {
       "name": "ctxline-desktop",
-      "source": "./desktop",
+      "source": "./plugins/ctxline-desktop",
       "description": "Statusline for the Claude desktop app: live activity, context, cache hit rate, 5-hour and weekly usage limits, cost and Git sync above the prompt. Learn more at ctxline.js.org"
     },
     {
       "name": "ctxline-desktop-themes",
-      "source": "./desktop-themes",
+      "source": "./plugins/ctxline-desktop-themes",
       "description": "Themes for the Claude desktop app. Pick a color with /ctxtheme-accent and a background with /ctxtheme-bg. Run /ctxtheme-accent off before uninstalling. Learn more at ctxline.js.org"
     },
     {
       "name": "ctxline-agents",
-      "source": "./agents",
+      "source": "./plugins/ctxline-agents",
       "description": "Subagent rows for Claude Code: name, model, effort, context bar and elapsed time for each running subagent. Learn more at ctxline.js.org"
     }
   ]

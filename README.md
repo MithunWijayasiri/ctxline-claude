@@ -173,7 +173,7 @@ Start a new session to see it.
 > [!NOTE]
 > Upgrading from 1.7.7 or earlier? The installer used to set `subagentStatusLine`, which Claude Code has deprecated and warns about. Run `npx ctxline-claude@latest` to remove it, or delete that block from `~/.claude/settings.json`. Auto-update doesn't change your settings, so the statusline shows a reminder until the block is gone.
 
-Update with `claude plugin update ctxline-agents@ctxline`, or [turn on auto-update](#claude-desktop-app). To remove it, run `claude plugin uninstall ctxline-agents@ctxline`. Source is in [`agents/`](agents/).
+Update with `claude plugin update ctxline-agents@ctxline`, or [turn on auto-update](#claude-desktop-app). To remove it, run `claude plugin uninstall ctxline-agents@ctxline`. Source is in [`plugins/ctxline-agents/`](plugins/ctxline-agents/).
 
 ## Claude desktop app
 
@@ -214,7 +214,7 @@ The plugin adds, above the prompt:
 Turn on auto-update for the ctxline plugin marketplace: in ~/.claude/settings.json, set extraKnownMarketplaces.ctxline.autoUpdate to true (if there is no ctxline entry, add one with source github, repo MithunWijayasiri/ctxline-claude). Then run: claude plugin update ctxline-desktop@ctxline
 ```
 
-To update by hand, run `claude plugin update ctxline-desktop@ctxline`. To remove it, run `claude plugin uninstall ctxline-desktop@ctxline`. Source is in [`desktop/`](desktop/).
+To update by hand, run `claude plugin update ctxline-desktop@ctxline`. To remove it, run `claude plugin uninstall ctxline-desktop@ctxline`. Source is in [`plugins/ctxline-desktop/`](plugins/ctxline-desktop/).
 
 ### Themes
 
@@ -235,7 +235,7 @@ Open a new Code session to see it. `/ctxtheme-accent <color>` switches to `orang
 > - Only one theme plugin can be on at a time.
 > - Permission prompts, the terminal pane and the Changes panel keep the app's look. The theme API doesn't reach them yet.
 
-Update with `claude plugin update ctxline-desktop-themes@ctxline`. To remove it, run `/ctxtheme-accent off` in a desktop app Code session first (not the terminal), then `claude plugin uninstall ctxline-desktop-themes@ctxline`. Otherwise the app keeps the last theme's colors. Source is in [`desktop-themes/`](desktop-themes/).
+Update with `claude plugin update ctxline-desktop-themes@ctxline`. To remove it, run `/ctxtheme-accent off` in a desktop app Code session first (not the terminal), then `claude plugin uninstall ctxline-desktop-themes@ctxline`. Otherwise the app keeps the last theme's colors. Source is in [`plugins/ctxline-desktop-themes/`](plugins/ctxline-desktop-themes/).
 
 ## FAQ
 
@@ -264,7 +264,7 @@ No, if you're on Pro or Max. It's what the session would cost at API prices, as 
 <summary>What does it send over the network?</summary>
 
 - **Usage.** Only when the session data has no usage numbers, it calls Anthropic's usage API (the one `/usage` uses) with your local OAuth token. It caches only the percentages, never the token. API-key users skip this.
-- **Desktop plugin.** When a session starts and every 30 seconds, it calls the same usage API for model-specific limits (like Fable) through Claude's own login, so the plugin never sees the token. It keeps only the percentages. API-key users skip this.
+- **ctxline desktop.** When a session starts and every 30 seconds, it calls the same usage API for model-specific limits (like Fable) through Claude's own login, so the plugin never sees the token. It keeps only the percentages. API-key users skip this.
 - **Agents plugin.** Nothing.
 - **Themes plugin.** Nothing. It only saves your color and background choice in Claude's plugin storage on your machine.
 - **Updates.** Every 3 days it asks the npm registry for the latest version number. When it installs an update, it downloads the script from GitHub. Neither request carries session data or credentials. `CTXLINE_DISABLE=update` turns both off.

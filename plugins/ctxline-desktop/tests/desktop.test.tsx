@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-// Run with: claude plugin test ./desktop
+// Run with: claude plugin test ./plugins/ctxline-desktop
 // Colors and thresholds are hand-copied from statusline.js: change one side, change both.
 
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const

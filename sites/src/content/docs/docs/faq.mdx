@@ -19,7 +19,7 @@ Not on Pro or Max. It is what the session would cost at API prices, as Claude Co
 
 - **Usage.** Only when the session has no usage numbers, it calls Anthropic's usage API with your local OAuth token. It caches the percentages, never the token. API-key users skip this.
 - **Updates.** Every 3 days it asks npm for the latest version number, and downloads the script from GitHub when there is a new one. Neither request carries session data or credentials. `CTXLINE_DISABLE=update` turns both off.
-- **Desktop plugin.** When a session starts and every 30 seconds, it asks the same usage API for single-model limits through Claude's own login, so the plugin never sees the token. API-key users skip this.
+- **ctxline desktop.** When a session starts and every 30 seconds, it asks the same usage API for single-model limits through Claude's own login, so the plugin never sees the token. API-key users skip this.
 - **Subagent rows and themes.** Nothing.
 
 ## Something else?
