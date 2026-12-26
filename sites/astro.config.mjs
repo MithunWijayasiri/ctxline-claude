@@ -15,15 +15,18 @@ export default defineConfig({
     starlight({
       title: 'ctxline',
       description:
-        'Zero-config Claude Code statusline for context usage, 5-hour and weekly limits, model, cost, and Git status. Also available as a plugin for the Claude desktop app.',
+        'Zero-config statusline for Claude Code and Desktop. Track context usage, session limits, cost, and git in one line.',
       logo: { src: '../docs/assets/favicon.svg', alt: '' },
       favicon: '/assets/favicon.svg',
       head: [
         { tag: 'link', attrs: { rel: 'icon', href: '/assets/favicon.ico', sizes: '48x48' } },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/assets/apple-touch-icon.png' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#171412', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#ece7de', media: '(prefers-color-scheme: light)' } },
         { tag: 'meta', attrs: { property: 'og:image', content: OG_IMAGE } },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'ctxline statusline for Claude Code' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: OG_IMAGE } },
       ],
       social: [

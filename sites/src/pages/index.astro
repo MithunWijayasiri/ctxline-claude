@@ -20,7 +20,17 @@ const products = [
 ]
 ---
 
-<StarlightPage frontmatter={{ title: 'Claude Code statusline', template: 'splash', hero: {} }}>
+<StarlightPage
+  frontmatter={{
+    title: 'ctxline for Claude Code',
+    template: 'splash',
+    hero: {},
+    head: [
+      { tag: 'title', content: 'ctxline for Claude Code' },
+      { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+    ],
+  }}
+>
   <div class="landing not-content">
     <Hero />
     <Signals />
