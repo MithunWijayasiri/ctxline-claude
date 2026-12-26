@@ -1,6 +1,6 @@
 ---
 paths:
-  - "agents/**"
+  - "plugins/ctxline-agents/**"
 ---
 
 # Agents plugin (`ctxline-agents`)
@@ -17,6 +17,6 @@ Draws the subagent rows. Replaces the deprecated `subagentStatusLine` setting (i
 
 ## Ship + validate
 
-- Bump `version` in `agents/.claude-plugin/plugin.json` with every change meant to ship.
-- `claude plugin validate ./agents`, `claude plugin test ./agents`; both in CI.
-- Try live: `claude --plugin-dir ./agents`, start a subagent.
+- Bump `version` in `plugins/ctxline-agents/.claude-plugin/plugin.json` with every change meant to ship.
+- `claude plugin validate ./plugins/ctxline-agents`, `claude plugin test ./plugins/ctxline-agents`; both in CI.
+- Try live: `claude --plugin-dir ./plugins/ctxline-agents`, start a subagent.

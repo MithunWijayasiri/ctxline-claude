@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-// Run with: claude plugin test ./agents
+// Run with: claude plugin test ./plugins/ctxline-agents
 // .tsx, not .ts: `npm test` (node --test) would pick up a *.test.ts and fail on the import above.
 
 const AGENT = {

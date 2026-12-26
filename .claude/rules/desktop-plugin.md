@@ -1,6 +1,6 @@
 ---
 paths:
-  - "desktop/**"
+  - "plugins/ctxline-desktop/**"
   - "docs/assets/desktop-preview.svg"
 ---
 
@@ -44,5 +44,5 @@ Status rows for the desktop app's Code tab, which runs no statusline scripts.
 
 ## Ship + validate
 
-- Bump `version` in `desktop/.claude-plugin/plugin.json` with every change meant to ship. Updates reach users only through the marketplace; auto-update is off by default for third-party ones (`extraKnownMarketplaces.ctxline.autoUpdate: true` in `~/.claude/settings.json`).
-- `claude plugin validate ./desktop` + `claude plugin test ./desktop`. Editor "Cannot find module 'claude-code'" → no tsconfig in `desktop/`; editor-only.
+- Bump `version` in `plugins/ctxline-desktop/.claude-plugin/plugin.json` with every change meant to ship. Updates reach users only through the marketplace; auto-update is off by default for third-party ones (`extraKnownMarketplaces.ctxline.autoUpdate: true` in `~/.claude/settings.json`).
+- `claude plugin validate ./plugins/ctxline-desktop` + `claude plugin test ./plugins/ctxline-desktop`. Editor "Cannot find module 'claude-code'" → no tsconfig in `plugins/ctxline-desktop/`; editor-only.

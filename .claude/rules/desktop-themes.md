@@ -1,6 +1,6 @@
 ---
 paths:
-  - "desktop-themes/**"
+  - "plugins/ctxline-desktop-themes/**"
 ---
 
 # Desktop themes plugin (`ctxline-desktop-themes`)
@@ -52,5 +52,5 @@ Theme mod for the desktop app. Shares no code or state with `ctxline-desktop`.
 
 ## Ship + validate
 
-- Bump `version` in `desktop-themes/.claude-plugin/plugin.json` with every change meant to ship.
-- `claude plugin validate ./desktop-themes`, `claude plugin test ./desktop-themes`; both in CI.
+- Bump `version` in `plugins/ctxline-desktop-themes/.claude-plugin/plugin.json` with every change meant to ship.
+- `claude plugin validate ./plugins/ctxline-desktop-themes`, `claude plugin test ./plugins/ctxline-desktop-themes`; both in CI.

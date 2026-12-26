@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["desktop-themes/hooks/make-colors.*"],
+  "ignorePatterns": ["plugins/ctxline-desktop-themes/hooks/make-colors.*"],
   "options": { "maxWarnings": 0 },
   "rules": {
     "no-control-regex": "off"

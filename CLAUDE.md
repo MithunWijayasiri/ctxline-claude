@@ -40,7 +40,7 @@ Live-test the working tree without installing: `.claude/skills/local-statusline-
 
 Format traps:
 - `const VERSION = '…';` must keep single quotes + semicolon: `isReleaseBody` in installed copies matches that exact line, else auto-update stops.
-- `desktop-themes/hooks/make-colors.*` stays unformatted: copied unmodified from Claude Code's kit (`desktop-themes/NOTICE`).
+- `plugins/ctxline-desktop-themes/hooks/make-colors.*` stays unformatted: copied unmodified from Claude Code's kit (`plugins/ctxline-desktop-themes/NOTICE`).
 
 ## Architecture
 
@@ -60,15 +60,15 @@ Segment sources, color thresholds, layout/wrap rules, full edit-point map: `.cla
 
 ## Subagent rows
 
-Drawn by `agents/` only. `node statusline.js subagent` stays as a silent no-op: settings from installs up to 1.7.7 still run it, and without the guard it would print the main line. Auto-update never edits settings.
+Drawn by `plugins/ctxline-agents/` only. `node statusline.js subagent` stays as a silent no-op: settings from installs up to 1.7.7 still run it, and without the guard it would print the main line. Auto-update never edits settings.
 
 ## Plugins
 
 Repo root is plugin marketplace `ctxline` (`.claude-plugin/marketplace.json`). Install: `/plugin marketplace add MithunWijayasiri/ctxline-claude` → `/plugin install <plugin>@ctxline`. All plugins: own `version` (not npm `VERSION`), not in npm `files`, not touched by installers. Marketplace `name` = "from <name>" label + `@` suffix, no spaces. Validate marketplace: `claude plugin validate .`.
 
-- `desktop/` — `ctxline-desktop`, status rows for the Code tab → `.claude/rules/desktop-plugin.md`.
-- `desktop-themes/` — `ctxline-desktop-themes`, colors + backdrops → `.claude/rules/desktop-themes.md`.
-- `agents/` — `ctxline-agents`, subagent rows → `.claude/rules/agents-plugin.md`.
+- `plugins/ctxline-desktop/` — `ctxline-desktop`, status rows for the Code tab → `.claude/rules/desktop-plugin.md`.
+- `plugins/ctxline-desktop-themes/` — `ctxline-desktop-themes`, colors + backdrops → `.claude/rules/desktop-themes.md`.
+- `plugins/ctxline-agents/` — `ctxline-agents`, subagent rows → `.claude/rules/agents-plugin.md`.
 
 Working on a plugin → read its rule first; change makes it wrong → update it in the same change.
 
@@ -77,7 +77,7 @@ Working on a plugin → read its rule first; change makes it wrong → update it
 `sites/` = https://ctxline.js.org: Astro + Starlight, own `package.json`, not in npm `files`. `npm run dev` / `npm run check` (types) / `npm run build` inside `sites/`.
 
 - `docs/` is its `publicDir`: `CNAME` + `assets/`, served at `/assets/...`. README and the npm page link there too → never move or rename.
-- Demos run the shipped code, so they can't drift: statusline = `renderStatusLine()` at build time (`src/lib/statusline.ts`), subagent rows = `agents/` hook, pet = `desktop/hooks/pet.ts`, theme names, accents + backgrounds = `desktop-themes/hooks/looks.ts` + `scenes.ts`. Renaming/moving one of those exports breaks the site build.
+- Demos run the shipped code, so they can't drift: statusline = `renderStatusLine()` at build time (`src/lib/statusline.ts`), subagent rows = `plugins/ctxline-agents/` hook, pet = `plugins/ctxline-desktop/hooks/pet.ts`, theme names, accents + backgrounds = `plugins/ctxline-desktop-themes/hooks/looks.ts` + `scenes.ts`. Renaming/moving one of those exports breaks the site build.
 - Landing = `src/pages/index.astro` + `src/components/landing/`. Docs = `src/content/docs/docs/*.mdx`; they repeat README sections → change both.
 - Colors: `src/styles/theme.css`, dark + cream light. Browser theme decides until the header toggle is pressed. Terminals, demos and theme art follow the mode too → no hard-coded surface colors in components.
 - Deploy: `.github/workflows/site.yml` on push to `main`. Pages source must be "GitHub Actions"; custom domain lives in the Pages settings.
@@ -95,8 +95,8 @@ Working on a plugin → read its rule first; change makes it wrong → update it
 | `sites/` text | `src/data/segments.ts`, slider labels in `Hero.astro`, `docs/segments.mdx` thresholds, `docs/how-it-works.mdx` timings | hand-written, no test |
 | `CLAUDE.md` | format diagram + legend (top), timing/TTL numbers, stdin fields, export list | the Invariants block hard-codes constants — grep it for any number you change |
 | `package.json` | `version` ↔ the `VERSION` constant | test-enforced; an outdated `VERSION` nudges forever (or never) |
-| `desktop/hooks/register.tsx` | usage/context/scoped color thresholds, `parseScopedLimits` | hand-copied — `desktop/tests/` pins the plugin's numbers but never reads `statusline.js`: change both + the test |
-| `agents/hooks/register.ts` | colors, context thresholds, effort highlighting | hand-copied, no drift test; subagent rows in `preview.svg` are a hand-authored mock of this file |
+| `plugins/ctxline-desktop/hooks/register.tsx` | usage/context/scoped color thresholds, `parseScopedLimits` | hand-copied — `plugins/ctxline-desktop/tests/` pins the plugin's numbers but never reads `statusline.js`: change both + the test |
+| `plugins/ctxline-agents/hooks/register.ts` | colors, context thresholds, effort highlighting | hand-copied, no drift test; subagent rows in `preview.svg` are a hand-authored mock of this file |
 
 Triggers: visible output change → test assertions + `npm run preview:svg`; cache shape or stdin fields → both seeds; timing/TTL constants or `module.exports` → the Invariants block above; version bump → `VERSION` in `statusline.js` too.
 

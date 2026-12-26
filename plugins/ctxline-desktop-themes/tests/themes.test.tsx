@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import { ACCENTS, COLOR_IDS, LOOKS } from '../hooks/looks'
 import { BACKGROUND_IDS, scene, sceneId } from '../hooks/scenes'
 
-// Run with: claude plugin test ./desktop-themes
+// Run with: claude plugin test ./plugins/ctxline-desktop-themes
 // Nothing sits beneath the plugin in a test: each hook here stands for the
 // engine (the theme, the store and the command menu).
 

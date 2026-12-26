@@ -1,13 +1,13 @@
 ---
 name: local-themes-test
-description: Use when a contributor wants to try working-tree desktop-themes/ changes (ctxline-desktop-themes) live in the Claude desktop app before release. Handles loading the working tree, a test checklist, and reverting. Not for desktop/ → local-claudedesktop-test.
+description: Use when a contributor wants to try working-tree plugins/ctxline-desktop-themes/ changes (ctxline-desktop-themes) live in the Claude desktop app before release. Handles loading the working tree, a test checklist, and reverting. Not for plugins/ctxline-desktop/ → local-claudedesktop-test.
 ---
 
 # Local themes plugin test
 
 ## 1. Load the working tree
 
-Follow step 1 of `.claude/skills/local-claudedesktop-test/SKILL.md` with `<dir>` = `desktop-themes`, `<plugin>` = `ctxline-desktop-themes`. Leave an installed `ctxline-desktop` on — themes must work alongside it.
+Follow step 1 of `.claude/skills/local-claudedesktop-test/SKILL.md` with `<plugin>` = `ctxline-desktop-themes`. Leave an installed `ctxline-desktop` on — themes must work alongside it.
 
 The theme is set at `session.start` → sessions already open before the restart show nothing. Themes show in Code sessions only, never on the home screen or in Chat.
 
@@ -38,11 +38,11 @@ Saving a file in `hooks/` → hot reload re-applies the saved pick with the new 
 - Theme set but not drawn → reply `…nothing shows it here yet: <reason>`; debug log `<color>-<background>: not drawn: <reason>`.
 - Command threw → `ctxline themes could not switch the color. Try again.` (or `the background`)
 - Not saved → `It couldn’t be saved, so new sessions won’t keep it.`
-- Whole theme silently dropped → a `Desktop won't paint` palette problem; run `claude plugin test ./desktop-themes`.
+- Whole theme silently dropped → a `Desktop won't paint` palette problem; run `claude plugin test ./plugins/ctxline-desktop-themes`.
 - Backdrop blank or the app's own → scene id not `<color>-<background>`, or surface not `desktop`/`mobile`.
 
 ## 4. Revert
 
 First, in a Code session: `/ctxtheme-accent off`. Skipped → app keeps the theme's colors after the plugin is gone (issue #75).
 
-Then step 3 of `.claude/skills/local-claudedesktop-test/SKILL.md`, same `<dir>` and `<plugin>`.
+Then step 3 of `.claude/skills/local-claudedesktop-test/SKILL.md`, same `<plugin>`.

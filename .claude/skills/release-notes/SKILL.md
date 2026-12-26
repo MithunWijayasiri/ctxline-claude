@@ -25,7 +25,7 @@ Invoking the skill with a version is approval to commit and push `main` — no f
 2. `statusline.js` `VERSION` → `'X.Y.Z'`. Both must match (test-enforced; workflow fails otherwise).
 3. Commit `chore: bump version to X.Y.Z` (single line, via `git commit -F -` heredoc), `git push origin main`.
 
-Never bump plugin versions here. `agents/`, `desktop/` or `desktop-themes/` changed since the last tag but its `.claude-plugin/plugin.json` `version` didn't → tell the user before they trigger the workflow (marketplace users only get changes on bump).
+Never bump plugin versions here. `plugins/ctxline-agents/`, `plugins/ctxline-desktop/` or `plugins/ctxline-desktop-themes/` changed since the last tag but its `.claude-plugin/plugin.json` `version` didn't → tell the user before they trigger the workflow (marketplace users only get changes on bump).
 
 ## 3. Draft notes in chat
 
@@ -63,7 +63,7 @@ Rules:
 - Bullets: plain words, user-visible effect first, no PR numbers, authors, or `feat(...)` prefixes. Name commands/labels in backticks.
 - Bullet addresses a raised issue → end it with `#<issue>`; take the number from the merged PR's `closingIssuesReferences` or its linked issue, never guess.
 - Drop internal-only changes (skills, tests, CI tweaks) unless users see them (new release assets, npm page, installer output).
-- Split by what changed: `statusline.js`, installers, npm package/readme → `ctxline-claude-code`; `agents/` → `ctxline-claude-code-agent`; `desktop/` → `ctxline-claude-desktop`; `desktop-themes/` → `ctxline-claude-desktop-themes`. Project sections hold only that project's changes. Nothing changed in a project section → single bullet `No changes.`
+- Split by what changed: `statusline.js`, installers, npm package/readme → `ctxline-claude-code`; `plugins/ctxline-agents/` → `ctxline-claude-code-agent`; `plugins/ctxline-desktop/` → `ctxline-claude-desktop`; `plugins/ctxline-desktop-themes/` → `ctxline-claude-desktop-themes`. Project sections hold only that project's changes. Nothing changed in a project section → single bullet `No changes.`
 - Release-wide or repo changes users see, not tied to one project (new release assets, issue forms, marketplace, site) → `### General`, first under `## What's Changed`. None → omit the section (no `No changes.`).
 - Statusline output unchanged (no visible diff in `statusline.js`/renders) and `ctxline-claude-code` has other bullets → end them with `Statusline itself is unchanged.` Never add it next to `No changes.`
 - First release of a plugin or new install path → its section includes `/plugin marketplace add MithunWijayasiri/ctxline-claude`, then `/plugin install <plugin>@ctxline` (`ctxline-agents`, `ctxline-desktop`, `ctxline-desktop-themes`).

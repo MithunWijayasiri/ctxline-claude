@@ -13,9 +13,7 @@ on:
       - 'docs/**'
       - 'statusline.js'
       - 'package.json'
-      - 'agents/hooks/**'
-      - 'desktop/hooks/**'
-      - 'desktop-themes/hooks/**'
+      - 'plugins/*/hooks/**'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 

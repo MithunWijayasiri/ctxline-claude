@@ -8,11 +8,11 @@
     "**/*.mdx",
     "**/*.json",
     "**/*.yml",
-    "desktop-themes/hooks/make-colors.*"
+    "plugins/ctxline-desktop-themes/hooks/make-colors.*"
   ],
   "overrides": [
     {
-      "files": ["agents/**", "desktop/**", "desktop-themes/**"],
+      "files": ["plugins/**"],
       "options": { "semi": false, "arrowParens": "avoid" }
     },
     {
