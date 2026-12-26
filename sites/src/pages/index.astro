@@ -15,7 +15,7 @@ import PlainArt from '../components/PlainArt.astro'
 const products = [
   { id: 'statusline', label: 'Statusline' },
   { id: 'subagents', label: 'Subagents' },
-  { id: 'desktop', label: 'Desktop app' },
+  { id: 'desktop', label: 'ctxline desktop' },
   { id: 'themes', label: 'Themes' },
 ]
 ---
@@ -67,8 +67,8 @@ const products = [
 
       <Product
         id="desktop"
-        title="Claude desktop app"
-        summary="The Code tab can't run statusline scripts, so this plugin draws the same numbers above the prompt. A small pet acts out what Claude is doing."
+        title="ctxline desktop"
+        summary="The Claude desktop app's Code tab can't run statusline scripts, so this plugin draws the same numbers above the prompt. A small pet acts out what Claude is doing."
         points={[
           'The tool Claude is running, and for how long',
           'Cache hit rate, context tokens and usage limits',
