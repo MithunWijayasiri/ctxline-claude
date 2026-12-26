@@ -3,7 +3,6 @@
   "singleQuote": true,
   "printWidth": 120,
   "ignorePatterns": [
-    ".archive/**",
     "docs/**",
     "**/*.md",
     "**/*.mdx",

@@ -21,8 +21,7 @@
     "bin/",
     "statusline.js",
     "README.md",
-    "LICENSE",
-    "preview.png"
+    "LICENSE"
   ],
   "keywords": [
     "claude",
