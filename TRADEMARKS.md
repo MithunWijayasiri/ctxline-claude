@@ -1,6 +1,6 @@
 # ctxline name and logo
 
-The statusline, installers and plugins are MIT licensed (see [LICENSE](LICENSE) and the [third-party files](plugins/ctxline-desktop-themes/NOTICE) in the themes plugin). The ctxline name and logo are not part of that license. They belong to Mithun Wijayasiri, all rights reserved.
+The statusline, installers and plugins are MIT licensed (see [LICENSE](LICENSE)), except two third-party files in the themes plugin, listed in its [NOTICE](plugins/ctxline-desktop-themes/NOTICE). The ctxline name and logo are not part of that license. They belong to Mithun Wijayasiri, all rights reserved.
 
 This covers:
 
