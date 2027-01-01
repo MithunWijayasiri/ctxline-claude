@@ -4,15 +4,22 @@ This applies to the ctxline website: everything in this directory (sites/),
 including its design, layout, text, artwork and source code. The MIT License in
 the root of this repository does not cover it.
 
-You may view the source, and run or change it locally to prepare a contribution
-to this repository. You may not publish, host or redistribute the website or a
-modified version of it, including with the name, logo, text or colors replaced,
-without written permission.
+You may:
+
+- View the source and run it locally.
+- Keep this directory, unmodified, in forks and source copies of this
+  repository.
+- Change it, and push those changes to a public fork or branch, to prepare a
+  contribution to this repository.
+
+Anything else needs written permission. In particular, you may not host or
+publish the website or a modified version of it as a site, or reuse it for
+another project, including with the name, logo, text or colors replaced.
 
 Not covered by these terms:
 
 - Code the website uses from elsewhere in this repository (such as
-  statusline.js and plugins/), which stays under the MIT License.
+  statusline.js and plugins/), which stays under its own license.
 - Third-party packages and fonts, which stay under their own licenses.
 
 The ctxline name and logo: see TRADEMARKS.md in the root of this repository.

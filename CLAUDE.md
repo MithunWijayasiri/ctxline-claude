@@ -104,8 +104,8 @@ Triggers: visible output change → test assertions + `npm run preview:svg`; cac
 
 ## License
 
-- Root `LICENSE` = MIT: statusline, installers, plugins. Keep the file plain MIT, no added terms → GitHub and npm detect it by text.
-- `sites/` = all rights reserved (`sites/LICENSE`).
+- Root `LICENSE` = MIT: statusline, installers, plugins (except `make-colors.*`, see `plugins/ctxline-desktop-themes/NOTICE`). Keep the file plain MIT, no added terms → GitHub and npm detect it by text.
+- `sites/` = all rights reserved (`sites/LICENSE`); forks for contributing allowed, hosting it not.
 - ctxline name + logo = reserved (`TRADEMARKS.md`, lists the logo files in `docs/assets/`). New logo or banner file → add it there.
 - Same terms repeated in: README "License", `.github/npm-readme.md`, `SiteFooter.astro`.
 
