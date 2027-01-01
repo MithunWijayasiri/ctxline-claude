@@ -191,12 +191,20 @@ const initial = looks.find((look) => look.id === DEFAULT_COLOR)!
     position: absolute;
     inset: 0;
     z-index: -1;
+    /* Not just transparent: a rendered scene costs layout and animation time even when unseen. */
+    display: none;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition:
+      opacity 0.3s ease,
+      display 0.3s allow-discrete;
   }
   .backdrop[data-active] {
+    display: block;
     opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
   }
   .backdrop :global([data-background]) {
     opacity: 0;

@@ -5,7 +5,7 @@ import { contextFrames, heroSegments } from '../../lib/statusline'
 import { logoBar, slab, SLABS, VIEW_BOX } from '../../lib/tower'
 import InstallCommand from './InstallCommand.astro'
 
-const START = 45
+const START = 35
 const slabs = Array.from({ length: SLABS }, (_, i) => slab(i))
 const litSlabs = Math.round((START / 100) * SLABS)
 ---
@@ -121,7 +121,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
     <label class="control">
       <span>Drag to fill the context window</span>
       <span class="slider" style={`--used:${START}%`}>
-        <input type="range" min="0" max="100" value={START} />
+        <input type="range" min="0" max="100" value={START} autocomplete="off" />
         <span class="zones" aria-hidden="true">
           <i class="a-green reached"></i>
           <i class="a-yellow"></i>
@@ -419,11 +419,7 @@ const litSlabs = Math.round((START / 100) * SLABS)
       const newlyLit = animateTransitions && shouldLit && i >= prevLit
       slab.classList.toggle('lit', shouldLit)
       slab.querySelector('.slab-label')!.textContent = i === lit - 1 ? `C${used}` : ''
-      if (newlyLit) {
-        slab.classList.remove('just-lit')
-        void (slab as HTMLElement).getBoundingClientRect()
-        slab.classList.add('just-lit')
-      }
+      if (newlyLit) slab.classList.add('just-lit')
     })
     prevLit = lit
 
@@ -433,16 +429,10 @@ const litSlabs = Math.round((START / 100) * SLABS)
     const zone = Object.keys(MEANING).indexOf(frame.class)
     zones.forEach((element, i) => element.classList.toggle('reached', i <= zone))
 
+    output.textContent = MEANING[frame.class]
     if (animateTransitions && frame.class !== prevClass) {
-      readout.classList.remove('zone-pop')
-      void readout.offsetWidth
       readout.classList.add('zone-pop')
-      output.classList.remove('swap')
-      void output.offsetWidth
-      output.textContent = MEANING[frame.class]
       output.classList.add('swap')
-    } else {
-      output.textContent = MEANING[frame.class]
     }
     prevClass = frame.class
 
@@ -503,6 +493,8 @@ const litSlabs = Math.round((START / 100) * SLABS)
     show(used)
   }
   input.addEventListener('input', () => fill(input.valueAsNumber))
+  // A press on the handle changes no value, so it fires no input event: stop the intro from moving it away.
+  input.addEventListener('pointerdown', () => cancelAnimationFrame(intro))
   slabs.forEach((slab, i) => slab.addEventListener('click', () => fill(Math.round(((i + 1) / slabs.length) * 100))))
 
   let chevTimer = 0
