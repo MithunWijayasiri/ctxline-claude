@@ -102,6 +102,13 @@ Triggers: visible output change → test assertions + `npm run preview:svg`; cac
 
 `test/fixture.js` backs test + preview (fake HOME, cache seeds, spawn wrappers). Harness options: `.claude/skills/restyle-statusline/SKILL.md`.
 
+## License
+
+- Root `LICENSE` = MIT: statusline, installers, plugins (except `make-colors.*`, see `plugins/ctxline-desktop-themes/NOTICE`). Keep the file plain MIT, no added terms → GitHub and npm detect it by text.
+- `sites/` = all rights reserved (`sites/LICENSE`); forks for contributing allowed, hosting it not.
+- ctxline name + logo = reserved (`TRADEMARKS.md`, lists the logo files in `docs/assets/`). New logo or banner file → add it there.
+- Same terms repeated in: README "License", `.github/npm-readme.md`, `SiteFooter.astro`.
+
 ## Non-goals — do not re-propose
 
 - Merging the two caches, or the two duration formatters (usage countdown vs subagent elapsed): two callers each, differing validators/units/TTLs. Revisit on a third caller.

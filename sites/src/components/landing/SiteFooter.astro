@@ -46,7 +46,12 @@ const columns = [
       ))}
     </nav>
   ))}
-  <p>MIT licensed. ctxline is a community project, not made by Anthropic.</p>
+  <p>
+    © 2026 Mithun Wijayasiri. The code is <a href={`${REPO}#license`}>MIT licensed</a>; the{' '}
+    <a href={`${REPO}/blob/main/TRADEMARKS.md`}>name and logo</a> and{' '}
+    <a href={`${REPO}/blob/main/sites/LICENSE`}>this website</a> are not. ctxline is a community project, not made by
+    Anthropic.
+  </p>
 </div>
 
 <style>
@@ -72,6 +77,11 @@ const columns = [
     color: var(--sl-color-gray-1);
     text-decoration: none;
     font-size: 0.9375rem;
+  }
+  p a {
+    font-size: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   a:hover {
     color: var(--sl-color-white);

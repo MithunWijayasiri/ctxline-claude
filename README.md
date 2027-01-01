@@ -281,4 +281,9 @@ Thanks to [@TahaSabir0](https://github.com/TahaSabir0) for the base config.
 
 ## License
 
-MIT
+The statusline, installers and plugins are [MIT](LICENSE) licensed: fork them, change them, publish your own version. The one exception is two files in the themes plugin that come from Claude Code, listed in its [NOTICE](plugins/ctxline-desktop-themes/NOTICE).
+
+Not covered by MIT:
+
+- **The ctxline name and logo.** Use your own for your version. See [TRADEMARKS.md](TRADEMARKS.md).
+- **The website** in [`sites/`](sites/). All rights reserved. See [sites/LICENSE](sites/LICENSE).
