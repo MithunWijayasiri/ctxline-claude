@@ -10,6 +10,8 @@ export default defineConfig({
   publicDir: '../docs',
   // Client scripts import the plugins' own code (pet frames, subagent rows) from outside sites/.
   vite: { server: { fs: { allow: ['..'] } } },
+  // Its hover area sits at the bottom of the window, over the hero's slider, and takes the drag.
+  devToolbar: { enabled: false },
   redirects: { '/docs': '/docs/install/' },
   integrations: [
     starlight({

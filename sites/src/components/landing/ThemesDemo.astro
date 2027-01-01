@@ -84,6 +84,8 @@ const initial = looks.find((look) => look.id === DEFAULT_COLOR)!
   const tabRail = tabList.querySelector<HTMLElement>('.tab-rail')!
   const picks = [...themes.querySelectorAll<HTMLElement>('[data-pick]')]
   const bgPill = themes.querySelector<HTMLElement>('.bg-pill')!
+  const FADE = 300 // .backdrop's opacity transition
+  let fadeTimer = 0
 
   function moveRail(tab: HTMLElement) {
     tabRail.style.width = `${tab.offsetWidth}px`
@@ -113,8 +115,12 @@ const initial = looks.find((look) => look.id === DEFAULT_COLOR)!
     themes.style.setProperty('--on-light', tab.dataset.onLight!)
     preview.setAttribute('aria-labelledby', tab.id)
     for (const backdrop of backdrops) {
-      backdrop.toggleAttribute('data-active', backdrop.dataset.color === color)
+      const isActive = backdrop.dataset.color === color
+      if (!isActive && backdrop.hasAttribute('data-active')) backdrop.toggleAttribute('data-leaving', true)
+      backdrop.toggleAttribute('data-active', isActive)
     }
+    clearTimeout(fadeTimer)
+    fadeTimer = window.setTimeout(() => backdrops.forEach((backdrop) => backdrop.removeAttribute('data-leaving')), FADE)
     moveRail(tab)
     reveal(tab, smooth ? 'smooth' : 'instant')
   }
@@ -191,12 +197,22 @@ const initial = looks.find((look) => look.id === DEFAULT_COLOR)!
     position: absolute;
     inset: 0;
     z-index: -1;
+    /* Not just transparent: a rendered scene costs layout and animation time even when unseen. */
+    display: none;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
   }
+  /* Firefox can't transition display, so the script keeps the old backdrop rendered while it fades. */
+  .backdrop[data-leaving] {
+    display: block;
+  }
   .backdrop[data-active] {
+    display: block;
     opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
   }
   .backdrop :global([data-background]) {
     opacity: 0;

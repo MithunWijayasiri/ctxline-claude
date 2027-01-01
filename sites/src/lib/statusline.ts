@@ -53,7 +53,7 @@ export function renderScene(scene: Scene): string {
 }
 
 const HERO: Scene = {
-  used: 45,
+  used: 35,
   hours: [14, '4h20m'],
   week: [31, '2d13h'],
   cost: 9.22,
