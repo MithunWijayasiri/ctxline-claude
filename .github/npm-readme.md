@@ -185,4 +185,4 @@ No, if you're on Pro or Max. It's what the session would cost at API prices, as 
 
 ## License
 
-MIT
+MIT. The ctxline name and logo are not covered: see [TRADEMARKS.md](https://github.com/MithunWijayasiri/ctxline-claude/blob/main/TRADEMARKS.md).
